@@ -73,7 +73,7 @@ final def translationsWithoutEngValues = { final String path ->
 // build time and bundled it into the APK). Models are user-selected at runtime via the Model Manager.
 
 android {
-    namespace 'org.futo.voiceinput.shared'
+    namespace = 'org.futo.voiceinput.shared'
     compileSdk 36
 
     defaultConfig {
@@ -105,9 +105,9 @@ android {
         jvmTarget = '1.8'
     }
     buildFeatures {
-        compose true
-        viewBinding true
-        mlModelBinding true
+        compose = true
+        viewBinding = true
+        mlModelBinding = true
     }
     lint {
         targetSdk 36
@@ -135,7 +135,7 @@ dependencies {
     implementation 'androidx.navigation:navigation-compose:2.7.7'
     implementation 'androidx.datastore:datastore-preferences:1.1.1'
 
-    implementation(name:'vad-release', ext:'aar')
+    implementation ':vad-release@aar'
 
     implementation 'org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.1'
 }

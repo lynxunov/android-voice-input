@@ -17,7 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
-import kotlinx.coroutines.runBlocking
 import org.futo.voiceinput.settings.THEME_KEY
 import org.futo.voiceinput.settings.getSetting
 import org.futo.voiceinput.settings.useDataStoreValueNullable
@@ -84,7 +83,7 @@ fun UixThemeWrapper(colorScheme: ColorScheme, content: @Composable () -> Unit) {
 fun UixThemeAuto(useSafeDrawingPadding: Boolean = true, content: @Composable () -> Unit) {
     val context = LocalContext.current
 
-    val initialSetting = remember { runBlocking { context.getSetting(THEME_KEY.key, THEME_KEY.default) } }
+    val initialSetting = remember { context.getSetting(THEME_KEY.key, THEME_KEY.default) }
     println("initial setting is $initialSetting")
 
     val initialThemeOption = remember {

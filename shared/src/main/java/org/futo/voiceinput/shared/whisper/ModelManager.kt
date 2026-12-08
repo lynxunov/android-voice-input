@@ -23,8 +23,16 @@ class ModelManager(
         models.forEach { it.cancel() }
     }
 
+    // Upstream 0f49cb6: never free models while a recognizer is (about to be) in use.
+    private val users = mutableSetOf<Any>()
+    fun startUse(sentinel: Any) = synchronized(lock) { users.add(sentinel) }
+    fun finishUse(sentinel: Any) = synchronized(lock) { users.remove(sentinel) }
+
     suspend fun cleanUp() {
-        val models = synchronized(lock) { loadedModels.values.toList().also { loadedModels.clear() } }
+        val models = synchronized(lock) {
+            if (users.isNotEmpty()) return
+            loadedModels.values.toList().also { loadedModels.clear() }
+        }
         for (model in models) {
             model.cancel()
             model.close()

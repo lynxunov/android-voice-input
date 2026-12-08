@@ -2,6 +2,7 @@
 package org.futo.voiceinput
 
 import android.content.Context
+import android.util.Log
 import android.content.res.Configuration
 import android.inputmethodservice.InputMethodService
 import android.os.Build
@@ -62,6 +63,9 @@ import org.futo.voiceinput.shared.RecognizerView
 import org.futo.voiceinput.shared.RecognizerViewListener
 import org.futo.voiceinput.shared.ui.MicrophoneDeviceState
 import org.futo.voiceinput.theme.UixThemeAuto
+import kotlinx.coroutines.launch
+import org.futo.voiceinput.settings.PREFER_BT_MIC
+import org.futo.voiceinput.settings.setSetting
 
 val SupportsNavbarExtension = Build.VERSION.SDK_INT >= 28
 
@@ -204,6 +208,10 @@ class VoiceInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
                 }
 
                 override fun recordingStarted(device: MicrophoneDeviceState) {
+                    // Upstream 2424b6b: remember the Bluetooth choice made on the recording screen.
+                    if(device.bluetoothAvailable && device.bluetoothActive != device.bluetoothPreferredByUser) {
+                        lifecycleScope.launch { setSetting(PREFER_BT_MIC, device.bluetoothActive) }
+                    }
                     // Fork: some themes (e.g. AMOLED) left the first frame stale until touched.
                     composeView?.invalidate()
                 }
@@ -354,7 +362,7 @@ class VoiceInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
             recognizer?.reset()
             recognizer?.start()
         } else {
-            println("Continue due to config change / screen rotation")
+            Log.d("VoiceInputIME", "Continue due to config change / screen rotation")
             // TODO: Screen rotation
         }
         // TODO: Idle state
@@ -402,7 +410,7 @@ class VoiceInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
 
     override fun onFinishInputView(finishingInput: Boolean) {
         super.onFinishInputView(finishingInput)
-        println("Finish input view")
+        Log.d("VoiceInputIME", "Finish input view")
         recognizer?.reset()
 
         needsInitialization = true
@@ -422,7 +430,7 @@ class VoiceInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
     override fun onDestroy() {
         super.onDestroy()
 
-        println("Destroy")
+        Log.d("VoiceInputIME", "Destroy")
         handleLifecycleEvent(Lifecycle.Event.ON_DESTROY)
     }
 }

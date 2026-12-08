@@ -50,6 +50,14 @@ data class DecodingConfiguration(
     val primaryLanguages: Set<Language> = emptySet(),
     /** Fork: dictionary / blocklist entries. */
     val dictionary: List<DictionaryEntry> = emptyList(),
+    /** Fork: a pause inside a sentence must not end it with a full stop. */
+    val pauseSentenceFix: Boolean = true,
+    /** Fork: fillers, stutters and (SMART) explicit self-corrections are removed from the result. */
+    val cleanupLevel: CleanupLevel = CleanupLevel.SMART,
+    /** Fork: "comma", "new line" … are turned into symbols. */
+    val spokenPunctuation: Boolean = false,
+    /** Fork: dictionary terms also fix near-miss spellings. */
+    val fuzzyDictionary: Boolean = true,
 )
 
 private fun<T> MutableSet<T>.flatMapInPlace(transformator: (T) -> Iterable<T>) {
@@ -62,12 +70,15 @@ object GlossaryProcessor {
     private val cache = LruCache<String, Glossary>(6)
     class Glossary(val compiledWords: String, private val transformationRules: List<Pair<Regex, String>>) {
         fun processResult(result: String) =
-            transformationRules.fold(result) { v, rule -> rule.first.replace(v, rule.second) }
+            transformationRules.fold(result) { v, rule -> rule.first.replace(v, Regex.escapeReplacement(rule.second)) }
     }
 
 
-    private fun wordToRegex(word: String) = "\\b${word.replace(" ", "[\\.,\\?!\\s]+")}\\b"
-        .toRegex(RegexOption.IGNORE_CASE)
+    // Dictionary entries are user text ("C++", "$HOME", "node.js"): every part is escaped, and the word
+    // boundaries are lookarounds so that entries starting/ending with a symbol still match.
+    private fun wordToRegex(word: String) =
+        ("(?<![\\p{L}\\p{N}])" + word.trim().split(Regex("\\s+")).joinToString("[\\.,\\?!\\s]+") { Regex.escape(it) } + "(?![\\p{L}\\p{N}])")
+            .toRegex(RegexOption.IGNORE_CASE)
 
     fun compileGlossary(model: ModelLoader, languages: Set<Language>, words: List<String>): Glossary {
         val cacheKey = words.joinToString("\n") + model.caps.requiresPersonalDictSpecialCharacterProcessing + languages
@@ -129,7 +140,7 @@ object GlossaryProcessor {
 
                         // PCEC may insert punctuation in long stuff like "Adamson one, two, three at Gmail dot com"
                         // so this evil regex is needed to fix it
-                        if (it != word || it.any(Char::isUpperCase) || it.contains(' '))
+                        if (it.isNotBlank() && (it != word || it.any(Char::isUpperCase) || it.contains(' ')))
                             transformationRules.add(wordToRegex(it) to word)
                     }
                 }
@@ -186,6 +197,7 @@ class MultiModelRunner(
         val bailLanguages = runConfiguration.languageSpecificModels.filter { it.value != runConfiguration.primaryModel }.keys.map { it.toWhisperString() }.toTypedArray()
 
         val languageCodes = allowedLanguages.toList()
+        val singleLang = languageCodes.singleOrNull()
         val glossary = GlossaryProcessor.compileGlossary(
             runConfiguration.primaryModel,
             decodingConfiguration.languages,
@@ -193,9 +205,22 @@ class MultiModelRunner(
         )
 
         // Result clean-up: spelling from the dictionary, no stray writing systems, then blocklist.
-        fun tidy(text: String) = ScriptFilter.apply(glossary.processResult(text), languageCodes)
-        val blockAll = decodingConfiguration.dictionary.termsFor(DictKind.BLOCK, languageCodes)
-        fun clean(text: String) = Blocklist.apply(tidy(text), blockAll)
+        fun wordTerms(lang: String?) = (decodingConfiguration.glossary +
+                decodingConfiguration.dictionary.termsFor(DictKind.WORD, if (lang != null && lang in languageCodes) listOf(lang) else languageCodes)).distinct()
+        fun blockTerms(lang: String?) =
+            decodingConfiguration.dictionary.termsFor(DictKind.BLOCK, if (lang != null && lang in languageCodes) listOf(lang) else languageCodes)
+        fun tidy(text: String, lang: String? = null): String {
+            var t = ScriptFilter.apply(glossary.processResult(LoopGuard.collapse(text)), languageCodes)
+            if (decodingConfiguration.fuzzyDictionary) t = FuzzyDictionary.apply(t, wordTerms(lang), lang)
+            return t
+        }
+        fun clean(text: String, lang: String? = null) = Blocklist.apply(tidy(text, lang), blockTerms(lang))
+        // After the last chunk is joined: slip-ups, spoken punctuation.
+        fun finish(text: String, lang: String?): String {
+            var t = Disfluency.clean(text, lang, decodingConfiguration.cleanupLevel)
+            if (decodingConfiguration.spokenPunctuation) t = SpokenPunctuation.apply(t)
+            return t
+        }
 
         // A flow that can be collected only once, like the live audio stream of the classic path.
         fun oneShot(chunk: FloatArray): Flow<FloatArray> {
@@ -214,7 +239,7 @@ class MultiModelRunner(
                 languages = allowedLanguages,
                 bailLanguages = bailLanguages,
                 partialResultCallback = {
-                    callback.partialResult(clean(it))
+                    callback.partialResult(clean(it, singleLang))
                 },
                 tier = decodingConfiguration.tier,
             )
@@ -232,7 +257,7 @@ class MultiModelRunner(
                 languages = arrayOf(e.language),
                 bailLanguages = arrayOf(),
                 partialResultCallback = {
-                    callback.partialResult(clean(it))
+                    callback.partialResult(clean(it, singleLang))
                 },
                 tier = 3,//decodingConfiguration.tier,
             )
@@ -245,15 +270,21 @@ class MultiModelRunner(
                 caps.supportsLanguageDetection &&
                 !caps.supportsStreaming
 
-        val result = if (!segmented) {
+        // Result of the one-language path: language known from the engine (or the only enabled one).
+        suspend fun classicFinish(raw: String): String {
+            val lang = singleLang ?: try { primaryModel.detectedLanguage() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { null }
+            return finish(clean(if (Hallucinations.isHallucination(raw)) "" else raw, lang), lang)
+        }
+
+        val result: String = if (!segmented) {
             if (decodingConfiguration.cutLongPauses && !caps.supportsStreaming) {
                 // Silence costs processing time but carries no words: keep only speech with short pauses.
                 val parts = sampleFlow.segmentByPauses(decodingConfiguration.pauseGapMs, speechFilter).toList()
                 val trimmed = FloatArray(parts.sumOf { it.size })
                 var at = 0
                 for (part in parts) { part.copyInto(trimmed, at); at += part.size }
-                classic(if (trimmed.isEmpty()) emptyFlow() else oneShot(trimmed))
-            } else classic(sampleFlow.filter { it.isNotEmpty() })
+                classicFinish(classic(if (trimmed.isEmpty()) emptyFlow() else oneShot(trimmed)))
+            } else classicFinish(classic(sampleFlow.filter { it.isNotEmpty() }))
         } else {
             // Fork: pause-segmented, per-chunk language detection.
             // The first chunk is held back until a second one exists: a recording with a single chunk
@@ -263,23 +294,24 @@ class MultiModelRunner(
             val chunkLanguages = decodingConfiguration.primaryLanguages
                 .map { it.toWhisperString() }.filter { it in allowedLanguages }.toTypedArray().let { if (it.size >= 2) it else allowedLanguages }
             val mixedBail = if (decodingConfiguration.perLanguageModelsInMixed) bailLanguages else arrayOf()
-            val texts = mutableListOf<String>()
-            var pending: FloatArray? = null
+            val texts = mutableListOf<ChunkText>()
+            val fix = decodingConfiguration.pauseSentenceFix
+            var pending: TimedChunk? = null
             var count = 0
 
-            suspend fun runChunk(chunk: FloatArray, part: Int, total: Int) {
+            suspend fun runChunk(chunk: TimedChunk, part: Int, total: Int) {
                 val shown = { partial: String ->
-                    callback.partialResult(tidy((texts + partial).joinToString(" ")))
+                    callback.partialResult(clean(ChunkJoiner.join(texts + ChunkText(partial, null, chunk.gapBeforeMs), fix)))
                 }
-                // Earlier text gives Whisper context (names, topic, spelling) for short chunks.
-                val chunkPrompt = if (decodingConfiguration.useChunkContext && texts.isNotEmpty())
-                    glossary.compiledWords + "\u0001" + texts.joinToString(" ").takeLast(200)
-                else glossary.compiledWords
+                // Earlier text (already repaired by the joiner, punctuation kept) gives Whisper context for names,
+                // topic and spelling. Wrongly placed stops are fixed after the fact by ChunkJoiner.join.
+                val context = if (decodingConfiguration.useChunkContext && texts.isNotEmpty()) ChunkJoiner.context(texts, fix) else ""
+                val chunkPrompt = if (context.isNotEmpty()) glossary.compiledWords + "\u0001" + context else glossary.compiledWords
                 val text = try {
                     callback.updateStatus(InferenceState.Encoding)
                     callback.progress(part, total)
                     primaryModel.infer(
-                        sampleFlow = flowOf(chunk),
+                        sampleFlow = oneShot(chunk.samples),
                         prompt = chunkPrompt,
                         languages = chunkLanguages,
                         bailLanguages = mixedBail,
@@ -292,7 +324,7 @@ class MultiModelRunner(
                     val loader = runConfiguration.languageSpecificModels[language]
                     if (loader == null) throw e
                     modelManager.obtainModel(loader).infer(
-                        sampleFlow = flowOf(e.samples),
+                        sampleFlow = oneShot(e.samples),
                         prompt = chunkPrompt,
                         languages = arrayOf(e.language),
                         bailLanguages = arrayOf(),
@@ -302,21 +334,20 @@ class MultiModelRunner(
                 }
                 val detected = primaryModel.detectedLanguage()
                 detected?.let { getLanguageFromWhisperString(it) }?.let { callback.languageDetected(it) }
-                // Blocklist entries of the detected language (or of all enabled ones, if unknown)
-                val blockHere = decodingConfiguration.dictionary.termsFor(
-                    DictKind.BLOCK, if (detected != null && detected in languageCodes) listOf(detected) else languageCodes
-                )
-                val cleaned = Blocklist.apply(tidy(collapseRepeat(text.trim())), blockHere)
-                if (cleaned.isNotBlank()) texts.add(cleaned)
+                val lang = detected?.takeIf { it in languageCodes }
+                var t = collapseRepeat(text.trim())
+                if (Hallucinations.isHallucination(t)) t = ""
+                t = clean(t, lang)
+                if (t.isNotBlank()) texts.add(ChunkText(t, lang, chunk.gapBeforeMs))
             }
 
             // Producer cuts chunks as audio arrives; consumer transcribes them in order. After the user
             // stops, the producer finishes almost instantly, so the total is known for the progress text.
-            val chunks = kotlinx.coroutines.channels.Channel<FloatArray>(kotlinx.coroutines.channels.Channel.UNLIMITED)
+            val chunks = kotlinx.coroutines.channels.Channel<TimedChunk>(kotlinx.coroutines.channels.Channel.UNLIMITED)
             var produced = 0
             val producer = launch {
                 try {
-                    sampleFlow.segmentByPauses(decodingConfiguration.pauseGapMs, speechFilter).collect { produced++; chunks.send(it) }
+                    sampleFlow.segmentByPausesTimed(decodingConfiguration.pauseGapMs, speechFilter).collect { produced++; chunks.send(it) }
                 } finally { chunks.close() }
             }
             for (chunk in chunks) {
@@ -330,13 +361,16 @@ class MultiModelRunner(
             producer.join()
 
             when (count) {
-                0 -> classic(emptyFlow())
-                1 -> classic(oneShot(pending!!))
-                else -> texts.joinToString(" ")
+                0 -> classicFinish(classic(emptyFlow()))
+                1 -> classicFinish(classic(oneShot(pending!!.samples)))
+                else -> {
+                    val langs = texts.mapNotNull { it.lang }.distinct()
+                    finish(ChunkJoiner.join(texts, fix), langs.singleOrNull())
+                }
             }
         }
 
-        return@coroutineScope clean(result)
+        return@coroutineScope result
     }
 
     fun cancelAll() {

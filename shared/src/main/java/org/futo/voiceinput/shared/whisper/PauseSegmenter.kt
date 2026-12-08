@@ -1,12 +1,8 @@
 package org.futo.voiceinput.shared.whisper
 
-import com.konovalov.vad.Vad
-import com.konovalov.vad.config.FrameSize
-import com.konovalov.vad.config.Mode
-import com.konovalov.vad.config.Model
-import com.konovalov.vad.config.SampleRate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlin.math.max
 
 /**
@@ -43,53 +39,87 @@ private class FloatBuf {
     }
 }
 
+/** Frame-wise speech decision for 30 ms frames (480 samples, 16 kHz, 16-bit). Pluggable so the logic is testable on the JVM. */
+interface FrameSpeechDetector : AutoCloseable {
+    fun isSpeech(frame: ShortArray): Boolean
+}
+
+/** A chunk of speech plus the pause (ms) between the end of the previous speech and its start. */
+class TimedChunk(val samples: FloatArray, val gapBeforeMs: Int)
+
+/** Gap reported after the pause button was used: a deliberate break, not a thinking pause. */
+const val GAP_AFTER_PAUSE_BUTTON_MS = 60_000
+
+fun Flow<FloatArray>.segmentByPauses(
+    gapMs: Int = DEFAULT_GAP_MS,
+    accept: ((FloatArray) -> Boolean)? = null,
+): Flow<FloatArray> = segmentByPausesTimed(gapMs, accept).map { it.samples }
+
 /**
  * [accept] may veto a finished chunk (e.g. "not speech"). If every chunk of a recording is vetoed, the
  * longest vetoed one is still emitted, so a wrong veto can never swallow a whole recording.
  */
-fun Flow<FloatArray>.segmentByPauses(
+fun Flow<FloatArray>.segmentByPausesTimed(
     gapMs: Int = DEFAULT_GAP_MS,
     accept: ((FloatArray) -> Boolean)? = null,
-): Flow<FloatArray> {
+    detectorFactory: () -> FrameSpeechDetector = ::createWebRtcSpeechDetector,
+): Flow<TimedChunk> {
     val upstream = this
     val gapFrames = max(2, (gapMs + FRAME * 1000 / SAMPLE_RATE - 1) / (FRAME * 1000 / SAMPLE_RATE))
     return flow {
-        val vad = Vad.builder().setModel(Model.WEB_RTC_GMM).setMode(Mode.NORMAL)
-            .setFrameSize(FrameSize.FRAME_SIZE_480).setSampleRate(SampleRate.SAMPLE_RATE_16K)
-            .setSpeechDurationMs(60).setSilenceDurationMs(90).build()
+        val vad = detectorFactory()
         val frame = ShortArray(FRAME)
         val buf = FloatBuf()
+        var absBase = 0L              // absolute index (samples since the start) of buf[0]
         var scanned = 0
         var speechFrames = 0
         var silentRun = 0
         var lastSpeechEnd = 0
+        var firstSpeechAbs = -1L      // absolute start of the first speech frame of the current chunk
+        var prevSpeechEndAbs = -1L    // absolute end of the speech of the last emitted chunk
+        var afterPauseButton = false
         var emitted = 0
-        var vetoed: FloatArray? = null
+        var vetoed: TimedChunk? = null
 
-        suspend fun offer(chunk: FloatArray) {
+        fun gapFor(chunkFirstSpeechAbs: Long): Int = when {
+            afterPauseButton -> GAP_AFTER_PAUSE_BUTTON_MS
+            prevSpeechEndAbs < 0 || chunkFirstSpeechAbs < 0 -> 0
+            else -> ((chunkFirstSpeechAbs - prevSpeechEndAbs) * 1000 / SAMPLE_RATE).toInt().coerceAtLeast(0)
+        }
+
+        suspend fun offer(chunk: FloatArray, speechEndAbs: Long) {
+            val timed = TimedChunk(chunk, gapFor(firstSpeechAbs))
             if (accept == null || accept(chunk)) {
-                emit(chunk)
+                emit(timed)
                 emitted++
-            } else if (chunk.size > (vetoed?.size ?: 0)) {
-                vetoed = chunk
+                prevSpeechEndAbs = speechEndAbs
+                afterPauseButton = false
+            } else if (chunk.size > (vetoed?.samples?.size ?: 0)) {
+                vetoed = timed
             }
         }
+
+        fun resetChunk() { speechFrames = 0; silentRun = 0; lastSpeechEnd = 0; firstSpeechAbs = -1L }
 
         try {
             upstream.collect { chunk ->
                 if (chunk.isEmpty()) {
                     // Pause marker: close the current chunk now, whatever its length.
-                    if (speechFrames > 0 && buf.size > 0) offer(buf.copy(0, buf.size))
+                    if (speechFrames > 0 && buf.size > 0) offer(buf.copy(0, buf.size), absBase + lastSpeechEnd)
+                    absBase += buf.size
                     buf.dropFirst(buf.size)
-                    scanned = 0; speechFrames = 0; silentRun = 0; lastSpeechEnd = 0
+                    scanned = 0; resetChunk()
+                    afterPauseButton = true
                     return@collect
                 }
                 buf.append(chunk)
                 while (buf.size - scanned >= FRAME) {
                     for (i in 0 until FRAME) frame[i] = (buf.data[scanned + i].coerceIn(-1f, 1f) * Short.MAX_VALUE).toInt().toShort()
                     val speech = vad.isSpeech(frame)
+                    val frameStartAbs = absBase + scanned
                     scanned += FRAME
                     if (speech) {
+                        if (firstSpeechAbs < 0) firstSpeechAbs = frameStartAbs
                         speechFrames++
                         silentRun = 0
                         lastSpeechEnd = scanned
@@ -99,25 +129,34 @@ fun Flow<FloatArray>.segmentByPauses(
 
                     if (speechFrames >= MIN_SPEECH_FRAMES && silentRun >= gapFrames) {
                         val cut = minOf(buf.size, lastSpeechEnd + TAIL_SAMPLES)
-                        offer(buf.copy(0, cut))
+                        val speechEndAbs = absBase + lastSpeechEnd
+                        offer(buf.copy(0, cut), speechEndAbs)
                         val keepFrom = maxOf(cut, scanned - HEAD_SAMPLES).coerceAtMost(scanned)
                         buf.dropFirst(keepFrom)
+                        absBase += keepFrom
                         scanned -= keepFrom
-                        speechFrames = 0; silentRun = 0; lastSpeechEnd = 0
+                        resetChunk()
                     } else if (scanned >= MAX_CHUNK_SAMPLES) {
-                        offer(buf.copy(0, scanned))
+                        offer(buf.copy(0, scanned), absBase + max(lastSpeechEnd, 0))
+                        absBase += scanned
                         buf.dropFirst(scanned)
                         scanned = 0
-                        speechFrames = 0; silentRun = 0; lastSpeechEnd = 0
+                        resetChunk()
+                    } else if (speechFrames == 0 && scanned > HEAD_SAMPLES) {
+                        // Long silence before the next phrase: keep only a short lead-in instead of seconds of nothing.
+                        val drop = scanned - HEAD_SAMPLES
+                        buf.dropFirst(drop)
+                        absBase += drop
+                        scanned -= drop
                     }
                 }
             }
 
             // Remainder: keep it if it holds speech (or if nothing was emitted at all, like the classic path).
-            if (buf.size > 0 && (speechFrames > 0 || (emitted == 0 && vetoed == null))) offer(buf.copy(0, buf.size))
+            if (buf.size > 0 && (speechFrames > 0 || (emitted == 0 && vetoed == null))) offer(buf.copy(0, buf.size), absBase + max(lastSpeechEnd, 0))
             if (emitted == 0) vetoed?.let { emit(it) }
         } finally {
-            vad.close()
+            try { vad.close() } catch (_: Exception) { }
         }
     }
 }

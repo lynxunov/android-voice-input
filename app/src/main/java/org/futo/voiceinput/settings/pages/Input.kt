@@ -26,6 +26,8 @@ import org.futo.voiceinput.settings.SettingsViewModel
 import org.futo.voiceinput.settings.Tip
 import org.futo.voiceinput.settings.TipKind
 import org.futo.voiceinput.settings.useDataStore
+import org.futo.voiceinput.settings.PREFER_BT_MIC
+import org.futo.voiceinput.settings.REQUEST_AUDIO_FOCUS
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -56,6 +58,16 @@ fun InputScreen(
         SettingToggleDataStore(
             stringResource(R.string.animations),
             ENABLE_ANIMATIONS
+        )
+
+        SettingToggleDataStore(
+            stringResource(R.string.prefer_bt_device),
+            PREFER_BT_MIC
+        )
+
+        SettingToggleDataStore(
+            stringResource(R.string.request_audio_focus),
+            REQUEST_AUDIO_FOCUS
         )
 
         Spacer(modifier = Modifier.height(32.dp))

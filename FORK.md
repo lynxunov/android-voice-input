@@ -80,6 +80,17 @@ All call sites (unpaid notices, update checks, billing, dev settings, "what's ne
 - `Home.kt` / `Help.kt`: the e-mail feedback button (FUTO's support address) is removed; the issue-tracker link
   points to this fork. `Credits.kt`: modification notice at the top.
 
+**Fork-only code areas (keep when merging upstream)**
+- `shared/.../whisper/PauseSegmenter.kt` (+ `WebRtcSpeechDetector.kt`): VAD-based chunking; `segmentByPausesTimed` also reports the pause before each chunk; the detector is pluggable (JVM tests).
+- `shared/.../whisper/TextPolish.kt`: pure-Kotlin text rules – `ChunkJoiner` (pause-sentence repair), `Disfluency` (fillers, stutters, explicit corrections), `SpokenPunctuation`, `FuzzyDictionary`, `LoopGuard`, `Hallucinations`. No Android dependencies; JVM-tested (`tools/lynx-tests`).
+- `shared/.../whisper/MultiModelRunner.kt`: `DecodingConfiguration` has fork fields (segmenting, dictionary, polish options); the segmented branch of `run()` is fork code; `GlossaryProcessor.wordToRegex` escapes dictionary entries.
+- `shared/.../whisper/{Dictionary,SpeechCheck,BlankResult}.kt`, `ScriptFilter`, `Blocklist`: dictionary/blocklist model and result filters.
+- `shared/.../ggml/WhisperGGML.kt`, `whisper/ModelManager.kt`, `RecognizerView.kt`, `AudioRecognizer.kt`: ports of upstream commits (see 1.8.0 notes) on top of fork changes (pause/resume marker, stop grace, `ModelManager.startUse/finishUse`).
+- `shared/.../MicPermissionActivity` (+ `themes.xml`, manifest entry): upstream's mic-permission trampoline, not exported.
+- `app/.../settings/*`: fork settings keys (`lynx_*`), Dictionary page, Advanced page options, `PREFER_BT_MIC` / `REQUEST_AUDIO_FOCUS` (upstream's `2424b6b`).
+- `tools/lynx-tests/`: JVM checks for the pure-Kotlin parts (also a type-check of the runner against stubs) and the audio simulation scripts; not part of the Gradle build.
+- `app/src/main/cpp/voiceinput.cpp`: JNI fixes (no leaks, no VLA, null checks), `detectedLanguage`, engine log filtered to errors.
+
 ## Known upstream issues (not fixed here)
 - Some themes (e.g. "AMOLED Dark Purple") do not apply correctly – also present in FUTO's own release.
 
@@ -175,3 +186,52 @@ git submodule update --init --recursive
 - New: Dictionary page (Models → Dictionary): words per language / all languages with per-language exclusions, linked spellings across languages, and blocklist (words/phrases, case-insensitive, whole-word). Old plain-text dictionary is imported once. Stored as JSON in `lynx_dictionary_v2`.
 - Workaround: compose view invalidated when recording starts (first keyboard open looked frozen until touched; cause unconfirmed).
 - Not yet: language-ID model, same-language merging, spoken punctuation.
+
+## 1.8.1-lynx – build fix (1.8.0 did not compile) + Gradle 9 deprecations + Android type-check
+
+- **Build failure of 1.8.0 (`assembleFDroidDebug`) – root cause:** `shared/.../Models.kt` called `toWhisperString()` in the new `DefaultModelOption` without importing `org.futo.voiceinput.shared.types.toWhisperString` → `Models.kt:236: Unresolved reference 'toWhisperString'` in `:shared:compileDebugKotlin` (reproduced with kotlinc against the real `android.jar`; error disappears with the import). `problems-report.json` only lists warnings, never compile errors, so the report itself could not show it.
+- **Gradle 9.4.1 deprecation warnings (all 16 in the report) fixed**, behaviour unchanged: `prop value` → `prop = value` (`namespace`, `useSupportLibrary`, `signingConfig`, `compose`, `viewBinding`, `mlModelBinding`, `buildConfig`, `kotlinCompilerExtensionVersion`, `ndkVersion`, cmake `version`) in `app/build.gradle` and `shared/build.gradle`; `implementation(name:'vad-release', ext:'aar')` → `implementation ':vad-release@aar'` (flatDir `libs/`, as Gradle suggests).
+- **Why it was missed in 1.8.0:** the JVM suite only compiled the pure-Kotlin files; `Models.kt` was not in it. New `tools/lynx-tests/android/run_android_typecheck.sh` compiles **all non-Compose code** of `shared/` and `app/` (AudioRecognizer, Models, types, whisper, util, ggml, Settings, SafBackedModel, ModelUriStore, Util without its Compose part) against a real `android.jar` with small androidx/VAD stubs, plus `check_imports.py` (repo-internal symbol used from another package without import, all files incl. Compose) and `check_r.py` (every `R.x.y` exists in the module's `res/`). Still **not** covered: Compose-specific API usage and manifest merging/AAPT2 – only a Gradle build proves those.
+- No behaviour change otherwise. Version 1.8.1-lynx (versionCode 44).
+
+## 1.8.0-lynx – upstream sync (15 commits), text polish, loop guard, bug fixes
+
+### Upstream review (`futo-org/voice-input` master, 15 commits since the last sync; merge-base is old because earlier syncs were file copies, so no `git merge`)
+| Upstream commit | Decision |
+|---|---|
+| `c0bbb05` refactor model options + asr4all Spanish | **Ported**: `DefaultModelsByLanguage` (`null` → multilingual base, English, Spanish), `DefaultModelOption`; `performMigrationsIfNecessary()` returns the options; empty/unknown option entries fall back to defaults (also `cfdd409`). |
+| `74fe3eb` don't throw on empty samples | **Ported** (`WhisperGGML.offlineInfer` returns "" for no samples). |
+| `6dbd5bf` batch inference cancellation | **Ported**: `InferenceCancelledException`, `CANCELLED` result handling, runner treats cancel as empty result; other engine failures are logged (no text) and yield "" instead of crashing. |
+| `f21f80e` `MicPermissionActivity` | **Ported**, `exported=false`; launched by explicit class name (the activity is in `shared`, whose package differs from the application id). |
+| `5d64434` missing model on language picker | **Ported** (`recognizer?.let`). |
+| `0f49cb6` no cleanup while recognizer in use | **Ported** (`ModelManager.users`, `startUse/finishUse` from `RecognizerView`). Debug stack traces (`89d30dc`) not carried over. |
+| `65eed42` avoid logging full prompt | **Ported**; additionally the engine's non-error log lines are dropped in `voiceinput.cpp` (a verbose engine could echo dictated text). |
+| `dba0374` move `lang_token` out of loop | Submodule bump `transcribe.cpp` → `2763a3e`. **Not done here** (gitlab.futo.org unreachable from the build sandbox, diff unreviewable). To do: `cd app/src/main/cpp/transcribe.cpp && git fetch && git checkout 2763a3e && cd - && git add app/src/main/cpp/transcribe.cpp`, then build + "Test load". |
+| `c235ee8` rethrow `InvalidModelException` in `preloadModels` | **Skipped**: it makes a bad model file crash the recognizer (dead code after `throw`); the fork shows the failure in the UI and the Model Manager diagnostics. |
+| `fb66c08` default to manual language selection | **Skipped**: contradicts mixed-language dictation (automatic detection per chunk). Existing setting values are unchanged. |
+| `2424b6b` Bluetooth / audio-focus options, remember BT | **Ported** (`PREFER_BT_MIC`, `REQUEST_AUDIO_FOCUS`, Input page toggles). |
+| `25f1450` remove unused activity | Not applicable (billing already removed). |
+| `afd4b50` news entry, `4fd23c3`/CI/README/credits | Not applicable (news/updater/CI removed or irrelevant). |
+
+### New / changed
+- **Pauses inside a sentence no longer end it** (`ChunkJoiner`, setting *No full stop after thinking pauses*, default on): each chunk is still transcribed alone, so the model often ends it with a full stop. When the previous chunk ends on a word a sentence cannot end on ("about", "und", "the"), or the next chunk starts lower-case / with a clause word ("because", "weil") after a short pause, the stop is removed and the continuation is lower-cased. Keeps the model's own stop otherwise; "I", names and German nouns are never lowered. The text so far is given to the next chunk as context **with** its punctuation (measured: a context without its final stop makes Whisper leave the stop off every following chunk).
+- **Slip-ups** (*Clean up slip-ups*: Off / Fillers and stutters / Smart – default Smart): fillers ("um", "äh" – language aware: German "um" is a real word), stutters ("I- I want", "the the"), repeated phrases ("I want to I want to"), and explicit self-corrections ("five, sorry, I mean six" → "six"; "nein, ich meine …"; "scratch that"). Legit repeats ("had had", "that that") and sentence-level repeats are kept. Smart is the only level that removes words you said as a correction.
+- **Spoken punctuation** (off by default): "comma", "new line", "question mark", "open parenthesis", "at sign" … ("Komma/Fragezeichen/neue Zeile" in German; German "Komma" between digits is kept).
+- **Fuzzy dictionary**: dictionary words (≥4 letters) also replace near-miss mis-hearings ("canobidiol" → cannabidiol, "Jason object" → JSON, "quen" → Qwen, "math jax" → MathJax). Everyday words are never touched; the first sound has to match.
+- **Loop guard**: a phrase repeated ≥3× in a row (a single word ≥5×) is cut back to one copy. Whisper-style decoders loop in noise.
+- **Hallucination filter** per chunk / result: subtitle-credit and "subscribe" lines the model invents on non-speech ("Untertitel … Amara.org", "Thanks for watching", "Vielen Dank fürs Zuschauen").
+- Dictionary entries are escaped (`C++`, `$HOME`, `node.js`, entries with `\`/`$` crashed or mis-matched before) and use letter/digit look-arounds instead of `\b`.
+- *Always keep a private copy of models* (Advanced; default off): skips the zero-copy path and copies each model once into private storage.
+- Fix: descriptor kept for a direct-loaded model is closed when its file is replaced/removed, and when loading fails with an unexpected exception.
+- Fix: model picker remembers which row it was opened for across rotation (`rememberSaveable`).
+- Hygiene: `println` → `Log.d` in the IME service; `runBlocking` around a non-suspend read removed from `Theme.kt`.
+- `PauseSegmenter`: leading silence is trimmed while waiting for speech (buffer no longer grows during long silences); detector is injectable.
+
+### Difficult-audio evaluation (what was measured, what was not)
+Method (`tools/lynx-tests`): TTS test clips (Piper; EN, DE, mixed; with thinking pauses), synthetic degradations (street, construction, 1–3 babbling talkers, others talking in turns, music, music + vocals, whisper-like speech, whisper in public), a port of the VAD chunking, **faster-whisper base/small** (int8, CPU). Not the app's engine (FUTO ACFT models) and synthetic audio – absolute numbers do not transfer, only differences between variants on identical degraded audio are used (4 clips per scenario, so small differences are noise).
+- Baseline WER (base model, no front-end): clean 0.08, street 0 dB SNR 0.08, music 0.11–0.15, whisper-like 0.13–0.17, whisper in public 0.24–0.33, **construction 0 dB 0.32–0.45**, **music with vocals 0.84–0.89** (the singer is transcribed), **background talkers**: others in turns 6 dB below 0.42, 3 dB below 0.93; constant babble 0.6–2.3 (loops).
+- Every audio front-end variant was neutral or worse on average: high-pass + AGC (street 0.09 → 0.17), relative-level gate (babble 6 dB 1.85 → 0.66, but babble 0 dB 1.37 → 5.2 = repetition loops, also after the loop guard 1.37 → 2.2), SNR gate, VAD-side gate, chunk-level "dominant speaker" veto (no effect). Published results agree that denoising before Whisper raises WER (SAM-Audio + Whisper, arXiv 2603.04710; "Too Good to Be True", arXiv 2605.12107). **No audio processing was added.**
+- What does go wrong in noise is repetition loops (e.g. 40 × "und in den Norden") and background/lyric speech being transcribed. **Loop guard**: babble 6 dB mean WER 1.85 → 0.64. There is no speaker separation in this stack: a voice that is not clearly quieter than yours (≈ >6 dB) is transcribed; hold the phone closer. Construction noise and sung lyrics stay hard.
+- Thinking pauses (4 pauses inside sentences in EN/DE clips, base + small): without the repair 4 of 4 were wrongly ended with a full stop in both models, with it 3 (the "about." / dangling-word case is fixed; "…JSON object. Instead of…", "…Daten. Als Diagramm…", "…molecule. And then…" are complete-looking sentences – undecidable from text and pause length). Re-reading same-language neighbours as one audio (the "same-language chunk merging" idea) was simulated: Whisper small still puts the full stop at the pause (3 false stops either way, WER 0.052 → 0.046), so it is **not implemented**. A context without its final stop was tried and rejected: the model copies that style and drops the stop on every following chunk.
+- **Not verified on a device**: nothing here ran on Android (no SDK/NDK/Gradle in the sandbox). Verified instead: Kotlin type-check of the runner against the real shared types (stubs for Android classes), JVM tests for the text rules (84 checks), segmenter timing (17), the real `GlossaryProcessor` incl. regex escaping (11), plus the simulations above (`tools/lynx-tests/jvm/run_jvm_tests.sh`).
+- Not done: same-language merging (see above), separate language-ID model, Android `NoiseSuppressor`/`AutomaticGainControl` effects (evidence above, untestable here), speaker separation, real-device tests of whisper / music / street.

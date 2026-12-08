@@ -29,6 +29,11 @@ import androidx.compose.ui.Alignment
 import java.util.Locale
 import org.futo.voiceinput.settings.IS_VAD_ENABLED
 import org.futo.voiceinput.settings.USE_CHUNK_CONTEXT
+import org.futo.voiceinput.settings.ALWAYS_PRIVATE_COPY
+import org.futo.voiceinput.settings.PAUSE_SENTENCE_FIX
+import org.futo.voiceinput.settings.CLEANUP_LEVEL
+import org.futo.voiceinput.settings.SPOKEN_PUNCTUATION
+import org.futo.voiceinput.settings.FUZZY_DICTIONARY
 import org.futo.voiceinput.settings.PAUSE_GAP_MS
 import org.futo.voiceinput.settings.useDataStore
 import androidx.compose.ui.platform.LocalContext
@@ -168,6 +173,35 @@ fun AdvancedScreen(
             subtitle = stringResource(R.string.lynx_use_chunk_context_subtitle)
         )
 
+        SettingToggleDataStore(
+            stringResource(R.string.lynx_pause_sentence_fix),
+            PAUSE_SENTENCE_FIX,
+            subtitle = stringResource(R.string.lynx_pause_sentence_fix_subtitle)
+        )
+
+        SettingRadio(
+            stringResource(R.string.lynx_cleanup_title),
+            listOf(0, 1, 2),
+            listOf(
+                stringResource(R.string.lynx_cleanup_0),
+                stringResource(R.string.lynx_cleanup_1),
+                stringResource(R.string.lynx_cleanup_2),
+            ),
+            CLEANUP_LEVEL,
+        )
+
+        SettingToggleDataStore(
+            stringResource(R.string.lynx_spoken_punctuation),
+            SPOKEN_PUNCTUATION,
+            subtitle = stringResource(R.string.lynx_spoken_punctuation_subtitle)
+        )
+
+        SettingToggleDataStore(
+            stringResource(R.string.lynx_fuzzy_dictionary),
+            FUZZY_DICTIONARY,
+            subtitle = stringResource(R.string.lynx_fuzzy_dictionary_subtitle)
+        )
+
         // Pause length that splits speech (and is cut from the recording). Inactive while auto-stop is on.
         val autoStop = useDataStore(IS_VAD_ENABLED.key, IS_VAD_ENABLED.default).value
         val gap = useDataStore(PAUSE_GAP_MS.key, PAUSE_GAP_MS.default)
@@ -203,6 +237,12 @@ fun AdvancedScreen(
             stringResource(R.string.lynx_double_back_exit),
             DOUBLE_BACK_EXIT,
             subtitle = stringResource(R.string.lynx_double_back_exit_subtitle)
+        )
+
+        SettingToggleDataStore(
+            stringResource(R.string.lynx_always_private_copy),
+            ALWAYS_PRIVATE_COPY,
+            subtitle = stringResource(R.string.lynx_always_private_copy_subtitle)
         )
 
         NavigationItem(

@@ -37,6 +37,9 @@ import org.futo.voiceinput.shared.RecognizerView
 import org.futo.voiceinput.shared.RecognizerViewListener
 import org.futo.voiceinput.shared.ui.MicrophoneDeviceState
 import org.futo.voiceinput.theme.UixThemeAuto
+import kotlinx.coroutines.launch
+import org.futo.voiceinput.settings.PREFER_BT_MIC
+import org.futo.voiceinput.settings.setSetting
 
 
 @Composable
@@ -112,6 +115,10 @@ class RecognizeActivity : ComponentActivity() {
                 }
 
                 override fun recordingStarted(device: MicrophoneDeviceState) {
+                    // Upstream 2424b6b: remember the Bluetooth choice made on the recording screen.
+                    if(device.bluetoothAvailable && device.bluetoothActive != device.bluetoothPreferredByUser) {
+                        lifecycleScope.launch { setSetting(PREFER_BT_MIC, device.bluetoothActive) }
+                    }
 
                 }
 

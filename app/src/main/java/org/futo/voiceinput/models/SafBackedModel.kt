@@ -5,6 +5,8 @@ import android.net.Uri
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.util.Log
+import org.futo.voiceinput.settings.ALWAYS_PRIVATE_COPY
+import org.futo.voiceinput.settings.getSetting
 import org.futo.voiceinput.shared.ggml.InvalidModelException
 import org.futo.voiceinput.shared.ggml.WhisperGGML
 import org.futo.voiceinput.shared.types.ModelCapabilities
@@ -82,9 +84,15 @@ class SafBackedModel internal constructor(
             null
         } ?: fail(id, "the selected file cannot be opened any more (deleted, moved, or access revoked)")
 
+        // The descriptor is handed over (kept open in [openDescriptors]) only after a successful direct load;
+        // every other way out of this function – including unexpected exceptions – closes it.
+        var handedOver = false
+        try {
         // ---- 1) direct, zero-copy ----
         val directProblem: String
-        if (pfd.statSize <= 0) {
+        if (context.getSetting(ALWAYS_PRIVATE_COPY)) {
+            directProblem = "\"always keep a private copy\" is on"
+        } else if (pfd.statSize <= 0) {
             directProblem = "the storage provider did not give a regular file"
         } else {
             val path = "/proc/self/fd/${pfd.fd}"
@@ -101,6 +109,7 @@ class SafBackedModel internal constructor(
                     val model = WhisperGGML(File(path))
                     // Keep the descriptor open while the model may be in use (one per model; replaced on reload).
                     openDescriptors.put(id, pfd)?.close()
+                    handedOver = true
                     return model to "direct from the selected file"
                 } catch (e: InvalidModelException) {
                     if (e.fileError) {
@@ -116,16 +125,15 @@ class SafBackedModel internal constructor(
         }
 
         // ---- 2) fallback: private copy (made once, then reused) ----
-        try {
-            val copy = ensurePrivateCopy(context, source, id, pfd, directProblem)
-            val model = try {
-                WhisperGGML(copy)
-            } catch (e: InvalidModelException) {
-                fail(id, "$directProblem; the engine also rejected the private copy (fileError=${e.fileError})", e.fileError)
-            }
-            return model to "private copy of ${copy.length() / (1024 * 1024)} MB because $directProblem"
+        val copy = ensurePrivateCopy(context, source, id, pfd, directProblem)
+        val model = try {
+            WhisperGGML(copy)
+        } catch (e: InvalidModelException) {
+            fail(id, "$directProblem; the engine also rejected the private copy (fileError=${e.fileError})", e.fileError)
+        }
+        return model to "private copy of ${copy.length() / (1024 * 1024)} MB because $directProblem"
         } finally {
-            pfd.close()
+            if (!handedOver) try { pfd.close() } catch (_: Exception) { }
         }
     }
 
@@ -175,7 +183,13 @@ class SafBackedModel internal constructor(
         fun privateCopySize(context: Context, id: String): Long =
             File(File(context.filesDir, COPY_DIR), id).takeIf { it.isFile }?.length() ?: 0L
 
+        /** Closes the descriptor kept for a directly loaded model (call when its file is replaced or removed). */
+        fun releaseDescriptor(id: String) {
+            try { openDescriptors.remove(id)?.close() } catch (_: Exception) { }
+        }
+
         fun deletePrivateCopy(context: Context, id: String) {
+            releaseDescriptor(id)
             val dir = File(context.filesDir, COPY_DIR)
             File(dir, id).delete(); File(dir, "$id.meta").delete(); File(dir, "$id.part").delete()
         }

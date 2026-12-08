@@ -54,6 +54,8 @@
     <string name="model">Model</string>
     <string name="sounds">Sounds</string>
     <string name="animations">Animations</string>
+    <string name="prefer_bt_device">Prefer Bluetooth</string>
+    <string name="request_audio_focus">Pause videos/music</string>
     <string name="will_play_a_sound_when_started_cancelled">Will play a sound when started / cancelled</string>
     <string name="will_not_play_sounds_when_started_cancelled">Will not play sounds when started / cancelled</string>
     <string name="payment">Payment</string>
@@ -289,6 +291,18 @@
     <string name="lynx_ignore_non_speech">Ignore sounds that are not speech</string>
     <string name="lynx_ignore_non_speech_subtitle">Drops parts of a recording without speech (rustling, taps, traffic) so the model cannot invent text for them. Judged by speech detection, not volume.</string>
     <string name="lynx_use_chunk_context">Use earlier text as context</string>
+    <string name="lynx_always_private_copy">Always keep a private copy of models</string>
+    <string name="lynx_always_private_copy_subtitle">Copies each chosen model into the app\'s private storage once (uses extra space). Models then load even if the original file is moved, deleted or on a slow or cloud drive. Takes effect at the next model load.</string>
+    <string name="lynx_pause_sentence_fix">No full stop after thinking pauses</string>
+    <string name="lynx_pause_sentence_fix_subtitle">A pause in the middle of a sentence (you were thinking) does not end the sentence. Pauses followed by a new sentence still do.</string>
+    <string name="lynx_cleanup_title">Clean up slip-ups</string>
+    <string name="lynx_cleanup_0">Off — keep everything as spoken</string>
+    <string name="lynx_cleanup_1">Fillers and stutters (\"um\", \"äh\", \"the the\")</string>
+    <string name="lynx_cleanup_2">Smart — also explicit corrections (\"no, I mean …\", \"ich meine …\")</string>
+    <string name="lynx_spoken_punctuation">Spoken punctuation</string>
+    <string name="lynx_spoken_punctuation_subtitle">Say \"comma\", \"new line\", \"question mark\" … to insert the symbol. Off by default because these are also normal words.</string>
+    <string name="lynx_fuzzy_dictionary">Fix near-miss spellings from the dictionary</string>
+    <string name="lynx_fuzzy_dictionary_subtitle">Dictionary words also replace similar-sounding mis-hearings (\"Jamel\" → \"YAML\"). Only for dictionary words of 4+ letters; everyday words are never changed.</string>
     <string name="lynx_use_chunk_context_subtitle">Each part of a recording is transcribed knowing the text before it, which improves accuracy of short parts. Turn off if languages stick too much.</string>
     <string name="lynx_show_detected_languages">Show detected languages</string>
     <string name="lynx_show_detected_languages_subtitle">Shows the language(s) found in the recording while it is processed. Only available for models that report the detected language.</string>

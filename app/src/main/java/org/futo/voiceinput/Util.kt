@@ -23,12 +23,18 @@ import org.futo.voiceinput.models.withSafStorage
 import org.futo.voiceinput.settings.CURRENT_MIGRATION_LEVEL
 import org.futo.voiceinput.settings.CUT_LONG_PAUSES
 import org.futo.voiceinput.settings.PAUSE_BUTTON_RIGHT
+import org.futo.voiceinput.settings.PREFER_BT_MIC
+import org.futo.voiceinput.settings.REQUEST_AUDIO_FOCUS
 import org.futo.voiceinput.settings.DICTIONARY_V2
 import org.futo.voiceinput.settings.STOP_GRACE_MS
 import org.futo.voiceinput.settings.PRIMARY_LANGUAGES
 import org.futo.voiceinput.settings.SHOW_DETECTED_LANGUAGES
 import org.futo.voiceinput.settings.IGNORE_NON_SPEECH
 import org.futo.voiceinput.settings.USE_CHUNK_CONTEXT
+import org.futo.voiceinput.settings.PAUSE_SENTENCE_FIX
+import org.futo.voiceinput.settings.CLEANUP_LEVEL
+import org.futo.voiceinput.settings.SPOKEN_PUNCTUATION
+import org.futo.voiceinput.settings.FUZZY_DICTIONARY
 import org.futo.voiceinput.settings.PAUSE_GAP_MS
 import org.futo.voiceinput.settings.DISALLOW_SYMBOLS
 import org.futo.voiceinput.settings.ENABLE_30S_LIMIT
@@ -49,6 +55,7 @@ import org.futo.voiceinput.settings.STREAMING_TIER
 import org.futo.voiceinput.settings.VERBOSE_PROGRESS
 import org.futo.voiceinput.settings.getSetting
 import org.futo.voiceinput.settings.setSetting
+import org.futo.voiceinput.shared.DefaultModelOption
 import org.futo.voiceinput.shared.DefaultModelsByLanguage
 import org.futo.voiceinput.shared.RecognizerViewSettings
 import org.futo.voiceinput.shared.RecordingSettings
@@ -232,7 +239,7 @@ fun Context.loadCurrentModelList() = loadRecognizerSettings().modelRunConfigurat
 }
 
 // upgrade older settings to newer (note: it also runs on fresh install since default migration lvl is 0)
-fun Context.performMigrationsIfNecessary() {
+fun Context.performMigrationsIfNecessary(): Set<String>? {
     val options = getSetting(MODEL_OPTIONS).toMutableSet()
     var multiModelIdx = getSetting(LEGACY_MULTILINGUAL_MODEL_INDEX)
     var englishModelIdx = getSetting(LEGACY_ENGLISH_MODEL_INDEX)
@@ -258,7 +265,7 @@ fun Context.performMigrationsIfNecessary() {
             }
         }
 
-        if(passesSanityCheck) return
+        if(passesSanityCheck) return null
     }
 
     runBlocking { setSetting(MIGRATED_ENGLISH_MODEL, CURRENT_MIGRATION_LEVEL) }
@@ -274,7 +281,7 @@ fun Context.performMigrationsIfNecessary() {
     // Perform migration to new string set system
     if(options.isNotEmpty()) {
         Log.e("MigrationUtils", "expected an empty MODEL_OPTIONS during first migration! got $options")
-        return
+        return null
     }
 
     options.add("multi:" + lookupModelLegacy(true, multiModelIdx)!!.id)
@@ -286,13 +293,14 @@ fun Context.performMigrationsIfNecessary() {
     }
 
     DefaultModelsByLanguage.forEach {
-        val lang = it.key.toWhisperString()
-        if(!options.any { it.startsWith("$lang:") }) {
+        val lang = it.key?.toWhisperString()
+        if(lang != null && !options.any { it.startsWith("$lang:") }) {
             options.add("$lang:${it.value}")
         }
     }
 
     runBlocking { setSetting(MODEL_OPTIONS, options) }
+    return options
 }
 
 /// language == null is guaranteed to be the multilingual model
@@ -307,9 +315,10 @@ fun Iterable<String>.parseModelOptions() = mapNotNull { elem ->
 }
 
 fun Context.loadRecognizerSettings(inlinePartialResult: Boolean = false): RecognizerViewSettings {
-    performMigrationsIfNecessary()
-
-    val modelOptions = getSetting(MODEL_OPTIONS).parseModelOptions()
+    // Upstream cfdd409: never continue with an empty option set.
+    val modelOptions = (performMigrationsIfNecessary() ?: getSetting(MODEL_OPTIONS)).parseModelOptions().ifEmpty {
+        DefaultModelOption.parseModelOptions()
+    }
     val languages = getSetting(LANGUAGE_TOGGLES).mapNotNull { getLanguageFromWhisperString(it) }.toMutableSet()
 
     // Fork change: resolve every model through SAF storage (picked file, or a private-copy fallback)
@@ -376,11 +385,15 @@ fun Context.loadRecognizerSettings(inlinePartialResult: Boolean = false): Recogn
             ignoreNonSpeech = getSetting(IGNORE_NON_SPEECH),
             primaryLanguages = getSetting(PRIMARY_LANGUAGES).mapNotNull { getLanguageFromWhisperString(it) }.toSet(),
             useChunkContext = getSetting(USE_CHUNK_CONTEXT),
+            pauseSentenceFix = getSetting(PAUSE_SENTENCE_FIX),
+            cleanupLevel = org.futo.voiceinput.shared.whisper.CleanupLevel.fromInt(getSetting(CLEANUP_LEVEL)),
+            spokenPunctuation = getSetting(SPOKEN_PUNCTUATION),
+            fuzzyDictionary = getSetting(FUZZY_DICTIONARY),
             dictionary = org.futo.voiceinput.shared.whisper.DictionaryJson.parse(getSetting(DICTIONARY_V2)),
         ),
         recordingConfiguration = RecordingSettings(
-            preferBluetoothMic = false,
-            requestAudioFocus = true,
+            preferBluetoothMic = getSetting(PREFER_BT_MIC),
+            requestAudioFocus = getSetting(REQUEST_AUDIO_FOCUS),
             canExpandSpace = !getSetting(ENABLE_30S_LIMIT),
             useVADAutoStop = getSetting(IS_VAD_ENABLED),
             stopGraceMs = getSetting(STOP_GRACE_MS),

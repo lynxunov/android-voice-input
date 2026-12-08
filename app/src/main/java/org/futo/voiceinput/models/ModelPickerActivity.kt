@@ -34,6 +34,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -176,7 +177,8 @@ private fun ModelPickerScreen() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val refresh = ModelPickerActivity.picksCompleted.intValue
-    val pending = remember { mutableStateOf<ModelLoader?>(null) }
+    // Which model the file picker was opened for. Saved, so it survives rotation / process death while the picker is open.
+    val pending = rememberSaveable { mutableStateOf<String?>(null) }
     val notes = remember { mutableStateMapOf<String, String>() }
     val verify = remember { mutableStateMapOf<String, String>() }
     val tests = remember { mutableStateMapOf<String, String>() }
@@ -192,7 +194,7 @@ private fun ModelPickerScreen() {
     val multilingual = ALL_MODELS.filter { it.caps.supportedLanguages.size > 1 }.byFamily()
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
-        val model = pending.value
+        val model = pending.value?.let { org.futo.voiceinput.shared.lookupModel(it) }
         pending.value = null
         if (uri == null || model == null) return@rememberLauncherForActivityResult
 
@@ -272,12 +274,12 @@ private fun ModelPickerScreen() {
 
         Text(stringResource(R.string.lynx_models_english), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
         english.forEach { model ->
-            ModelRow(model, refresh, notes, verify, tests, onChoose = { pending.value = model; picker.launch(arrayOf("*/*")) })
+            ModelRow(model, refresh, notes, verify, tests, onChoose = { pending.value = model.id; picker.launch(arrayOf("*/*")) })
         }
 
         Text(stringResource(R.string.lynx_models_multilingual), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
         multilingual.forEach { model ->
-            ModelRow(model, refresh, notes, verify, tests, onChoose = { pending.value = model; picker.launch(arrayOf("*/*")) })
+            ModelRow(model, refresh, notes, verify, tests, onChoose = { pending.value = model.id; picker.launch(arrayOf("*/*")) })
         }
 
         Spacer(Modifier.height(32.dp))

@@ -5,6 +5,7 @@ import org.futo.voiceinput.shared.types.LegacyId
 import org.futo.voiceinput.shared.types.ModelCapabilities
 import org.futo.voiceinput.shared.types.ModelDownloadable
 import org.futo.voiceinput.shared.types.ModelLoader
+import org.futo.voiceinput.shared.types.toWhisperString
 
 val WhisperEnCapabilities = ModelCapabilities(
     supportedLanguages = setOf(Language.English),
@@ -226,7 +227,12 @@ fun lookupModelLegacy(multilingual: Boolean, idx: Int): ModelLoader? = when {
 }
 
 val DefaultModelsByLanguage = mapOf(
+    null to "whisper-multi-base",
     Language.English to "asr4all-m",
     Language.Spanish to "asr4all-m-spanish",
     // could replace unrecommended languages with overrides here for japanese chinese korean etc
 )
+
+val DefaultModelOption: Set<String> = DefaultModelsByLanguage.toList().map {
+    "${it.first?.toWhisperString() ?: "multi"}:${it.second}"
+}.toSet()

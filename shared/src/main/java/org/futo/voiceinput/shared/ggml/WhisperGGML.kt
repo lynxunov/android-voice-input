@@ -85,6 +85,7 @@ class WhisperGGML(
         }
     }
 
+    @Throws(BailLanguageException::class, InferenceCancelledException::class)
     private suspend fun offlineInfer(
         sampleFlow: Flow<FloatArray>,
         prompt: String,
@@ -92,6 +93,7 @@ class WhisperGGML(
         bailLanguages: Array<String>
     ) = offlineInfer(sampleFlow.toList(), prompt, languages, bailLanguages)
 
+    @Throws(BailLanguageException::class, InferenceCancelledException::class)
     private suspend fun offlineInfer(
         sampleList: List<FloatArray>,
         prompt: String,
@@ -105,12 +107,12 @@ class WhisperGGML(
             i += sample.size
         }
 
-        if(samples.isEmpty()) throw IllegalArgumentException("samples is empty")
+        if(samples.isEmpty()) return@withContext ""
 
         val result = offlineInferNative(handle, samples, prompt, languages, bailLanguages)?.trim()
-        if(result == null) throw IllegalStateException("Inference failed")
+            ?: throw IllegalStateException("Inference failed")
 
-        if(result.contains("<>CANCELLED<>")) {
+        if(result.startsWith("<>CANCELLED<>")) {
             if(result.contains("flag")) {
                 throw InferenceCancelledException()
             } else if(result.contains("lang=")) {

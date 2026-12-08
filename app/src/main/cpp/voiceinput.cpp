@@ -86,10 +86,10 @@ struct WhisperModelState {
 };
 
 void log_callback(transcribe_log_level level, const char *msg, void *userdata) {
+    // Fork (privacy): only engine errors are logged. Informational/debug messages are dropped because a
+    // verbose engine build could echo decoded text (= what the user dictated) into logcat.
     if(level >= TRANSCRIBE_LOG_LEVEL_ERROR) {
         AKLOGE("[transcribe:%d] %s", level, msg);
-    } else {
-        AKLOGI("[transcribe:%d] %s", level, msg);
     }
 }
 
@@ -280,7 +280,7 @@ static jstring WhisperGGML_infer(JNIEnv *env, jobject instance, jlong handle, jf
         }
 
         wp.initial_prompt = prompt_str.c_str();
-        AKLOGI("Initial prompt for [%s]: %s", language_hint.c_str(), prompt_str.c_str());
+        AKLOGI("Initial prompt for [%s]: %d chars", language_hint.c_str(), (int) prompt_str.size());
 
         params.family = &wp.ext;
     }

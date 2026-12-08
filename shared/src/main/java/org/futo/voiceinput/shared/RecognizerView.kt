@@ -91,6 +91,7 @@ class RecognizerView(
     private val lifecycleScope: LifecycleCoroutineScope,
     private val modelManager: ModelManager
 ) {
+    private val sentinel = Any()
     private val magnitudeState = mutableFloatStateOf(0.0f)
     private val statusState = mutableStateOf(MagnitudeState.NOT_TALKED_YET)
 
@@ -211,16 +212,19 @@ class RecognizerView(
             audioRecognizerListener.cancelled()
         }
         startPending = false
+        modelManager.finishUse(sentinel)
     }
 
     private val audioRecognizerListener = object : AudioRecognizerListener {
         override fun cancelled() {
             soundPlayer?.playCancelSound()
             listener.cancelled()
+            modelManager.finishUse(sentinel)
         }
 
         override fun finished(result: String) {
             listener.finished(result)
+            modelManager.finishUse(sentinel)
         }
 
         override fun languageDetected(language: Language) {
@@ -231,6 +235,7 @@ class RecognizerView(
         override fun modelLoadingFailed() {
             soundPlayer?.playCancelSound()
             currentViewState.value = CurrentView.ModelError
+            modelManager.finishUse(sentinel)
         }
 
         override fun partialResult(result: String) {
@@ -343,9 +348,12 @@ class RecognizerView(
         recognizer = recognizerWithLanguage(language)
 
         if(startPending) {
-            recognizer!!.reset()
-            recognizer!!.start()
-            startPending = false
+            recognizer?.let {
+                it.reset()
+                modelManager.startUse(sentinel)
+                it.start()
+                startPending = false
+            }
         }
     }
 
@@ -354,9 +362,11 @@ class RecognizerView(
         pausedState.value = false
         recognizer?.reset()
         startPending = false
+        modelManager.finishUse(sentinel)
     }
 
     fun start() {
+        modelManager.startUse(sentinel)
         recognizer?.start()
         if(recognizer == null) startPending = true
     }

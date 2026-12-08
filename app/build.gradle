@@ -12,19 +12,19 @@ licenseList {
 }
 
 android {
-    namespace 'org.futo.voiceinput'
+    namespace = 'org.futo.voiceinput'
     compileSdk 36
 
     defaultConfig {
         applicationId "com.lynxunov.voiceinput"
         minSdk 24
         targetSdk 36
-        versionCode 42
-        versionName "1.7.0-lynx"
+        versionCode 44
+        versionName "1.8.1-lynx"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
-            useSupportLibrary true
+            useSupportLibrary = true
         }
         externalNativeBuild {
             cmake {
@@ -52,7 +52,7 @@ android {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            signingConfig releaseSigning
+            signingConfig = releaseSigning
         }
 
     }
@@ -64,13 +64,13 @@ android {
         jvmTarget = '1.8'
     }
     buildFeatures {
-        compose true
-        viewBinding true
-        mlModelBinding true
-        buildConfig true
+        compose = true
+        viewBinding = true
+        mlModelBinding = true
+        buildConfig = true
     }
     composeOptions {
-        kotlinCompilerExtensionVersion '1.4.6'
+        kotlinCompilerExtensionVersion = '1.4.6'
     }
     packagingOptions {
         resources {
@@ -86,11 +86,11 @@ android {
         }
     }
 
-    ndkVersion '30.0.16248370'
+    ndkVersion = '30.0.16248370'
     externalNativeBuild {
         cmake {
             path file('src/main/cpp/CMakeLists.txt')
-            version '3.22.1'
+            version = '3.22.1'
         }
     }
 }
@@ -114,7 +114,7 @@ dependencies {
     implementation 'androidx.navigation:navigation-compose:2.7.7'
     implementation 'androidx.datastore:datastore-preferences:1.1.1'
 
-    implementation(name:'vad-release', ext:'aar')
+    implementation ':vad-release@aar'
 
     implementation 'org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.1'
 

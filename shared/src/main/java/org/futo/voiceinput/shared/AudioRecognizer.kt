@@ -3,6 +3,8 @@ package org.futo.voiceinput.shared
 import android.Manifest
 import android.content.Context
 import android.content.Intent
+import android.util.Log
+import kotlinx.coroutines.CancellationException
 import android.content.pm.PackageManager
 import android.hardware.SensorPrivacyManager
 import android.media.AudioDeviceInfo
@@ -34,6 +36,7 @@ import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.yield
+import org.futo.voiceinput.shared.ggml.InferenceCancelledException
 import org.futo.voiceinput.shared.ggml.InvalidModelException
 import org.futo.voiceinput.shared.types.AudioRecognizerListener
 import org.futo.voiceinput.shared.types.InferenceState
@@ -270,16 +273,14 @@ class AudioRecognizer(
     }
 
     fun openPermissionSettings() {
-        val packageName = context.packageName
-        // Fork change: upstream launches an activity that only exists inside FUTO Keyboard. Open this
-        // app's own settings instead (they contain the microphone permission step).
-        val micPermissionRequester = context.packageManager.getLaunchIntentForPackage(packageName)
-        if(micPermissionRequester != null) {
-            micPermissionRequester.addFlags(
-                Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            )
-            context.startActivity(micPermissionRequester)
-        }
+        // Upstream f21f80e: small popup that asks for the permission directly (and offers the system
+        // settings page if Android will not show the dialog any more).
+        val micPermissionRequester = Intent()
+        micPermissionRequester.setClassName(context, "org.futo.inputmethod.latin.MicPermissionActivity")
+        micPermissionRequester.setFlags(
+            Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        )
+        context.startActivity(micPermissionRequester)
 
         cancel()
     }
@@ -590,12 +591,24 @@ class AudioRecognizer(
             withContext(Dispatchers.Default) {
                 yield()
 
-                val text = modelRunner.run(
-                    audioChannel.receiveAsFlow().takeUntil(stopSignal),
-                    settings.modelRunConfiguration,
-                    settings.decodingConfiguration,
-                    runnerCallback
-                )
+                val text = try {
+                    modelRunner.run(
+                        audioChannel.receiveAsFlow().takeUntil(stopSignal),
+                        settings.modelRunConfiguration,
+                        settings.decodingConfiguration,
+                        runnerCallback
+                    )
+                } catch (e: InferenceCancelledException) {
+                    // job should already be canceled by this stage
+                    yield()
+                    ""
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // Fork: an engine failure must not take the keyboard process down.
+                    Log.e("AudioRecognizer", "Recognition failed: ${e.javaClass.simpleName}")
+                    ""
+                }
 
                 withContext(Dispatchers.Main) {
                     yield()
