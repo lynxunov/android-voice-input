@@ -118,21 +118,30 @@ private fun FakeToast(modifier: Modifier, message: String?) {
     }
 
     if(message != null) {
+        // 1.12.0: background inside the animated content - outside it, the pill showed before the text faded in
+        // and a 32 dp blob stayed behind after the toast had faded out.
         AnimatedVisibility(
             visible = visible.value,
-            modifier = modifier
-                .alpha(0.9f)
-                .background(MaterialTheme.colorScheme.surfaceDim, RoundedCornerShape(100))
-                .padding(16.dp),
+            modifier = modifier,
             enter = fadeIn(),
             exit = fadeOut()
         ) {
-            Box {
+            Box(
+                Modifier
+                    .alpha(0.9f)
+                    .background(MaterialTheme.colorScheme.surfaceDim, RoundedCornerShape(100))
+                    .padding(16.dp)
+            ) {
                 Text(message, modifier = Modifier.align(Alignment.Center), style = Typography.labelSmall, color = MaterialTheme.colorScheme.onSurface)
             }
         }
     }
 }
+
+// Bottom-row buttons (Bluetooth, pause): distance from the edges, size of an IconButton, gap between them.
+private const val BUTTON_EDGE_DP = 16
+private const val BUTTON_SIZE_DP = 48
+private const val BUTTON_GAP_DP = 4
 
 @Composable
 private fun BoxScope.BluetoothToggleIcon(device: MutableState<MicrophoneDeviceState>? = null) {
@@ -156,7 +165,7 @@ private fun BoxScope.BluetoothToggleIcon(device: MutableState<MicrophoneDeviceSt
 
         IconButton(modifier = Modifier
             .align(Alignment.BottomEnd)
-            .offset(x = (-16).dp, y = (-16).dp)
+            .offset(x = (-BUTTON_EDGE_DP).dp, y = (-BUTTON_EDGE_DP).dp)
             .drawBehind {
                 val radius = size.height / 4.0f
                 drawRoundRect(
@@ -245,10 +254,12 @@ private fun BoxScope.PauseResumeButton(paused: Boolean, onToggle: () -> Unit, ri
         onClick = onToggle,
         modifier = Modifier
             .align(if (right) Alignment.BottomEnd else Alignment.BottomStart)
-            // same edge distance on both sides; on the right it steps aside for the Bluetooth button
+            // Same row and size (48 dp) as the Bluetooth button, so both are vertically centred on one line.
+            // Right: directly left of the Bluetooth button (4 dp apart), or in its place when it is not shown.
+            // Left: mirrored, at the Bluetooth button's distance from the edge.
             .offset(
-                x = if (right) -(38 + (if (bluetoothButtonShown) 48 else 0)).dp else 38.dp,
-                y = (-24).dp
+                x = if (right) -(BUTTON_EDGE_DP + (if (bluetoothButtonShown) BUTTON_SIZE_DP + BUTTON_GAP_DP else 0)).dp else BUTTON_EDGE_DP.dp,
+                y = (-BUTTON_EDGE_DP).dp
             )
             .semantics { contentDescription = description }
     ) {

@@ -45,7 +45,10 @@ val DarkColorScheme = darkColorScheme(
     onSurface=Color(0xFFF8FAFC),
     onSurfaceVariant=Color(0xFFB4BABF),
     surfaceContainerHighest=Color(0xFF252E42),
-)
+    // Fork 1.12.0: was unset -> Material's baseline (purple-black) behind the slate surface
+    background=Color(0xFF0F172A),
+    onBackground=Color(0xFFF8FAFC),
+).withThemeSurfaces(dark = true).copy(surfaceContainerHighest = Color(0xFF252E42))
 
 fun applyWindowColors(context: Context, backgroundColor: Color) {
     val window = (context as? Activity)?.window ?: return
@@ -84,7 +87,6 @@ fun UixThemeAuto(useSafeDrawingPadding: Boolean = true, content: @Composable () 
     val context = LocalContext.current
 
     val initialSetting = remember { context.getSetting(THEME_KEY.key, THEME_KEY.default) }
-    println("initial setting is $initialSetting")
 
     val initialThemeOption = remember {
         ThemeOptions[initialSetting].ensureAvailable(context)
@@ -95,7 +97,6 @@ fun UixThemeAuto(useSafeDrawingPadding: Boolean = true, content: @Composable () 
         ?: initialThemeOption
         ?: VoiceInputTheme
 
-    println("Ok theme is ${theme.key}")
     val colors = remember(theme.key) { theme.obtainColors(context) }
 
     UixThemeWrapper(colorScheme = colors, {
@@ -108,4 +109,35 @@ fun UixThemeAuto(useSafeDrawingPadding: Boolean = true, content: @Composable () 
             content()
         }
     })
+}
+/**
+ * Fork 1.12.0 (theme bug, also in upstream): Material 3 1.2 added the surface-container colours (surfaceContainer,
+ * …Low/High/Highest, surfaceBright/Dim). Schemes built with darkColorScheme()/lightColorScheme() that do not set them
+ * get Material's *baseline purple-grey* values - so cards, tips and dialogs of "AMOLED Dark Purple", "Voice Input",
+ * "Classic Material Dark/Light" were drawn in colours that are not part of the theme (grey-purple boxes on black).
+ * This derives all of them from the theme's own surface/background, as Material's tonal steps do.
+ */
+fun ColorScheme.withThemeSurfaces(dark: Boolean): ColorScheme {
+    // tint = the theme's text colour, slightly coloured by its primary colour
+    val tint = androidx.compose.ui.graphics.lerp(onSurface, primary, 0.25f)
+    fun over(alpha: Float) = androidx.compose.ui.graphics.lerp(surface, tint, alpha)
+    return if (dark) copy(
+        surfaceContainerLowest = androidx.compose.ui.graphics.lerp(surface, Color.Black, 0.4f),
+        surfaceContainerLow = over(0.04f),
+        surfaceContainer = over(0.07f),
+        surfaceContainerHigh = over(0.11f),
+        surfaceContainerHighest = over(0.15f),
+        surfaceBright = over(0.19f),
+        surfaceDim = surface,
+        surfaceVariant = over(0.15f),
+    ) else copy(
+        surfaceContainerLowest = androidx.compose.ui.graphics.lerp(surface, Color.White, 0.6f),
+        surfaceContainerLow = over(0.025f),
+        surfaceContainer = over(0.045f),
+        surfaceContainerHigh = over(0.07f),
+        surfaceContainerHighest = over(0.095f),
+        surfaceBright = androidx.compose.ui.graphics.lerp(surface, Color.White, 0.5f),
+        surfaceDim = over(0.12f),
+        surfaceVariant = over(0.095f),
+    )
 }

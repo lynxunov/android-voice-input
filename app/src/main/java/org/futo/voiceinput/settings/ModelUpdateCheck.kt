@@ -25,11 +25,13 @@ fun ConditionalModelUpdate() {
         val anyPresent = remember(ModelPickerActivity.picksCompleted.intValue) {
             context.loadCurrentModelList().any { it.exists(context) }
         }
-        NavigationItem(
-            title = stringResource(R.string.lynx_no_model_banner),
-            subtitle = if (anyPresent) missing.joinToString(", ") { context.getString(it.name) } else null,
-            style = NavigationItemStyle.Misc,
-            navigate = { context.startActivity(android.content.Intent(context, ModelPickerActivity::class.java)) }
+        // 1.12.0: a card with a clear action instead of a plain list row
+        Tip(
+            text = if (anyPresent) stringResource(R.string.lynx_models_missing_card, missing.joinToString(", ") { context.getString(it.name) })
+                   else stringResource(R.string.lynx_no_model_card),
+            kind = TipKind.Warning,
+            onAction = { context.startActivity(android.content.Intent(context, ModelPickerActivity::class.java)) },
+            actionText = R.string.lynx_model_manager_open,
         )
     }
 }

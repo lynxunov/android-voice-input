@@ -27,4 +27,7 @@ interface AudioRecognizerListener {
 
     /** Fork: Stop pressed while speech was still being heard; recording ends within the max stop delay. */
     fun stopping() {}
+
+    /** Fork 1.12.0: background sound (music, noise) fills the pauses, or no longer does. */
+    fun backgroundSound(active: Boolean) {}
 }

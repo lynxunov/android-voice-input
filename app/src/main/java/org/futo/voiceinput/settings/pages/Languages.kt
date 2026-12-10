@@ -17,6 +17,7 @@ import kotlinx.coroutines.Job
 import org.futo.voiceinput.LANGUAGE_LIST
 import org.futo.voiceinput.R
 import org.futo.voiceinput.parseModelOptions
+import org.futo.voiceinput.multilingualModelOrDefault
 import org.futo.voiceinput.settings.ALLOW_UNDERTRAINED_LANGUAGES
 import org.futo.voiceinput.settings.LANGUAGE_TOGGLES
 import org.futo.voiceinput.settings.MODEL_OPTIONS
@@ -69,7 +70,7 @@ fun LanguagesScreen(
 
     val modelOptions = useDataStore(MODEL_OPTIONS)
     val model = remember(modelOptions.value) {
-        modelOptions.value.filter { it.startsWith("multi:") }.parseModelOptions()[0].second
+        modelOptions.value.multilingualModelOrDefault()
     }
 
     SettingsRootListLazy {

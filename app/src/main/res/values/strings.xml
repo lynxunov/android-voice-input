@@ -287,7 +287,6 @@
     <string name="lynx_file_is_other_model">Not imported: this is the file for “%1$s”, not for this model. Choose it there.</string>
     <string name="lynx_pause_cut">Cut long pauses</string>
     <string name="lynx_pause_cut_subtitle">Removes long silences before processing so they cost no time. Off while “Auto-stop on silence” is on.</string>
-    <string name="lynx_pause_length">Pause length that splits speech: %1$d ms</string>
     <string name="lynx_ignore_non_speech">Ignore sounds that are not speech</string>
     <string name="lynx_ignore_non_speech_subtitle">Drops parts of a recording without speech (rustling, taps, traffic) so the model cannot invent text for them. Judged by speech detection, not volume.</string>
     <string name="lynx_use_chunk_context">Use earlier text as context</string>
@@ -311,6 +310,8 @@
     <string name="lynx_primary_languages_hint">Choose two to %1$d languages, or none to consider all enabled languages. Other languages still work for recordings in a single language.</string>
     <string name="lynx_select_none">Select none</string>
     <string name="lynx_pause_length_title">Pause length</string>
+    <string name="lynx_pause_auto">Adjust pause length automatically</string>
+    <string name="lynx_pause_auto_subtitle">Under background sound (music, noise) a pause of 250 ms already splits speech; in quiet surroundings the pause length above applies.</string>
     <string name="lynx_pause_length_subtitle">Pause that splits speech into parts. Shorter helps fast speech; inactive while auto-stop is on. Tap the value to type it.</string>
     <string name="lynx_stop_grace_title">Max stop delay</string>
     <string name="lynx_stop_grace_subtitle">After Stop, keeps listening while you are still speaking, up to this long, so the last syllables are not cut. 0 = stop immediately.</string>
@@ -320,9 +321,7 @@
     <string name="lynx_double_back_exit_subtitle">Avoids leaving by accident from the overview.</string>
     <string name="lynx_press_back_again">Press back again to exit</string>
     <string name="lynx_no_model">No model selected</string>
-    <string name="lynx_no_model_banner">No model imported — open Model Manager</string>
     <string name="lynx_dictionary">Dictionary</string>
-    <string name="lynx_dictionary_subtitle">Words that improve recognition, linked spellings across languages, and blocked words</string>
     <string name="lynx_dict_add_word">Add word</string>
     <string name="lynx_dict_add_word_subtitle">Names, terms, spellings per language or for all</string>
     <string name="lynx_dict_add_block">Add blocked word or phrase</string>
@@ -338,5 +337,15 @@
     <string name="lynx_dict_hint_word">Fill one spelling per language to link them (e.g. Venlafaxin / venlafaxine). “All languages” applies to every language.</string>
     <string name="lynx_dict_hint_block">Whole words or phrases, case-insensitive. Fill the languages it applies to, or “All languages”.</string>
     <string name="lynx_dict_except">Not for these languages:</string>
+    <string name="lynx_dict_heard_as">Heard as (optional)</string>
+    <string name="lynx_dict_heard_as_hint">What Lynx writes instead of this word (e.g. “Shavon Iberian”); it is replaced by your spelling. Dictate the word once and copy what comes out. Add one line per pronunciation; a language limits a line to recordings in that language.</string>
+    <string name="lynx_dict_heard_as_placeholder">e.g. Shavon Iberian</string>
+    <string name="lynx_dict_heard_lang">Language of this spelling</string>
+    <string name="lynx_dict_heard_remove">Remove this spelling</string>
+    <string name="lynx_dict_heard_add_first">Add “heard as” spelling</string>
+    <string name="lynx_dict_heard_add">Add another</string>
+    <string name="lynx_dict_lang_all">All</string>
+    <string name="lynx_dict_empty">No entries yet. Add names and terms Lynx gets wrong, or words it should never write.</string>
+    <string name="lynx_dict_heard_as_list">Heard as: %1$s</string>
     <string name="lynx_dict_delete">Delete</string>
 </resources>

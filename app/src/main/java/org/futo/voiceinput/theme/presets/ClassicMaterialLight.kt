@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import org.futo.voiceinput.R
 import org.futo.voiceinput.theme.ThemeOption
+import org.futo.voiceinput.theme.withThemeSurfaces
 import org.futo.voiceinput.theme.selector.ThemePreview
 
 
@@ -70,7 +71,7 @@ private val colorScheme = lightColorScheme(
     surfaceTint = md_theme_light_surfaceTint,
     outlineVariant = md_theme_light_outlineVariant,
     scrim = md_theme_light_scrim,
-)
+).withThemeSurfaces(dark = false)   // Fork 1.12.0: see withThemeSurfaces
 
 val ClassicMaterialLight = ThemeOption(
     dynamic = false,

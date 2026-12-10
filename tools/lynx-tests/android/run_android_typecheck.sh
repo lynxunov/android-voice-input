@@ -15,10 +15,14 @@ python3 "$HERE/gen_r_stub.py" "$ROOT/app/src/main/res" org.futo.voiceinput "$OUT
 python3 "$HERE/trim.py" "$ROOT" "$OUT"
 echo "== kotlinc type-check"
 "$KC" "$HERE"/stubs/*.kt "$HERE"/stubs_app/*.kt "$OUT"/*.kt \
-  "$SH/SoundPlayer.kt" "$SH/AudioRecognizer.kt" "$SH/Models.kt" "$SH"/types/*.kt "$SH"/whisper/*.kt "$SH"/util/*.kt "$SH"/ggml/*.kt \
-  "$A/settings/Settings.kt" "$A/models/SafBackedModel.kt" "$A/models/ModelUriStore.kt" \
+  "$SH/SoundPlayer.kt" "$SH/VoiceLevel.kt" "$SH/AudioRecognizer.kt" "$SH/Models.kt" "$SH"/types/*.kt "$SH"/whisper/*.kt "$SH"/util/*.kt "$SH"/ggml/*.kt \
+  "$A/settings/Settings.kt" "$A/models/SafBackedModel.kt" "$A/models/ModelUriStore.kt" "$A/models/StorageAccess.kt" \
   -cp "$AJ:$CO" -d "$OUT/classes" < /dev/null 2>&1 | { grep -v "^warning\|JAVA_TOOL\|_JAVA_OPTIONS" || true; } | tee "$OUT/log.txt"
 if grep -q "error:" "$OUT/log.txt"; then echo "TYPECHECK FAILED"; exit 1; fi
+echo "== StorageAccess.realPathFromDocumentId (runs against android.jar: the function touches no Android API)"
+"$KC" "$HERE/StorageAccessTest.kt" -cp "$OUT/classes:$AJ" -Xfriend-paths="$OUT/classes" -d "$OUT/sa" < /dev/null 2>&1 | { grep -v "^warning\|JAVA_TOOL\|_JAVA_OPTIONS" || true; }
+KLIB=$(dirname "$(readlink -f "$(command -v "$KC")")")/../lib
+java -cp "$OUT/sa:$OUT/classes:$KLIB/kotlin-stdlib.jar:$AJ" StorageAccessTestKt
 echo "== resource names + imports (Compose files included)"
 python3 "$HERE/check_imports.py" "$ROOT"
 python3 "$HERE/check_r.py" "$ROOT" "$OUT/R_app.kt" "$OUT/R_shared.kt"

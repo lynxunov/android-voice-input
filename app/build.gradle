@@ -19,8 +19,8 @@ android {
         applicationId "com.lynxunov.voiceinput"
         minSdk 24
         targetSdk 36
-        versionCode 44
-        versionName "1.8.1-lynx"
+        versionCode 48
+        versionName "1.12.0-lynx"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

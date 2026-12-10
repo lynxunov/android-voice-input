@@ -19,6 +19,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Icon
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -54,17 +57,10 @@ fun ThemePreview(theme: ThemeOption, isSelected: Boolean = false, onClick: () ->
 
     val currColors = MaterialTheme.colorScheme
 
-    val borderWidth = if (isSelected) {
-        2.dp
-    } else {
-        0.dp
-    }
-
-    val borderColor = if (isSelected) {
-        currColors.inversePrimary
-    } else {
-        Color.Transparent
-    }
+    // 1.12.0: every card has a thin outline (a theme whose surface equals the screen background was invisible);
+    // the selected one gets a thick accent border and a check mark.
+    val borderWidth = if (isSelected) 3.dp else 1.dp
+    val borderColor = if (isSelected) currColors.primary else currColors.outlineVariant
 
     val textColor = colors.onBackground
 
@@ -75,11 +71,12 @@ fun ThemePreview(theme: ThemeOption, isSelected: Boolean = false, onClick: () ->
 
     Surface(
         modifier = Modifier
-            .padding(12.dp)
-            .width(172.dp)
+            .padding(8.dp)
+            .fillMaxWidth()
             .height(128.dp)
             .border(borderWidth, borderColor, keyboardShape)
-            .clickable { onClick() },
+            .clip(keyboardShape)
+            .selectable(selected = isSelected, role = androidx.compose.ui.semantics.Role.RadioButton) { onClick() },
         color = colors.surface,
         shape = keyboardShape
     ) {
@@ -97,6 +94,16 @@ fun ThemePreview(theme: ThemeOption, isSelected: Boolean = false, onClick: () ->
                 style = Typography.Small
             )
 
+            if (isSelected) {
+                Surface(
+                    color = currColors.primary, shape = CircleShape,
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp).size(24.dp)
+                ) {
+                    Icon(Icons.Default.Check, contentDescription = stringResource(R.string.lynx_theme_selected),
+                        tint = currColors.onPrimary, modifier = Modifier.padding(4.dp))
+                }
+            }
+
             // Keyboard contents
             Box(
                 modifier = Modifier
@@ -112,13 +119,7 @@ fun ThemePreview(theme: ThemeOption, isSelected: Boolean = false, onClick: () ->
                     color = voiceCircleColor,
                     shape = CircleShape
                 ) {
-                    /*Canvas(modifier = Modifier.fillMaxSize()) {
-                        with(icon) {
-                            translate(size.width / 4.0f, size.height / 4.0f) {
-                                draw(size / 2.0f, colorFilter = ColorFilter.tint(micIconColor))
-                            }
-                        }
-                    }*/
+                    Icon(icon, contentDescription = null, tint = micIconColor, modifier = Modifier.padding(12.dp))
                 }
             }
         }
@@ -175,7 +176,8 @@ fun ThemePicker(onSelected: (ThemeOption) -> Unit) {
 
     LazyVerticalGrid(
         modifier = Modifier.fillMaxWidth(),
-        columns = GridCells.Adaptive(minSize = 172.dp)
+        columns = GridCells.Adaptive(minSize = 160.dp),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp)
     ) {
         items(availableThemeOptions.count()) {
             val themeOption = availableThemeOptions[it].second
@@ -185,13 +187,7 @@ fun ThemePicker(onSelected: (ThemeOption) -> Unit) {
             }
         }
 
-        item {
-            AddCustomThemeButton {
-                // TODO: Custom themes
-                val toast = Toast.makeText(context, "Custom themes coming eventually", Toast.LENGTH_SHORT)
-                toast.show()
-            }
-        }
+        // 1.12.0: the "+" (custom theme) tile is gone - it only showed "coming eventually"
     }
 }
 

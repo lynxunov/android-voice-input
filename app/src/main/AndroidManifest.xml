@@ -3,6 +3,12 @@
     xmlns:tools="http://schemas.android.com/tools" >
 
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Fork 1.12.0, optional (asked only from the Model Manager): lets the engine open a picked model file in place
+         instead of keeping a private copy. The app has no INTERNET permission. -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
+        tools:ignore="ScopedStorage" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="29" />
 
     <queries>
         <package android:name="org.futo.inputmethod.latin" />

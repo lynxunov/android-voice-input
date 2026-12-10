@@ -76,9 +76,10 @@ fun useDefaultIME(any: Any): MutableState<String> {
 
     val context = LocalContext.current
     LaunchedEffect(any) {
-        val value =
+        // Fork 1.12.0: null when no default keyboard is set (crashed the home screen)
+        val value: String? =
             Settings.Secure.getString(context.contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)
-        defaultIME.value = value
+        defaultIME.value = value ?: ""
     }
 
     return defaultIME

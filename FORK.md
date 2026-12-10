@@ -30,6 +30,8 @@ functionality from distributed copies).
   bundles it in the APK) and its checksum helpers are removed. No model is bundled.
 
 **Manifest**: removed `INTERNET`, `ACCESS_NETWORK_STATE`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`;
+added the optional `MANAGE_EXTERNAL_STORAGE` ("All files access", granted by the user in Android's settings; only used to
+read picked model files in place) and `READ_EXTERNAL_STORAGE` up to API 29 (1.12.0);
 removed the download, payment, billing and update-checking components; application class is
 `LynxVoiceInputApplication`; added `models.ModelPickerActivity`.
 
@@ -67,8 +69,8 @@ All call sites (unpaid notices, update checks, billing, dev settings, "what's ne
   `lookupModel`, the per-language `MODEL_OPTIONS` system) is upstream's.
 - `shared/.../AudioRecognizer.kt`: `openPermissionSettings` opens this app instead of an activity
   that only exists inside FUTO Keyboard.
-- `settings/pages/Models.kt`: taken from upstream as-is (its per-language model pickers), plus one added
-  row linking to the Model Manager. The "Model" subtitle on the Home screen (same-named function in this
+- `settings/pages/Models.kt`: taken from upstream (its per-language model pickers), plus one added
+  row linking to the Model Manager and a "No file chosen yet" line under models without a file (1.12.0). The "Model" subtitle on the Home screen (same-named function in this
   file) only lists models that actually have a file.
 - `models/ModelPickerActivity.kt`: `selectIfCurrentIsMissing` rewritten against upstream's `MODEL_OPTIONS`
   string-set format (`"lang:modelId"` / `"multi:modelId"`) instead of the old fixed-index lists; model
@@ -81,18 +83,24 @@ All call sites (unpaid notices, update checks, billing, dev settings, "what's ne
   points to this fork. `Credits.kt`: modification notice at the top.
 
 **Fork-only code areas (keep when merging upstream)**
-- `shared/.../whisper/PauseSegmenter.kt` (+ `WebRtcSpeechDetector.kt`): VAD-based chunking; `segmentByPausesTimed` also reports the pause before each chunk; the detector is pluggable (JVM tests).
-- `shared/.../whisper/TextPolish.kt`: pure-Kotlin text rules – `ChunkJoiner` (pause-sentence repair), `Disfluency` (fillers, stutters, explicit corrections), `SpokenPunctuation`, `FuzzyDictionary`, `LoopGuard`, `Hallucinations`. No Android dependencies; JVM-tested (`tools/lynx-tests`).
+- `shared/.../whisper/PauseSegmenter.kt` (+ `WebRtcSpeechDetector.kt`): VAD-based chunking; `segmentByPausesTimed` also reports the pause before each chunk; the detector is pluggable (JVM tests); level gate for pauses hidden by background sound (1.9.0), only while background sound fills the pauses and only in chunks > 8 s (1.10.0); automatic pause length (250 ms under background sound, 1.11.0).
+- `shared/.../whisper/TextPolish.kt`: pure-Kotlin text rules – `ChunkJoiner` (pause-sentence repair), `Disfluency` (fillers, stutters, explicit corrections), `SpokenPunctuation`, `FuzzyDictionary`, `LoopGuard`, `Hallucinations`, `NonSpeech` (blank chunks, sound annotations, context hygiene), `Typography`, `SoundsLike` (1.11.0). No Android dependencies; JVM-tested (`tools/lynx-tests`).
 - `shared/.../whisper/MultiModelRunner.kt`: `DecodingConfiguration` has fork fields (segmenting, dictionary, polish options); the segmented branch of `run()` is fork code; `GlossaryProcessor.wordToRegex` escapes dictionary entries.
-- `shared/.../whisper/{Dictionary,SpeechCheck,BlankResult}.kt`, `ScriptFilter`, `Blocklist`: dictionary/blocklist model and result filters.
+- `shared/.../whisper/{Dictionary,SpeechCheck,BlankResult}.kt`, `ScriptFilter`, `Blocklist`, `HeardAs` (1.11.0): dictionary/blocklist model (incl. "heard as" per word) and result filters.
 - `shared/.../ggml/WhisperGGML.kt`, `whisper/ModelManager.kt`, `RecognizerView.kt`, `AudioRecognizer.kt`: ports of upstream commits (see 1.8.0 notes) on top of fork changes (pause/resume marker, stop grace, `ModelManager.startUse/finishUse`).
 - `shared/.../MicPermissionActivity` (+ `themes.xml`, manifest entry): upstream's mic-permission trampoline, not exported.
 - `app/.../settings/*`: fork settings keys (`lynx_*`), Dictionary page, Advanced page options, `PREFER_BT_MIC` / `REQUEST_AUDIO_FOCUS` (upstream's `2424b6b`).
-- `tools/lynx-tests/`: JVM checks for the pure-Kotlin parts (also a type-check of the runner against stubs) and the audio simulation scripts; not part of the Gradle build.
-- `app/src/main/cpp/voiceinput.cpp`: JNI fixes (no leaks, no VLA, null checks), `detectedLanguage`, engine log filtered to errors.
+- `tools/lynx-tests/`: JVM checks for the pure-Kotlin parts (also a type-check of the runner against stubs), Android type-check, native checks, and the audio simulation scripts (`sim/`, `sim2/`); not part of the Gradle build.
+- `app/src/main/cpp/voiceinput.cpp`: JNI fixes (no leaks, no VLA, null checks), `detectedLanguage`, engine log filtered to errors; Whisper decoding policy (greedy, no temperature fallback; loop early-stop for 1–16-word groups + one retry at T=0.2; the loop watch ignores the previous run's text, 1.11.0) – keep when merging upstream, upstream uses transcribe.cpp's defaults (1.9.0, 1.10.0).
+- `app/.../VoiceInputMethodService.kt`: close button row drawn above the recording animation (`zIndex`, 1.10.0); the window body is `RecognizerWindowBody` so the screenshot tests can draw it (1.12.0). `shared/.../ui/RecognizeViews.kt`: pause button (fork) in the Bluetooth button's row (1.10.0); toast background inside its animation (1.12.0).
+- `shared/.../VoiceLevel.kt` (1.12.0): recording-animation level = voice above the background floor, speech frames only; used by `AudioRecognizer.kt`.
+- `app/.../models/StorageAccess.kt` (1.12.0): "All files access" check/settings page, real path of a picked file; used by `SafBackedModel.kt` and the Model Manager.
+- `app/.../theme/Theme.kt`: `withThemeSurfaces()` fills Material 3's surface-container roles for the fixed themes (1.12.0, fixes upstream's theme bug).
+- UI (1.12.0): section headers in the accent colour aligned with the titles, subtitles in `onSurfaceVariant`, Dictionary on the home screen, model card on Home, Advanced page in sections, theme cards with outline + check mark (the "+" custom-theme tile removed), Dictionary list/edit split into stateless composables.
 
-## Known upstream issues (not fixed here)
-- Some themes (e.g. "AMOLED Dark Purple") do not apply correctly – also present in FUTO's own release.
+## Known upstream issues
+- Fixed in 1.12.0: some themes (e.g. "AMOLED Dark Purple") did not apply correctly – also present in FUTO's own release
+  (cards and dialogs used Material 3's default purple-grey surface-container colours; see 1.12.0).
 
 ## Syncing with upstream
 ```
@@ -186,6 +194,293 @@ git submodule update --init --recursive
 - New: Dictionary page (Models → Dictionary): words per language / all languages with per-language exclusions, linked spellings across languages, and blocklist (words/phrases, case-insensitive, whole-word). Old plain-text dictionary is imported once. Stored as JSON in `lynx_dictionary_v2`.
 - Workaround: compose view invalidated when recording starts (first keyboard open looked frozen until touched; cause unconfirmed).
 - Not yet: language-ID model, same-language merging, spoken punctuation.
+
+## 1.12.0-lynx – animation follows the voice, several "heard as" per word, model files in place, theme fix, UI overhaul
+
+**Recording animation reacts to the voice, not to the total sound** (`shared/.../VoiceLevel.kt`, used by
+`AudioRecognizer.kt`). Per 30 ms VAD frame: power above a background floor (10th percentile of the last 4 s; under
+steady background – level range p90 − p10 < 20 dB, the 1.10.0 situation check – the median instead), and only for frames
+the speech detector (WebRTC VAD, always created now; automatic stop still follows the setting) marks as speech; non-speech
+frames count 0. Same magnitude curve as upstream (1 − 0.1^(24·rms)). Measured against the clean voice track
+(`sim2/voicelvl.py`, the real Kotlin class): real speech over music – correlation with the voice 0.43 → 0.50, circle size
+without voice 0.96 → 0.39, with voice 0.99 → 0.74; dictation over a song 0.42 → 0.54, 0.95 → 0.40, 0.99 → 0.82; songs
+mean size 0.90–0.94 → 0.50–0.61; clean speech about the same (0.73 → 0.71). A loud voice still makes it large; a loud
+song, a door or a cough no longer do. JVM test `VoiceLevelTest.kt` (6 checks).
+
+**Pause length "truly dynamic" (evaluated, not adopted) + situation detection.** Candidates (`sim2/exp.py`): `C1` maps
+the level range continuously to 250–350 ms (14…26 dB), `C1b` the same over 8 s windows, `C2b` 225–350 ms (12…24 dB,
+8 s), `Auto8` the 1.11.0 step over 8 s windows, `AutoH` the step with 3 dB hysteresis (background below 20 dB, ends
+above 23 dB). Real read speech (LibriSpeech / MLS German, EN/DE/mixed) clean, over pink noise and over a song; mean WER
+per recording (lower is better):
+
+| set | fixed 350 ms (1.10.0) | **Auto (1.11.0)** | C1 | C1b | C2b | Auto8 | AutoH |
+|---|---|---|---|---|---|---|---|
+| 9 clean | 0.103 | **0.103** | 0.103 | 0.103 | 0.103 | 0.103 | 0.103 |
+| 9 pink noise 25 dB | 0.105 | **0.105** | 0.105 | 0.105 | 0.105 | 0.105 | 0.105 |
+| 9 pink noise 15 dB | 0.135 | **0.136** | 0.136 | 0.144 | 0.144 | 0.140 | 0.142 |
+| 9 pink noise 5 dB | 0.353 | **0.325** | 0.337 | 0.337 | 0.337 | 0.325 | 0.325 |
+| 9 over music, +5 dB | 0.412 | **0.348** | 0.357 | 0.362 | 0.362 | 0.348 | 0.348 |
+| 9 over music, 0 dB | **0.577** | 0.612 | 0.617 | 0.617 | 0.617 | 0.612 | 0.612 |
+| 12 dictation over a song | 0.377 | **0.361** | – | 0.375 | 0.375 | 0.361 | 0.361 |
+| 6 songs | 0.462 | **0.446** | – | – | – | – | 0.446 |
+
+No continuous mapping beat the two-step choice anywhere; lengths in between only lost accuracy where the step was
+already right. Kept: Auto (350 ms quiet / 250 ms under background sound). One weak spot stays: with the voice as loud as
+the music (0 dB) the long pause is better, and neither the step nor any mapping can tell 0 dB from +5 dB by the level
+range alone. Situation check (`sim2/situ.py`): clear situations (quiet, music, noise ≤ 5 dB SNR) are classified 97–100 %
+correctly; steady noise around 15 dB SNR is truly borderline (both lengths give about the same WER there) and flips
+often (15.8 switches per recording); hysteresis cut that to 1.9 but cost accuracy (0.136 → 0.142), so it was not
+adopted. New instead: the recording window says **"Background sound detected"** while the background mode is active, so
+you can see which mode is used.
+
+**Several "heard as" spellings per word, per language.** Dictionary → edit a word: one line per spelling, each with a
+language (All / one of your languages) and a remove button, "Add another". A language-bound line only applies when that
+language was recognised (JSON field `heardLang`: language → spellings, next to `heard`). List rows show all of them
+("Heard as: Shavon Iberian, Shivaun Neebrian · DE: Schiwon Nibrian"). Old entries load unchanged. JVM tests: per-language
+selection, JSON round trip (`GlossaryTest`, 31 checks).
+
+**Storage permission: model files read in place instead of private copies.** Root cause: the engine opens models by path;
+a picked file is handed over as `/proc/self/fd/N`, and Android 11+ (FUSE) refuses re-opening that path for a non-media
+file (a .bin/.gguf in Download) unless the app has **All files access** (`MANAGE_EXTERNAL_STORAGE`). SAF/"read storage"
+permissions do not cover it, so the private-copy fallback was always used. Now:
+- Manifest: `MANAGE_EXTERNAL_STORAGE` (optional, granted in Android's settings) + `READ_EXTERNAL_STORAGE` ≤ API 29.
+- Model Manager: as soon as a file is chosen (or a copy exists) and access is missing, a card explains it and opens the
+  system "All files access" page; once granted, a second card frees the private copies (size shown).
+- Loading: with access, the `/proc/self/fd` path works; if not, the file's real path (device storage
+  `primary:` / SD card `XXXX-XXXX:` ids, Downloads `raw:` ids; same size required) is opened directly; the copy stays the
+  last resort. The diagnostic names the missing permission. "Always keep a private copy" (Advanced) still forces copies.
+- The app still has no INTERNET permission, so the broader access cannot send anything anywhere; it can be revoked at
+  any time. Test: `android/StorageAccessTest.kt` (13 path cases incl. `..` escapes).
+
+**Theme bug (also upstream) fixed.** Material 3 1.2 added surface-container colour roles; the fixed themes never set them,
+so every card, dialog and menu used the library's default purple-grey (worst on AMOLED Dark Purple: grey-purple cards on
+black). `ColorScheme.withThemeSurfaces(dark)` derives all of them (lowest…highest, bright/dim, variant) from each theme's
+own surface, slightly tinted with its primary colour; applied to Lynx VI, AOSP Material Dark/Light and AMOLED Dark Purple
+(dynamic themes already get them from Android). The keyboard window now also uses the theme wrapper.
+
+**UI overhaul** (every screen rendered and checked, see `tools/lynx-tests/screenshots/`):
+- Home: version under the title; a missing model is a card with an "Open Model Manager" button instead of a bare row;
+  Dictionary moved here from Model Options (it is not a model option); subtitles for Dictionary and Input.
+- Section headers in the theme's accent colour, aligned with the item titles; subtitles in `onSurfaceVariant` (were the
+  faint `outline` colour); a little more room in radio lists so two-line options do not touch; tips with the same 16 dp
+  margins as cards.
+- Advanced: grouped into Recognition, Several languages, Accuracy, Text output, Pauses and stopping, Other.
+- Model Options: Model Manager row with icon and arrow; "No file chosen yet" under each model without a file.
+- Dictionary: add/edit icons, empty-state text, section headers, the new "heard as" editor; touch targets of the radio
+  buttons and checkboxes cover the whole row.
+- Theme: every card has an outline (Lynx VI's card was invisible on its own background), the selected one a thick accent
+  border and a check mark; the mic icon is drawn; the "+" tile that only said "coming eventually" is gone.
+- Recording window: the Bluetooth/microphone toast's background now fades with it (before, the pill appeared before its
+  text and a 32 dp blob stayed behind after it faded – upstream bug).
+
+**Dev-only screenshot tests** (`tools/lynx-tests/screenshots/`, Paparazzi 2.0.0-alpha05.1, not part of the app build):
+the script copies the repo, adds the plugin and the tests there and writes PNGs to `out/` – Home (3 themes), Advanced
+(2), Input, Languages, Models (3), Dictionary (empty, list ×2, edit body ×3), Model Manager (2), file-access cards (2),
+theme cards, Theme page, recording window (5 themes + pause left). Fixes found by rendering: `useDefaultIME` crashed on
+a null default input method, `Models.kt`/`Languages.kt` crashed when no multilingual model option was stored
+(`multilingualModelOrDefault()`).
+
+**Still open**: submodule bump `transcribe.cpp` 26d7593 → 2763a3e (see MANIFEST; the language token survives into the
+second 30 s window); separate language-ID model; Android `NoiseSuppressor`/AGC; real-device tests.
+
+Version 1.12.0-lynx (versionCode 48). Checks: JVM (162 text rules, 33 segmenter, 6 voice level, 31 glossary), Android
+type-check + StorageAccess test + import/resource checks, native checks, full Gradle `assembleFDroidDebug`, lint (0
+errors), screenshot tests. Not verifiable here: the real device (All files access flow, FUSE behaviour, the engine).
+
+## 1.11.0-lynx – songs no longer collapse to 1–3 words, names in the dictionary, automatic pause length
+
+**Bug: lyrics from music often came out as 1–3 words (root cause found, fixed in `voiceinput.cpp`).**
+transcribe.cpp polls the abort callback once at the very start of `transcribe_run`, *before* it clears the previous
+result (`whisper/model.cpp`, commit 26d7593: `poll_abort()` → `clear_result()` → per token `commit_result()` +
+`poll_abort()`). The greedy-loop watch (1.9.0) read `transcribe_full_text()` at that first poll, i.e. the text of the
+*previous chunk*. Once one chunk ended in a repetition (songs: a chorus line 3×, "oh oh oh oh"), every following chunk was
+stopped before decoding, retried, stopped again and returned that same old text – which the runner then dropped as a
+repeat of the previous chunk. Everything after the first repeating line was lost. 1.10.0 made it more frequent (7–16-word
+lines 3× also count as a loop). Fix: `loop_poll()` arms the watch only after the run has replaced the old text (empty
+text or no result); earlier text is ignored. Native unit test with the poll sequence (stale loop text → not stopped, own
+loop → stopped). The simulation could not show it: faster-whisper has no shared session text.
+
+**Dictionary words with a hard pronunciation (names)**
+Options checked: (1) prompt only (what the app did: "(Glossary: …)" before every chunk); (2) decoder-level biasing (boost
+the word's tokens while decoding – the strongest method, but transcribe.cpp has no logits/bias hook, so it would mean
+patching the engine); (3) spelling-based correction (the fuzzy dictionary, 1.8.0); (4) sound-based correction; (5) a
+user-taught "heard as" spelling. Measured on 230 TTS clips (23 hard names, EN/DE carrier sentences, 5 voices, Whisper
+small/small.en; `tools/lynx-tests/dict/`): no dictionary 2 %, prompt 67 %, + fuzzy 78 %, **+ sounds-like 87 %**, + "heard
+as" learned from one other sentence of the same voice 88 %. False replacements on 1,256 ordinary transcripts with the 23
+names plus 24 other dictionary words: 0 (one candidate rule – "weiß mir" → "Whisper", "split I" → "SQLite" – was found
+this way and blocked). Implemented:
+- `SoundsLike` (TextPolish): a run of 1…(words + 2) transcribed words replaces a dictionary word when their rough sound keys
+  (sibilants, k/g/c/q, f/v/w/ph, b/p, d/t, m/n, l, r, vowel runs; h dropped) are within 1–2 symbols, the first sound
+  matches, no everyday word is in the run, the spellings are at least loosely alike (≥ 0.45, ≥ 0.6 for one word or for
+  more words than the term), and the run is not already another dictionary word. Words right before the run that already
+  are the term's first words are absorbed ("Aoife Ó Okut Súilleabháin" → "Aoife Ó Súilleabháin", not "Aoife Aoife …").
+  Runs with the fuzzy dictionary (same setting).
+- "Heard as" per dictionary word (Dictionary page, optional, comma-separated; JSON field `heard`): what Lynx writes
+  instead of the word is replaced by it – whole words, case-insensitive, up to 3 separators between the words
+  ("Shavon Iberian", "Shavon-Iberian", "ShavonIberian"); text that already is the word is left alone. Always active.
+- Prompt observation (not changed): many names in the glossary prompt make Whisper insert *other* listed names
+  ("Tadhg Oluwaseun Murchú"); the sounds-like step cannot undo that. Keep the dictionary to words you actually need.
+
+**Automatic pause length** (Advanced → "Adjust pause length automatically", default on): under background sound (the
+1.10.0 situation check: level range < 20 dB) a pause of 250 ms already splits; in quiet surroundings the slider value
+applies (default 350 ms). Fixed lengths measured for comparison:
+
+| set (WER / deletions) | 350 ms (1.10.0) | 250 ms fixed | 500 ms | **auto 350/250** | auto 350/200 |
+|---|---|---|---|---|---|
+| 9 real speech, clean | 0.099 | 0.106 | 0.116 | **0.099** | 0.099 |
+| 18 real speech over a song | 0.485 / 0.126 | 0.469 | 0.479 | **0.469 / 0.104** | 0.473 |
+| 12 dictation sets over a song | 0.341 | 0.326 | 0.367 | **0.326** | 0.346 |
+| 6 songs | 0.464 / 0.087 | 0.451 | – | **0.451 / 0.072** | – |
+
+700 ms: clean 0.220. Auto keeps the best clean value and takes the best music value; fewer words lost on songs.
+
+**Built-in dictionary of common terms (idea, evaluated, not added).** 40 tech terms (JSON, PyTorch, SQLite, MathJax, …) in
+120 TTS clips: correct without dictionary EN 58/80, DE 12/40; with the 40 terms as a built-in dictionary EN 67/80, DE
+24/40 – but on 1,256 ordinary transcripts 9 false replacements ("later"/"late" → LaTeX ×8, "wife" → Wi-Fi). A word that
+is also an ordinary word cannot be safely corrected without knowing what you meant, so terms stay in your own dictionary
+(where "heard as" now covers the hard ones).
+
+**Still open from earlier plans**: submodule bump `transcribe.cpp` 26d7593 → 2763a3e (upstream, one change: the language
+token survives into the second 30 s window – fixes multilingual auto-detect on single runs > 30 s; not reachable via a
+file archive, see MANIFEST); separate language-ID model; same-language merging (measured, no gain, 1.7.x); Android
+`NoiseSuppressor`/AGC (untestable here); real-device tests.
+
+Version 1.11.0-lynx (versionCode 47). Not verifiable here: the real engine (the fix is verified against transcribe.cpp's
+source and a unit test, not on a device), Compose rendering of the two new settings.
+
+## 1.10.0-lynx – close button on top, pause button aligned, sentence loops, level gate only under background sound
+
+User report (1.9.0, same 120 s song test, now 100/200/275/350 ms): WER against the published lyrics (best of three
+sources) 0.851/0.743/0.819/0.795 (1.8.1: 0.822/0.805/–/1.000). Left over: a 15-word line ×6 (100 ms), single lines
+doubled (200/350 ms), ~100 of ~320 words missing at 275/350 ms, the close button hidden behind the recording animation,
+the pause button off the Bluetooth button's line.
+
+**UI**
+- `VoiceInputMethodService`: the close (X) row has `zIndex(1f)`. Root cause: the recording circle is drawn unclipped and
+  grows with the voice level; it is a later sibling in the same `Column`, so it was painted over the button.
+- `RecognizeViews` pause button: same row and size as the Bluetooth button (both 48 dp, 16 dp from the bottom edge, so
+  vertically centred on one line). Right: directly left of the Bluetooth button, 4 dp apart (was 22 dp further left and
+  8 dp higher); in the Bluetooth button's place when that is not shown. Left: mirrored, 16 dp from the left edge.
+
+**Accuracy / efficiency**
+- `LoopGuard`: units up to 40 words (was 12, so the 15-word line ×6 passed). A sentence (≥ 7 words) repeated 3+ times,
+  or twice plus a cut-off copy that ends the text, is collapsed to one copy (sentence end kept). Exactly two copies followed by other text stay: a
+  repeated chorus line or deliberate repetition (collapsing those too: songs 0.434 vs 0.422). On the 42 dictation
+  recordings the guard never fired.
+- `voiceinput.cpp`: the greedy-loop early stop also checks 7–16-word groups (3 copies; was 1–6 words), so a sentence
+  loop is stopped and retried once at T = 0.2 instead of running to the 256-token limit.
+- `PauseSegmenter` level gate (1.9.0), two disadvantages reduced:
+  1. *Situation check:* the gate acts only while background sound fills the pauses, i.e. while the level range of the
+     last 4 s (90th − 10th percentile) is < 20 dB (`LEVEL_GATE_MAX_RANGE_DB`). Measured range (median per recording):
+     songs, music, speech over music 7–16 dB; real clean speech 31–46 dB. In quiet surroundings the speech detector alone
+     decides again; there the gate only cut phrases at soft syllables (real clean speech 0.111 → 0.099, = no gate).
+  2. A gated cut needs a chunk of ≥ 8 s (was 5 s): fewer short chunks with little context (dictation over music
+     0.337 → 0.321; real speech and songs unchanged within noise).
+- Pause length default stays 350 ms (see below).
+
+**Measured** (simulation as in 1.9.0, plus a new set of *real* read speech: LibriSpeech / Multilingual LibriSpeech
+German, natural pauses, 9 recordings × clean / song at +5 dB / song at 0 dB, en / de / mixed; `tools/lynx-tests/sim2/prep_real.py`)
+
+| set | 1.9.0 gate (`Fa3`) | 1.10.0 (`Fx8s3`) | no gate (`F3`) |
+|---|---|---|---|
+| 27 real speech recordings | 0.370 | 0.364 | **0.346** |
+| – of which clean | 0.111 | **0.099** | **0.099** |
+| 15 dictation sets (TTS; mixed language over music is where the gate helps) | 0.334 | **0.321** | 0.378 |
+| 6 songs, room | 0.438 | 0.461 | **0.422** |
+| decoder passes real / dictation / songs | 114 / 65 / 57 | 83 / 62 / 48 | 75 / 51 / 40 |
+
+11 recordings better, 8 worse than 1.9.0: overall a tie in accuracy, with ~25 % fewer decoder passes on real speech and
+clean speech handled as without the gate. Songs 0.023 worse, of which 0.021 is one song whose quiet intro is no longer
+split and is then "counted" (1,2,3,…19). The gate costs on single-language songs/speech over music (more, shorter
+chunks: substitutions 0.25 → 0.30) and pays off for mixed-language dictation over music (0.744 → 0.356 etc., 1.9.0);
+on songs it also removes deletions (0.116 → 0.087). It only runs in the segmented (multiple languages) mode.
+
+**Pause length** (real speech, 1.9.0 gate): 350 ms clean 0.111 / +5 dB 0.407 / 0 dB 0.567; 275 ms 0.110 / 0.368 / 0.608;
+200 ms 0.133 / 0.383 / 0.618; with the 1.10.0 gate 350 ms 0.099 vs 200 ms 0.110 on clean speech. No length is better
+everywhere; 350 ms is best on clean speech, so the default stays. Your song at 200 ms (0.743) remains a reasonable
+choice for music-heavy use.
+
+**Evaluated, not done**
+- *Voice/music source separation before recognition.* Published results with Whisper: separating sung vocals
+  (Demucs) barely changed lyrics WER on Jam-ALT (23.0 → 22.9 %; larger gains only on songs the separator was trained
+  on); the gain came from better segment boundaries derived from the separated vocals, and separation artifacts
+  triggered hallucinations (Syed et al. 2025, arXiv 2506.15514).
+  Speech enhancement/separation before Whisper increased WER in every tested configuration (SAM-Audio: arXiv
+  2603.04710; MetricGAN+: arXiv 2512.17562). Upper bound here (perfect separation = the clean recording, no gate): real
+  speech 0.099 clean vs 0.344/0.566 at +5/0 dB. On a phone it would need a second neural model plus runtime on every chunk
+  (battery, latency; not bundled per this fork's rules). The cheap part of the idea – cutting at vocal pauses – is what
+  the level gate does.
+- Cut at the quietest frame of the last 2 s instead of exactly 25 s (`Fs`/`Fxs`): real 0.348 vs 0.346, songs equal.
+- 200 ms pause with the 1.10.0 gate (`Fx200`): dictation 0.334 (vs 0.337), real 0.377 (vs 0.365), songs equal – worse overall.
+
+Version 1.10.0-lynx (versionCode 46). Not verifiable here: Compose rendering (only imports/resources are checked), the
+real engine (simulation compares policies on identical audio).
+
+## 1.9.0-lynx – songs / loud music: no more lost recordings or word salad; faster decoding
+
+User report (1.8.1, 120 s of a pop song played into the phone, three pause lengths): 350 ms (default) → 2 words for
+the whole song, 200 ms → text that turns into random word salad ("copNHijah hypoc3y", "################"), 100 ms → most
+text. Reproduced and measured with a faithful simulation of the app's pipeline on real songs (`tools/lynx-tests/sim2`,
+JamendoLyrics, "room" = speaker → room → phone mic) and on dictation over music; numbers below.
+
+**Root causes (all confirmed in the simulation)**
+1. *Context poisoning.* The instrumental intro is transcribed as a lone "you" (Whisper's classic answer to music/noise);
+   that text was kept and became the context of every later chunk, which then also answered "you". One song: WER 0.95 →
+   0.40 by this fix alone. Same mechanism with a hallucinated "The End", "Oh, oh," or a counted intro "1,2,3,4,…9,9,9".
+2. *Temperature fallback of transcribe.cpp (upstream default, inherited).* `transcribe_whisper_run_ext_init()` re-decodes
+   up to 5 more times at T = 0.2 … 1.0 whenever the average log-probability is < -1 (normal for music, noise, mumbling)
+   and keeps the **last, hottest** result: that is the word salad. FUTO's old whisper.cpp integration had
+   `temperature_inc = 0`; the transcribe.cpp port dropped it. Cost: up to 6 decoder passes per chunk.
+3. *Greedy loops* ("Ooh, ooh, ooh, …" ×38, "9,9,9,9,…") run to the 256-token limit (seconds of decoder time) and, kept as
+   context, poison the following chunks.
+
+**Changes**
+- `voiceinput.cpp`: greedy decoding only (`temperature_inc = 0`, fixed `seed`); no-speech gate kept (simulation: no
+  difference). Greedy-loop early stop: the abort callback (polled after every token) checks the partial text for a
+  repeated 1–6-word group (4×; one word 8×) or a repeated short character unit ("9,9,9,…"); the run is stopped and
+  decoded **once** more at T = 0.2 (seed 1); if that loops too, the greedy text is returned (collapsed in Kotlin). Only
+  for runs that fit one 30 s window. Removed a `memset` over `WhisperModelState` (undefined behaviour now that it holds a
+  `std::string`).
+- `MultiModelRunner` / `TextPolish.NonSpeech`: chunks that are only "you", "♪", "(music)", "The End", or only
+  interjections ("Yeah, yeah, yeah") are dropped (also in the one-chunk/classic path); a chunk that only repeats the
+  previous chunk is dropped (context copying); the model's context only gets chunks that are not sparse
+  (< 0.5 words/s over ≥ 4 s) and not mostly numbers – such text stays in the result.
+- `PauseSegmenter`: music keeps the WebRTC detector at "speech", so pauses were only found at the 25 s limit and a chunk
+  held two languages (transcribed in one of them). Once a chunk is > 5 s, a pause is also accepted where the level stays
+  ≥ 9 dB below the recent speech level (90th percentile, 4 s) for the pause length; such a cut drops no audio.
+- `LoopGuard`: also collapses loops without spaces ("9,9,9,9,9", "lalalala"); numbers and thousands groups are kept.
+- "Suppress non-speech annotations" setting now does something again (it was passed nowhere since upstream's switch to
+  transcribe.cpp): `[Music]`, `(laughs)`, `*applause*`, ♪ are removed from the text (bracketed text that is not a sound
+  description is kept).
+- `Typography` (final text): "!!"/"??" collapsed, "####" runs removed, a lower-case word after a sentence end is
+  capitalised (not after abbreviations, single letters, numbers, dotted forms like "e.g.").
+- `AudioRecognizer`: PCM→float without boxing (was 1600 boxed floats ten times a second); level meter uses only the
+  samples of the current read; leftover `println` removed.
+
+**Measured** (faster-whisper small/small.en int8 standing in for the engine; WER, lower is better; decoder passes/tokens
+summed over the set; same audio for every column)
+
+| set | 1.8.1 (`cur`) | 1.9.0 without level gate (`F`) | 1.9.0 (`Fa`) |
+|---|---|---|---|
+| 6 songs, 0–120 s, room (en/de) | 0.510 (one song 1.000) | 0.420 | 0.437 |
+| 15 dictation sets (clean; en/de/mixed over a song at +5/0 dB) | 0.406 | 0.378 | **0.334** |
+| decoder passes / tokens, songs | 76 / 4951 | 42 / 2762 | 57 / 2358 |
+| decoder passes / tokens, dictation | 82 / 2435 | 51 / 1628 | 65 / 1961 |
+
+Mixed-language dictation over music (the level gate's target): 0.744 → 0.356, 0.944 → 0.411, 0.689 → 0.522. It costs
+on two single-language-over-music sets (0.385 → 0.481, 0.346 → 0.519) and slightly on songs; clean dictation equal or better.
+
+**Tried and rejected (measured)**: shorter maximum chunk length (10/7/5 s, cut at the quietest frame) – worse on songs
+(0.40 → 0.42/0.55/0.56 and 0.30 → 0.47/0.62); the level gate always on (it dropped 3.8 s of audio the speech detector
+kept in a 37 s clean recording) or at 6 dB (dictation 0.408); cutting at the longest level-gated pause only when a chunk reaches 25 s (songs 0.50); context only from
+confident chunks (no effect); excluding repetitive text from the context (real lyrics as context helped more than a
+repeated chorus hurt); full temperature fallback (`Afb`: songs 0.446 vs 0.416, 1.4× the decoder passes).
+Pause length on songs with these fixes: 200 ms 0.40, 350 ms 0.43, 100 ms 0.53 (one song's counted intro); dictation
+results were the same for 200 and 350 ms, so the default stays 350 ms (200 ms is a reasonable choice for music-heavy use).
+
+**Not verifiable here**: the real engine (transcribe.cpp with FUTO's ACFT models and reduced `audio_ctx`) – the
+simulation compares policies on identical audio, not absolute accuracy; no NDK/Gradle build (headers type-checked with
+clang against transcribe.cpp at the submodule's commit). Version 1.9.0-lynx (versionCode 45).
 
 ## 1.8.1-lynx – build fix (1.8.0 did not compile) + Gradle 9 deprecations + Android type-check
 

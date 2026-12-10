@@ -85,8 +85,13 @@ fun IssueTrackerOption(title: String = stringResource(R.string.issue_tracker)) {
 
 @Composable
 fun SettingsSeparator(text: String) {
-    Spacer(modifier = Modifier.height(16.dp))
-    Text(text, style = Typography.Small, modifier = Modifier.padding(16.dp, 0.dp))
+    // 1.12.0: section header in the accent colour, aligned with the item titles (16 + 48 icon + 12)
+    Text(
+        text,
+        style = Typography.SmallMl.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium),
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(start = 76.dp, end = 16.dp, top = 24.dp, bottom = 4.dp)
+    )
 }
 
 
@@ -103,12 +108,10 @@ fun HomeScreen(
         Spacer(modifier = Modifier.height(24.dp))
         ScreenTitle(stringResource(R.string.futo_voice_input_settings))
         Text(
-            BuildConfig.VERSION_NAME,
+            stringResource(R.string.lynx_version, BuildConfig.VERSION_NAME),
             style = Typography.Small,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(24.dp, 4.dp),
-            textAlign = TextAlign.End
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
         )
 
 
@@ -132,7 +135,16 @@ fun HomeScreen(
         )
 
         NavigationItem(
+            title = stringResource(R.string.lynx_dictionary),
+            subtitle = stringResource(R.string.lynx_dictionary_home_subtitle),
+            style = NavigationItemStyle.Misc,
+            navigate = { navController.navigate("dictionary") },
+            icon = painterResource(R.drawable.book)
+        )
+
+        NavigationItem(
             title = stringResource(R.string.input_options),
+            subtitle = stringResource(R.string.lynx_input_home_subtitle),
             style = NavigationItemStyle.Misc,
             navigate = { navController.navigate("input") },
             icon = painterResource(R.drawable.shift)

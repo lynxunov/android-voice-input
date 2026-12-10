@@ -1,6 +1,10 @@
 #include <string>
 #include <vector>
 #include <map>
+#include <cctype>
+#include <cmath>
+#include <cstring>
+#include <chrono>
 #include <jni.h>
 #include <bits/sysconf.h>
 #include "defines.h"
@@ -70,6 +74,12 @@ struct whisper_context {
     int x;
 };
 
+// Fork: greedy-loop watch of one transcribe_run (see loop_poll).
+struct LoopWatch {
+    bool armed = false;      // the run has replaced the previous run's text
+    size_t checked_len = 0;
+};
+
 struct WhisperModelState {
     JNIEnv *env = nullptr;
     struct transcribe_session *session = nullptr;
@@ -83,7 +93,86 @@ struct WhisperModelState {
     size_t last_exit = 0;
     size_t inference_time = 0;
     size_t preview_every = 0;
+
+    // Fork: greedy-loop early stop (see ends_in_loop)
+    bool loop_check = false;
+    bool runaway = false;
+    LoopWatch loop_watch;
+    std::string runaway_text;
 };
+
+// Fork: true if the decoded text ends in the same group of 1..6 words repeated (4x; a single word 8x; 7..16 words 3x). Greedy
+// Whisper decoding that falls into such a loop never leaves it and runs to the 256-token limit (seconds of
+// wasted decoder time on a phone, typical for music and noise). The repeats are collapsed afterwards anyway
+// (LoopGuard in Kotlin), so stopping here loses nothing.
+static bool ends_in_loop(const char *text) {
+    std::vector<std::string> words;
+    std::string cur;
+    for (const char *p = text; ; p++) {
+        const unsigned char c = (unsigned char)*p;
+        if (c == '\0' || c == ' ' || c == '\n' || c == '\t') {
+            if (!cur.empty()) { words.push_back(cur); cur.clear(); }
+            if (c == '\0') break;
+        } else if (c >= 0x80 || isalnum(c)) {
+            cur.push_back((char)tolower(c));
+        }
+    }
+    const size_t n_words = words.size();
+    for (size_t n = 1; n <= 16; n++) {
+        // 1.10.0: whole sentences (7..16 words) looped too (a 13-word sentence x6 on a song): 3 copies are enough
+        const size_t need = (n == 1) ? 8 : (n <= 6 ? 4 : 3);
+        if (n_words < n * need) continue;
+        const size_t start = n_words - n * need;
+        bool same = true;
+        for (size_t k = 0; k < n && same; k++) {
+            if (words[start + k].empty()) { same = false; break; }
+            for (size_t r = 1; r < need; r++) {
+                if (words[start + r * n + k] != words[start + k]) { same = false; break; }
+            }
+        }
+        if (same) return true;
+    }
+    // Loops without spaces ("9,9,9,9,9,9,9,9,9,9,9,9", "lalalalalala"): the tail is one short unit repeated.
+    const size_t len = strlen(text);
+    size_t end = len;
+    while (end > 0 && (text[end - 1] == ' ' || text[end - 1] == '\n')) end--;
+    for (size_t unit = 1; unit <= 20; unit++) {
+        size_t reps = (24 + unit - 1) / unit;
+        if (reps < 5) reps = 5;
+        if (end < unit * reps) continue;
+        const char *u = text + end - unit;
+        size_t digits = 0, blanks = 0;
+        for (size_t k = 0; k < unit; k++) {
+            if (isdigit((unsigned char)u[k])) digits++;
+            if (u[k] == ' ') blanks++;
+        }
+        // "1000000000" and thousands groups (",000") are numbers, not loops
+        if (blanks == unit || digits == unit || (digits == 3 && unit <= 5)) continue;
+        bool same = true;
+        for (size_t r = 1; r < reps && same; r++) {
+            if (memcmp(text + end - (r + 1) * unit, u, unit) != 0) same = false;
+        }
+        if (same) return true;
+    }
+    return false;
+}
+
+// Fork (1.11.0): decides after every decoded token whether the run is stuck in a loop. transcribe.cpp polls the abort
+// callback once at the very start of transcribe_run, BEFORE it clears the previous result - so the first text seen is
+// the PREVIOUS run's text. 1.9.0/1.10.0 checked it: once one chunk ended in a loop, every later chunk was stopped at
+// once and returned that same old text, which the runner then dropped as a repeat - a song came out as 1-3 words.
+// The watch is armed only when the run's own (empty) text appears; text before that is ignored.
+static bool loop_poll(LoopWatch &w, const char *text) {
+    if (!w.armed) {
+        if (text == nullptr || text[0] == '\0') { w.armed = true; w.checked_len = 0; }
+        return false;
+    }
+    if (text == nullptr) return false;
+    const size_t len = strlen(text);
+    if (len == w.checked_len) return false;
+    w.checked_len = len;
+    return ends_in_loop(text);
+}
 
 void log_callback(transcribe_log_level level, const char *msg, void *userdata) {
     // Fork (privacy): only engine errors are logged. Informational/debug messages are dropped because a
@@ -97,6 +186,16 @@ bool abort_callback(void* userdata) {
     auto *state = reinterpret_cast<WhisperModelState *>(userdata);
     if(state->cancel_flag) {
         return true;
+    }
+
+    // Fork: polled after every decoded token; the partial text is committed before each poll.
+    if(state->loop_check && state->session != nullptr) {
+        const char *text = transcribe_full_text(state->session);
+        if(loop_poll(state->loop_watch, text)) {
+            state->runaway_text = text;
+            state->runaway = true;
+            return true;
+        }
     }
 
     /*
@@ -120,8 +219,8 @@ bool abort_callback(void* userdata) {
 static jlong WhisperGGML_open(JNIEnv *env, jclass clazz, jstring model_dir) {
     std::string model_dir_str = jstring2string(env, model_dir);
 
+    // Value-initialised (all fields zero / default). Fork: no memset - the struct now holds a std::string.
     auto *state = new WhisperModelState();
-    memset(state, 0, sizeof(WhisperModelState));
 
     AKLOGE("[whisper] WhisperGGML_open from %s", model_dir_str.c_str());
     struct transcribe_model_load_params mlparams;
@@ -235,14 +334,23 @@ static jstring WhisperGGML_infer(JNIEnv *env, jobject instance, jlong handle, jf
     //params.spec_k_drafts = 0;
     params.bail_languages = bail_language_hint.c_str();
 
+    bool whisper_ext = false;
     if(transcribe_model_accepts_ext_kind(
             transcribe_get_model(state->session),
             TRANSCRIBE_EXT_SLOT_RUN,
             TRANSCRIBE_EXT_KIND_WHISPER_RUN
     )) {
+        whisper_ext = true;
         transcribe_whisper_run_ext_init(&wp);
 
         wp.audio_ctx = std::max(160, std::min(1500, (int)ceil((double)num_samples / (double)(320.0)) + 32));
+
+        // Fork: greedy decoding only (as FUTO's whisper.cpp integration had: temperature_inc = 0). The
+        // transcribe.cpp default re-decodes up to 5 more times at temperature 0.2 .. 1.0 whenever the average
+        // log-probability is below -1 (music, noise, mumbling) and then keeps the LAST, hottest result: random
+        // word salad ("copNHijah hypoc3y") at up to 6x the decoding time. Loops are collapsed in Kotlin instead.
+        wp.temperature_inc = 0.0f;
+        wp.seed = 1;
 
         if(prompt) {
             auto p = jstring2string(env, prompt);
@@ -285,7 +393,31 @@ static jstring WhisperGGML_infer(JNIEnv *env, jobject instance, jlong handle, jf
         params.family = &wp.ext;
     }
 
+    // Fork: loop early-stop only for runs that fit one 30 s window (a stop ends the whole run).
+    state->loop_check = whisper_ext && num_samples <= 16000 * 30;
+    state->runaway = false;
+    state->loop_watch = LoopWatch();
+    state->runaway_text.clear();
+
     auto result = transcribe_run(state->session, samples, num_samples, &params);
+
+    if(result == TRANSCRIBE_ERR_ABORTED && state->runaway && !state->cancel_flag) {
+        // Fork: the greedy decode fell into a loop. One more decode at a low sampling temperature (fixed seed,
+        // so the result is reproducible) usually reads the audio properly; if it loops as well, the greedy
+        // text is returned and its repeats are collapsed in Kotlin.
+        AKLOGE("[whisper] decoding loop stopped early, retrying once");
+        std::string looped = state->runaway_text;
+        state->runaway = false;
+        state->loop_watch = LoopWatch();
+        state->runaway_text.clear();
+        wp.temperature = 0.2f;
+        result = transcribe_run(state->session, samples, num_samples, &params);
+        if(result == TRANSCRIBE_ERR_ABORTED && state->runaway && !state->cancel_flag) {
+            state->loop_check = false;
+            return string2jstring(env, looped.c_str());
+        }
+    }
+    state->loop_check = false;
 
     std::string output;
     if(result == TRANSCRIBE_ERR_LANG_BAILED) {

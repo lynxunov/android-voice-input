@@ -3,7 +3,7 @@
 <resources>
     <string name="lynx_model_manager">Model Manager</string>
     <string name="lynx_model_manager_subtitle">Choose the model files to use</string>
-    <string name="lynx_models_intro">This app has no internet access. Download the model files you want with your browser, then choose each file here. Files are used where they are stored – nothing is copied.</string>
+    <string name="lynx_models_intro">This app has no internet access. Download the model files you want with your browser, then choose each file here. With “All files access” the files are read where they are stored; otherwise Lynx keeps a private copy of each.</string>
     <string name="lynx_open_model_info">Open model information page</string>
     <string name="lynx_models_english">English models</string>
     <string name="lynx_models_multilingual">Multilingual models</string>
@@ -32,4 +32,25 @@
     <string name="lynx_support_futo">Support FUTO</string>
     <string name="lynx_support_futo_text">Lynx Voice Input is based on FUTO Voice Input, which FUTO develops and which is free for personal, non-commercial use. If you find it useful, please consider supporting FUTO. The button opens FUTO\'s payment page in your web browser. This app has no internet access itself and sends nothing.</string>
     <string name="lynx_support_futo_button">Open FUTO payment page</string>
+    <!-- 1.12.0: optional All files access for opening model files in place -->
+    <string name="lynx_file_access_title">Use model files in place (no copies)</string>
+    <string name="lynx_file_access_body">Android does not let Lynx open the chosen model files where they are, so Lynx keeps a private copy of each one (hundreds of MB). With “All files access”, Lynx reads the files in place and the copies can be deleted. Lynx has no internet access, so it cannot send any file anywhere. You can turn this off again at any time in Android’s settings.</string>
+    <string name="lynx_file_access_allow">Allow “All files access”</string>
+    <string name="lynx_file_access_copies">Files are now read in place. The private copies (%1$s) are no longer needed.</string>
+    <string name="lynx_file_access_delete_copies">Delete the private copies</string>
+    <string name="lynx_model_no_file">No file chosen yet</string>
+    <string name="lynx_version">Version %1$s</string>
+    <string name="lynx_dictionary_home_subtitle">Names, terms and blocked words</string>
+    <string name="lynx_input_home_subtitle">Sounds, pauses, automatic stop</string>
+    <string name="lynx_theme_selected">Selected</string>
+    <string name="lynx_section_recognition">Recognition</string>
+    <string name="lynx_section_languages">Several languages</string>
+    <string name="lynx_section_accuracy">Accuracy</string>
+    <string name="lynx_section_text">Text output</string>
+    <string name="lynx_section_pauses">Pauses and stopping</string>
+    <string name="lynx_section_other">Other</string>
+    <string name="lynx_no_model_card">No model file chosen yet. Download a model with your browser, then choose the file in the Model Manager.</string>
+    <string name="lynx_models_missing_card">These selected models have no file yet: %1$s</string>
+    <string name="lynx_model_manager_open">Open Model Manager</string>
+    <string name="lynx_file_access_used">Private copies so far: %1$s</string>
 </resources>

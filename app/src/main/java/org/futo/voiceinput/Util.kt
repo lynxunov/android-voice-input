@@ -36,6 +36,7 @@ import org.futo.voiceinput.settings.CLEANUP_LEVEL
 import org.futo.voiceinput.settings.SPOKEN_PUNCTUATION
 import org.futo.voiceinput.settings.FUZZY_DICTIONARY
 import org.futo.voiceinput.settings.PAUSE_GAP_MS
+import org.futo.voiceinput.settings.PAUSE_GAP_AUTO
 import org.futo.voiceinput.settings.DISALLOW_SYMBOLS
 import org.futo.voiceinput.settings.ENABLE_30S_LIMIT
 import org.futo.voiceinput.settings.ENABLE_ANIMATIONS
@@ -314,6 +315,14 @@ fun Iterable<String>.parseModelOptions() = mapNotNull { elem ->
     }
 }
 
+/**
+ * Fork 1.12.0: the multilingual model of a stored option set, or the default one. A missing or unknown entry
+ * (empty settings before the first migration, a model id upstream removed) crashed the Languages/Models screens.
+ */
+fun Iterable<String>.multilingualModelOrDefault(): org.futo.voiceinput.shared.types.ModelLoader =
+    parseModelOptions().firstOrNull { it.first == null }?.second
+        ?: DefaultModelOption.parseModelOptions().first { it.first == null }.second
+
 fun Context.loadRecognizerSettings(inlinePartialResult: Boolean = false): RecognizerViewSettings {
     // Upstream cfdd409: never continue with an empty option set.
     val modelOptions = (performMigrationsIfNecessary() ?: getSetting(MODEL_OPTIONS)).parseModelOptions().ifEmpty {
@@ -381,6 +390,7 @@ fun Context.loadRecognizerSettings(inlinePartialResult: Boolean = false): Recogn
             perLanguageModelsInMixed = getSetting(PER_LANGUAGE_MODELS_IN_MIXED),
             // With "Auto-stop on silence" on, the defaults apply and the user's pause options are inactive.
             pauseGapMs = if (getSetting(IS_VAD_ENABLED)) 350 else getSetting(PAUSE_GAP_MS),
+            pauseGapBackgroundMs = if (getSetting(PAUSE_GAP_AUTO)) org.futo.voiceinput.shared.whisper.AUTO_BACKGROUND_GAP_MS else 0,
             cutLongPauses = getSetting(CUT_LONG_PAUSES) && !getSetting(IS_VAD_ENABLED),
             ignoreNonSpeech = getSetting(IGNORE_NON_SPEECH),
             primaryLanguages = getSetting(PRIMARY_LANGUAGES).mapNotNull { getLanguageFromWhisperString(it) }.toSet(),

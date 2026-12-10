@@ -120,7 +120,23 @@ class SafBackedModel internal constructor(
                     directProblem = "the engine could not open the file by path"
                 }
             } else {
-                directProblem = "Android does not let the app re-open the file by path ($reopenError)"
+                directProblem = if (StorageAccess.hasFileAccess(context))
+                    "Android does not let the app re-open the file by path ($reopenError)"
+                else
+                    "Android does not let the app re-open the file by path without \"All files access\" ($reopenError)"
+            }
+
+            // 1b) 1.12.0: with file access, open the file at its real location (same size = same file)
+            if (StorageAccess.hasFileAccess(context)) {
+                val real = StorageAccess.realPath(context, source)
+                if (real != null && real.isFile && real.canRead() && real.length() == pfd.statSize) {
+                    try {
+                        val model = WhisperGGML(real)
+                        return model to "direct from the file at its location"
+                    } catch (e: InvalidModelException) {
+                        if (e.fileError) fail(id, "the engine rejected the file (not a valid or supported model file)", fileError = true)
+                    }
+                }
             }
         }
 

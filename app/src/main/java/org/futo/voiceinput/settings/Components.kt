@@ -101,7 +101,7 @@ fun Tip(text: String = "This is an example tip", kind: TipKind, onAction: (() ->
     Surface(
         color = bgColor, modifier = Modifier
             .fillMaxWidth()
-            .padding(6.dp), shape = RoundedCornerShape(16.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp), shape = RoundedCornerShape(16.dp)
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if(kind.icon != null && kind.header != null)
@@ -151,7 +151,7 @@ fun SettingItem(
                     onClick()
                 }
             })
-            .padding(0.dp, if (compact) 0.dp else 10.dp, 0.dp, if (compact) 0.dp else 10.dp)
+            .padding(0.dp, if (compact) 4.dp else 10.dp, 0.dp, if (compact) 4.dp else 10.dp)
     ) {
         Spacer(modifier = Modifier.width(16.dp))
         Column(
@@ -189,7 +189,7 @@ fun SettingItem(
                     Text(
                         subtitle,
                         style = Typography.SmallMl,
-                        color = MaterialTheme.colorScheme.outline
+                        color = MaterialTheme.colorScheme.onSurfaceVariant   // 1.12.0: was outline (too faint on light themes)
                     )
                 }
             }
@@ -453,7 +453,7 @@ fun StepSliderSetting(
             )
         }
         if (subtitle != null) {
-            Text(subtitle, style = Typography.SmallMl, color = MaterialTheme.colorScheme.outline)
+            Text(subtitle, style = Typography.SmallMl, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         androidx.compose.material3.Slider(
             value = shown.toFloat().coerceIn(sliderMin.toFloat(), sliderMax.toFloat()),

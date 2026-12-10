@@ -30,7 +30,12 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import org.futo.voiceinput.R
+import androidx.compose.ui.res.painterResource
+import org.futo.voiceinput.settings.NavigationItemStyle
+import org.futo.voiceinput.settings.NavigationItem
+import org.futo.voiceinput.models.withSafStorage
 import org.futo.voiceinput.loadCurrentModelList
+import org.futo.voiceinput.multilingualModelOrDefault
 import org.futo.voiceinput.parseModelOptions
 import org.futo.voiceinput.settings.LANGUAGE_TOGGLES
 import org.futo.voiceinput.settings.MANUALLY_SELECT_LANGUAGE
@@ -116,7 +121,12 @@ fun ModelsScreen(
 
     val personalDict = useDataStore(PERSONAL_DICTIONARY)
 
-    val multilingualModel = models[null]!!
+    val multilingualModel = models[null] ?: modelsRaw.multilingualModelOrDefault()
+
+    // model id -> a file has been chosen in the Model Manager (null = unknown, e.g. in previews)
+    val imported = remember(ModelPickerActivity.picksCompleted.intValue) {
+        ALL_MODELS.associate { m -> m.id to runCatching { m.withSafStorage(context).exists(context) }.getOrNull() }
+    }
 
     val updateModelOptions = { language: String, option: ModelLoader? ->
         val newModels = modelsRaw.toMutableSet()
@@ -134,11 +144,13 @@ fun ModelsScreen(
         ScreenTitle(stringResource(R.string.model_options), showBack = true, navController = navController)
 
         // Fork addition: permanent entry to the Model Manager (replaces upstream's model downloader).
-        SettingItem(
+        NavigationItem(
             title = stringResource(R.string.lynx_model_manager),
             subtitle = stringResource(R.string.lynx_model_manager_subtitle),
-            onClick = { context.startActivity(Intent(context, ModelPickerActivity::class.java)) }
-        ) { }
+            style = NavigationItemStyle.Misc,
+            navigate = { context.startActivity(Intent(context, ModelPickerActivity::class.java)) },
+            icon = painterResource(R.drawable.cpu)
+        )
 
         if(languages.size > 1 && multilingualModel.caps.supportsLanguageDetection && multilingualShouldBeShown) {
             SettingToggleDataStoreItem(
@@ -148,11 +160,7 @@ fun ModelsScreen(
             )
         }
 
-        SettingItem(
-            title = stringResource(R.string.lynx_dictionary),
-            subtitle = stringResource(R.string.lynx_dictionary_subtitle),
-            onClick = { navController.navigate("dictionary") }
-        ) { }
+        // 1.12.0: the Dictionary moved to the home screen (it is not a model option)
 
         Spacer(modifier = Modifier.height(32.dp))
 
@@ -162,7 +170,11 @@ fun ModelsScreen(
             list.forEach {
                 SettingItem(
                     title = stringResource(it?.name ?: R.string.model_disabled_use_multilingual),
-                    subtitle = if(it != null && curr == it && !it.caps.supportsPersonalDict && personalDict.value.isNotBlank()) stringResource(R.string.no_personal_dict_subtitle) else null,
+                    subtitle = listOfNotNull(
+                        // 1.12.0: say which models still need their file (picking one of those cannot work yet)
+                        if (it != null && imported[it.id] == false) stringResource(R.string.lynx_model_no_file) else null,
+                        if (it != null && curr == it && !it.caps.supportsPersonalDict && personalDict.value.isNotBlank()) stringResource(R.string.no_personal_dict_subtitle) else null,
+                    ).joinToString("\n").ifEmpty { null },
                     onClick = {
                         set(it)
                     },
@@ -191,11 +203,11 @@ fun ModelsScreen(
                         .sortedBy { it.caps.paramCount }
 
                     modelItems(
-                        R.string.streaming_models, models[null]!!, { if(it != null) updateModelOptions("multi", it) },
+                        R.string.streaming_models, multilingualModel, { if(it != null) updateModelOptions("multi", it) },
                         sortedModels.filter { it.caps.supportsStreaming })
 
                     modelItems(
-                        R.string.nonstreaming_models, models[null]!!, { if(it != null) updateModelOptions("multi", it) },
+                        R.string.nonstreaming_models, multilingualModel, { if(it != null) updateModelOptions("multi", it) },
                         sortedModels.filter { !it.caps.supportsStreaming })
                 }
             }

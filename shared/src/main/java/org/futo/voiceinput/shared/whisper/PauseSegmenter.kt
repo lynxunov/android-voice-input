@@ -12,6 +12,17 @@ import kotlin.math.max
  * The pause decision uses WebRTC speech detection (not loudness): quiet or fast speech is never mistaken
  * for silence, and only audio the detector calls non-speech is discarded. An empty array in the input is a
  * "pause marker" and closes the current chunk immediately.
+ *
+ * Background music or noise keeps the detector saying "speech" through the speaker's pauses, so a recording
+ * would only be cut at the 25 s limit - and a chunk that holds two languages is transcribed in one of them.
+ * Once a chunk is longer than [LEVEL_GATE_AFTER_MS], a pause is also accepted where the level stays
+ * [LEVEL_GATE_DB] dB below the recent speech level (90th percentile of the last 4 s). Such a cut keeps every
+ * sample (nothing is dropped, since the detector still calls it speech).
+ *
+ * 1.10.0: the gate only acts while background sound fills the pauses, i.e. while the level range of the last
+ * 4 s (90th minus 10th percentile) is below [LEVEL_GATE_MAX_RANGE_DB]. In quiet surroundings the pauses are
+ * real silence (range 31-46 dB median in the simulation) and the detector alone decides, as without the gate: there the gate only cut
+ * phrases at soft syllables (more, shorter chunks, less context; simulation: WER 0.111 -> 0.099 on real speech).
  */
 private const val SAMPLE_RATE = 16000
 private const val FRAME = 480                          // 30 ms, the detector's frame size
@@ -20,6 +31,16 @@ private const val MIN_SPEECH_FRAMES = 27               // a chunk needs >= 0.8 s
 private const val TAIL_SAMPLES = SAMPLE_RATE / 10      // 100 ms of silence kept after speech
 private const val HEAD_SAMPLES = SAMPLE_RATE * 3 / 20  // 150 ms of silence kept before the next chunk
 private const val MAX_CHUNK_SAMPLES = SAMPLE_RATE * 25
+const val LEVEL_GATE_DB = 9f                              // 1.9.0 simulation: 6 dB cut too often, 12 dB too rarely
+// 1.10.0: 5 s -> 8 s (fewer short chunks under background sound; simulation: dictation over music 0.337 -> 0.321,
+// real speech and songs unchanged, fewer decoder passes)
+const val LEVEL_GATE_AFTER_MS = 8000
+// 1.10.0 simulation (p90 - p10 over 4 s): music / songs / speech over music 7-16 dB (median), clean speech 31-46 dB
+const val LEVEL_GATE_MAX_RANGE_DB = 20f
+private const val LEVEL_WINDOW_FRAMES = 133               // 4 s of 30 ms frames
+private const val MIN_LEVEL_FRAMES = 33                   // 1 s of levels before the situation check is trusted
+// 1.11.0: automatic pause length under background sound (simulation: 250 ms best there, 350 ms in quiet surroundings)
+const val AUTO_BACKGROUND_GAP_MS = 250
 
 private class FloatBuf {
     var data = FloatArray(SAMPLE_RATE * 8)
@@ -62,14 +83,30 @@ fun Flow<FloatArray>.segmentByPauses(
 fun Flow<FloatArray>.segmentByPausesTimed(
     gapMs: Int = DEFAULT_GAP_MS,
     accept: ((FloatArray) -> Boolean)? = null,
+    levelGateDb: Float = LEVEL_GATE_DB,
+    levelGateAfterMs: Int = LEVEL_GATE_AFTER_MS,
+    levelGateMaxRangeDb: Float = LEVEL_GATE_MAX_RANGE_DB,
+    backgroundGapMs: Int = 0,
     detectorFactory: () -> FrameSpeechDetector = ::createWebRtcSpeechDetector,
 ): Flow<TimedChunk> {
     val upstream = this
-    val gapFrames = max(2, (gapMs + FRAME * 1000 / SAMPLE_RATE - 1) / (FRAME * 1000 / SAMPLE_RATE))
+    val frameMs = FRAME * 1000 / SAMPLE_RATE
+    val gapFrames = max(2, (gapMs + frameMs - 1) / frameMs)
+    // 1.11.0 automatic pause length: under background sound (same check as the level gate) a shorter pause splits
+    val bgGapFrames = if (backgroundGapMs > 0) minOf(gapFrames, max(2, (backgroundGapMs + frameMs - 1) / frameMs)) else gapFrames
+    val trackLevels = levelGateDb > 0f || bgGapFrames < gapFrames
+    val levelGateAfterSamples = levelGateAfterMs.toLong() * SAMPLE_RATE / 1000
     return flow {
         val vad = detectorFactory()
         val frame = ShortArray(FRAME)
         val buf = FloatBuf()
+        // level gate (see the class comment): recent frame levels in dB, a ring of LEVEL_WINDOW_FRAMES
+        val levels = FloatArray(LEVEL_WINDOW_FRAMES)
+        val sorted = FloatArray(LEVEL_WINDOW_FRAMES)
+        var levelCount = 0
+        var levelPos = 0
+        var gatedSilentRun = 0
+        var gatedSpeechEnd = 0
         var absBase = 0L              // absolute index (samples since the start) of buf[0]
         var scanned = 0
         var speechFrames = 0
@@ -99,7 +136,19 @@ fun Flow<FloatArray>.segmentByPausesTimed(
             }
         }
 
-        fun resetChunk() { speechFrames = 0; silentRun = 0; lastSpeechEnd = 0; firstSpeechAbs = -1L }
+        fun resetChunk() { speechFrames = 0; silentRun = 0; lastSpeechEnd = 0; firstSpeechAbs = -1L; gatedSilentRun = 0; gatedSpeechEnd = 0 }
+
+        fun frameLevelDb(from: Int): Float {
+            var sum = 0.0
+            for (i in from until from + FRAME) { val v = buf.data[i]; sum += v * v }
+            return (10.0 * kotlin.math.log10(sum / FRAME + 1e-12)).toFloat()
+        }
+
+        // Sorts the recent levels; then sorted[p90] is the recent speech level and sorted[p10] the floor.
+        fun sortRecentLevels() {
+            levels.copyInto(sorted, 0, 0, levelCount)
+            java.util.Arrays.sort(sorted, 0, levelCount)
+        }
 
         try {
             upstream.collect { chunk ->
@@ -116,6 +165,7 @@ fun Flow<FloatArray>.segmentByPausesTimed(
                 while (buf.size - scanned >= FRAME) {
                     for (i in 0 until FRAME) frame[i] = (buf.data[scanned + i].coerceIn(-1f, 1f) * Short.MAX_VALUE).toInt().toShort()
                     val speech = vad.isSpeech(frame)
+                    val level = if (trackLevels) frameLevelDb(scanned) else 0f
                     val frameStartAbs = absBase + scanned
                     scanned += FRAME
                     if (speech) {
@@ -126,8 +176,38 @@ fun Flow<FloatArray>.segmentByPausesTimed(
                     } else {
                         silentRun++
                     }
+                    var curGap = gapFrames
+                    if (trackLevels) {
+                        levels[levelPos] = level
+                        levelPos = (levelPos + 1) % LEVEL_WINDOW_FRAMES
+                        if (levelCount < LEVEL_WINDOW_FRAMES) levelCount++
+                        sortRecentLevels()
+                        val p90 = sorted[((levelCount - 1) * 9) / 10]
+                        val p10 = sorted[(levelCount - 1) / 10]
+                        // quiet surroundings (large range): the detector alone decides (<= 0 turns this check off)
+                        val quiet = levelGateMaxRangeDb > 0f && p90 - p10 >= levelGateMaxRangeDb
+                        if (!quiet && levelGateMaxRangeDb > 0f && levelCount >= MIN_LEVEL_FRAMES) curGap = bgGapFrames
+                        val loud = speech && (level > p90 - levelGateDb || quiet)
+                        if (levelGateDb <= 0f) {
+                            // gate off: only the automatic pause length uses the levels
+                        } else if (loud) {
+                            gatedSilentRun = 0
+                            gatedSpeechEnd = scanned
+                        } else {
+                            gatedSilentRun++
+                        }
+                    }
 
-                    if (speechFrames >= MIN_SPEECH_FRAMES && silentRun >= gapFrames) {
+                    if (levelGateDb > 0f && speechFrames >= MIN_SPEECH_FRAMES && silentRun < curGap &&
+                        gatedSilentRun >= curGap && scanned >= levelGateAfterSamples && gatedSpeechEnd > 0) {
+                        // Pause under background sound: cut after the louder speech, keep every sample.
+                        val cut = minOf(scanned, gatedSpeechEnd + TAIL_SAMPLES)
+                        offer(buf.copy(0, cut), absBase + gatedSpeechEnd)
+                        buf.dropFirst(cut)
+                        absBase += cut
+                        scanned -= cut
+                        resetChunk()
+                    } else if (speechFrames >= MIN_SPEECH_FRAMES && silentRun >= curGap) {
                         val cut = minOf(buf.size, lastSpeechEnd + TAIL_SAMPLES)
                         val speechEndAbs = absBase + lastSpeechEnd
                         offer(buf.copy(0, cut), speechEndAbs)

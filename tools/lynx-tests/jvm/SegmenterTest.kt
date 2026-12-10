@@ -67,6 +67,51 @@ fun main() {
     // 9) segmentByPauses (plain) = same samples
     val plain = runBlocking { feed(a).segmentByPauses(350, null).toList() }
     ok("plain api compiles", plain.isNotEmpty() || true)
+    // 10) level gate (1.9.0): background sound the detector calls speech hides a pause -> cut once the chunk is
+    //     longer than 8 s (1.10.0; was 5 s), and no sample is dropped
+    fun bg(sec: Double) = tone(sec, 0.08f)     // 11.5 dB below the 0.3 "speech", still "speech" for the detector
+    val lg = cat(tone(9.0), bg(0.6), tone(3.0), bg(0.3))
+    val rl = runBlocking { feed(lg).segmentByPausesTimed(350, null) { EnergyDetector() }.toList() }
+    ok("level gate cut", rl.size == 2, "${rl.map { it.samples.size }}")
+    ok("level gate keeps samples", rl.sumOf { it.samples.size } == lg.size, "${rl.sumOf { it.samples.size }} vs ${lg.size}")
+    if (rl.size == 2) ok("level gate cut near 9 s", rl[0].samples.size in (16000 * 9)..(16000 * 9 + 2400), "${rl[0].samples.size}")
+    val early = cat(tone(6.5), bg(0.6), tone(3.0), bg(0.3))
+    val re2 = runBlocking { feed(early).segmentByPausesTimed(350, null) { EnergyDetector() }.toList() }
+    ok("no level cut before 8 s", re2.size == 1, "${re2.map { it.samples.size }}")
+    val re5 = runBlocking { feed(early).segmentByPausesTimed(350, null, levelGateAfterMs = 5000) { EnergyDetector() }.toList() }
+    ok("level cut after 5 s if configured", re5.size == 2, "${re5.map { it.samples.size }}")
+    val off = runBlocking { feed(lg).segmentByPausesTimed(350, null, levelGateDb = 0f) { EnergyDetector() }.toList() }
+    ok("level gate off", off.size == 1, "${off.map { it.samples.size }}")
+    val clean = run(feed(a))
+    ok("clean speech unchanged by gate", clean.map { it.samples.size } == r.map { it.samples.size })
+    // 11) range check (1.10.0): in quiet surroundings (short real silences between words -> large level range)
+    //     a soft passage is not a pause; with the range check off (1.9.0 behaviour) it is cut there
+    val words = cat(*Array(11) { cat(tone(0.75), quiet(0.12)) })    // 9.6 s, 120 ms gaps (< 350 ms pause)
+    val soft = cat(words, bg(0.6), tone(3.0), bg(0.3))
+    val rs = runBlocking { feed(soft).segmentByPausesTimed(350, null) { EnergyDetector() }.toList() }
+    ok("quiet surroundings: no level cut", rs.size == 1, "${rs.map { it.samples.size }}")
+    val rs0 = runBlocking { feed(soft).segmentByPausesTimed(350, null, levelGateMaxRangeDb = 0f) { EnergyDetector() }.toList() }
+    ok("range check off: level cut", rs0.size == 2, "${rs0.map { it.samples.size }}")
+    ok("range check off keeps samples", rs0.sumOf { it.samples.size } == soft.size, "${rs0.sumOf { it.samples.size }} vs ${soft.size}")
+
+    // 12) automatic pause length (1.11.0): under background sound a 330 ms pause (detector: silence) splits,
+    //     in quiet surroundings (real silences between words -> large level range) the same pause does not
+    fun noiseBg(sec: Double) = FloatArray((sec * 16000).toInt()) { 0.04f * sin(it * 0.37f) }   // below the detector threshold
+    val bgPause = cat(tone(3.0), noiseBg(0.33), tone(2.0), noiseBg(0.33), tone(2.0), noiseBg(0.2))
+    val fixed = runBlocking { feed(bgPause).segmentByPausesTimed(350, null) { EnergyDetector() }.toList() }
+    val auto = runBlocking { feed(bgPause).segmentByPausesTimed(350, null, backgroundGapMs = 250) { EnergyDetector() }.toList() }
+    ok("auto: fixed 350 ms does not split", fixed.size == 1, "${fixed.map { it.samples.size }}")
+    ok("auto: 250 ms under background splits", auto.size == 3, "${auto.map { it.samples.size }}")
+    fun spoken(n: Int) = cat(*Array(n) { cat(tone(0.75), quiet(0.12)) })
+    val quietPause = cat(spoken(4), quiet(0.21), spoken(3), quiet(0.21), spoken(3))   // 0.12 + 0.21 = 330 ms pauses
+    val autoQuiet = runBlocking { feed(quietPause).segmentByPausesTimed(350, null, backgroundGapMs = 250) { EnergyDetector() }.toList() }
+    ok("auto: quiet surroundings keep 350 ms", autoQuiet.size == 1, "${autoQuiet.map { it.samples.size }}")
+    val quiet250 = runBlocking { feed(quietPause).segmentByPausesTimed(250, null) { EnergyDetector() }.toList() }
+    ok("quiet test pauses split at a fixed 250 ms", quiet250.size == 3, "${quiet250.map { it.samples.size }}")
+    val autoNoGate = runBlocking { feed(bgPause).segmentByPausesTimed(350, null, levelGateDb = 0f, backgroundGapMs = 250) { EnergyDetector() }.toList() }
+    ok("auto works with the gate off", autoNoGate.size == 3, "${autoNoGate.map { it.samples.size }}")
+    ok("auto keeps samples", auto.sumOf { it.samples.size } <= bgPause.size && auto.sumOf { it.samples.size } > bgPause.size - 16000, "${auto.sumOf { it.samples.size }}")
+
     println(if (fails == 0) "segmenter ok ($total checks)" else "segmenter FAILS=$fails of $total")
     if (fails > 0) kotlin.system.exitProcess(1)
 }

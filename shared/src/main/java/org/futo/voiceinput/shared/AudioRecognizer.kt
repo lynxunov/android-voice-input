@@ -351,6 +351,9 @@ class AudioRecognizer(
         var isMicBlocked = false
 
         val vadSampleBuffer = ShortBuffer.allocate(480)
+        // Fork 1.12.0: the animation follows the voice above the background, not the total loudness
+        val voiceLevel = VoiceLevel()
+        var shownBackground = false
         var numConsecutiveNonSpeech = 0
         var numConsecutiveSpeech = 0
 
@@ -374,7 +377,7 @@ class AudioRecognizer(
                 while (true) {
                     val rest = recorder.read(samples, 0, 1600, AudioRecord.READ_NON_BLOCKING)
                     if (rest <= 0) break
-                    audioChannel.trySend(samples.sliceArray(0 until rest).map { it.toFloat() / Short.MAX_VALUE.toFloat() }.toFloatArray())
+                    audioChannel.trySend(pcmToFloats(samples, rest))
                 }
                 try { recorder.stop() } catch (_: IllegalStateException) { }
                 audioChannel.trySend(FloatArray(0))
@@ -407,6 +410,7 @@ class AudioRecognizer(
                 while (remainingSamples > 0) {
                     if (!vadSampleBuffer.hasRemaining()) {
                         val isSpeech = vad.isSpeech(vadSampleBuffer.array())
+                        voiceLevel.frame(vadSampleBuffer.array(), 0, 480, isSpeech)
                         vadSampleBuffer.clear()
                         vadSampleBuffer.rewind()
 
@@ -433,7 +437,7 @@ class AudioRecognizer(
                 }
             }
 
-            audioChannel.send(samples.sliceArray(0 until nRead).map { it.toFloat() / Short.MAX_VALUE.toFloat() }.toFloatArray())
+            audioChannel.send(pcmToFloats(samples, nRead))
 
             // Don't set hasTalked if the start sound may still be playing, otherwise on some
             // devices the rms just explodes and `hasTalked` is always true
@@ -443,7 +447,10 @@ class AudioRecognizer(
                 numConsecutiveNonSpeech = 0
             }
 
-            val rms = sqrt(samples.sumOf { (it.toFloat() / Short.MAX_VALUE.toFloat()).pow(2).toDouble() } / samples.size).toFloat()
+            // Fork: only the samples of this read (the buffer tail can hold stale samples of an earlier read)
+            var sumSq = 0.0
+            for (i in 0 until nRead) { val v = samples[i] / Short.MAX_VALUE.toDouble(); sumSq += v * v }
+            val rms = sqrt(sumSq / nRead).toFloat()
 
             if (startSoundPassed && ((rms > 0.01) || (numConsecutiveSpeech > 8))) {
                 hasTalked = true
@@ -460,7 +467,7 @@ class AudioRecognizer(
                 isMicBlocked = true
             }
 
-            val magnitude = (1.0f - 0.1f.pow(24.0f * rms))
+            val magnitude = if (vad != null) voiceLevel.magnitude() else (1.0f - 0.1f.pow(24.0f * rms))
 
             val state = if (hasTalked) {
                 MagnitudeState.TALKING
@@ -470,9 +477,14 @@ class AudioRecognizer(
                 MagnitudeState.NOT_TALKED_YET
             }
 
+            val background = voiceLevel.background
+            val backgroundChanged = background != shownBackground
+            shownBackground = background
+
             yield()
             withContext(Dispatchers.Main) {
                 listener.updateMagnitude(magnitude, state)
+                if (backgroundChanged) listener.backgroundSound(background)
             }
 
             // Skip ahead as much as possible, in case we are behind (taking more than
@@ -483,13 +495,21 @@ class AudioRecognizer(
                     samples, 0, 1600, AudioRecord.READ_NON_BLOCKING
                 )
                 if (nRead2 > 0) {
-                    audioChannel.trySend(samples.sliceArray(0 until nRead2).map { it.toFloat() / Short.MAX_VALUE.toFloat() }.toFloatArray())
+                    audioChannel.trySend(pcmToFloats(samples, nRead2))
                 } else {
                     break
                 }
             }
         }
-        println("isRecording loop exited")
+    }
+
+    // Fork: 16-bit PCM -> float without boxing (the old slice().map{}.toFloatArray() allocated a List<Float> of
+    // 1600 boxed values ten times a second while recording).
+    private fun pcmToFloats(samples: ShortArray, n: Int): FloatArray {
+        val out = FloatArray(n)
+        val scale = 1.0f / Short.MAX_VALUE.toFloat()
+        for (i in 0 until n) out[i] = samples[i] * scale
+        return out
     }
 
     private fun createVad(): VadModel {
@@ -517,12 +537,9 @@ class AudioRecognizer(
 
             recorderJob = lifecycleScope.launch {
                 withContext(Dispatchers.Default) {
-                    if(useVAD || stopGraceMs > 0) {
-                        createVad().use { vad ->
-                            recordingJob(recorder, vad)
-                        }
-                    } else {
-                        recordingJob(recorder, null)
+                    // Fork 1.12.0: always - the speech detector also drives the voice-only animation
+                    createVad().use { vad ->
+                        recordingJob(recorder, vad)
                     }
                 }
             }

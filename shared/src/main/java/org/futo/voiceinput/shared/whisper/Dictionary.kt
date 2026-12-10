@@ -17,7 +17,13 @@ data class DictionaryEntry(
     val kind: DictKind,
     val variants: Map<String, String>,
     val excluded: Set<String> = emptySet(),
+    /** 1.11.0: what the model writes instead of this word ("Shavon Iberian" for "Siobhán Ní Bhriain"); replaced by it. */
+    val heardAs: List<String> = emptyList(),
+    /** 1.12.0: "heard as" spellings that only apply when that language was recognised (language code -> spellings). */
+    val heardAsLang: Map<String, List<String>> = emptyMap(),
 ) {
+    val hasHeardAs: Boolean get() = heardAs.isNotEmpty() || heardAsLang.values.any { it.isNotEmpty() }
+
     fun termFor(lang: String): String? {
         variants[lang]?.let { return it }
         val universal = variants[ALL]
@@ -28,6 +34,28 @@ data class DictionaryEntry(
         const val ALL = "*"
     }
 }
+
+/**
+ * "Heard as" pairs (what the model writes -> the dictionary spelling) for [langs] (the recognised language first,
+ * then [DictionaryEntry.ALL]). All-language spellings map to the entry's term for the first of [langs] that has
+ * one; language-specific spellings (1.12.0) only apply for their language and map to that language's term.
+ */
+fun List<DictionaryEntry>.heardAsFor(langs: Collection<String>): List<Pair<String, String>> =
+    filter { it.kind == DictKind.WORD && it.hasHeardAs }
+        .flatMap { e ->
+            val general = langs.firstNotNullOfOrNull { e.termFor(it) }?.trim()
+            val pairs = ArrayList<Pair<String, String>>()
+            if (!general.isNullOrEmpty()) e.heardAs.forEach { pairs.add(it to general) }
+            e.heardAsLang.forEach { (lang, list) ->
+                if (lang == DictionaryEntry.ALL || lang !in langs) return@forEach
+                val term = (e.termFor(lang) ?: general)?.trim()
+                if (!term.isNullOrEmpty()) list.forEach { pairs.add(it to term) }
+            }
+            pairs
+        }
+        .map { (h, t) -> h.trim() to t }
+        .filter { (h, t) -> h.isNotEmpty() && !h.equals(t, ignoreCase = true) }
+        .distinct()
 
 fun List<DictionaryEntry>.termsFor(kind: DictKind, langs: Collection<String>): List<String> =
     filter { it.kind == kind }
@@ -47,7 +75,14 @@ object DictionaryJson {
                 val variants = v.keys().asSequence().associateWith { v.getString(it) }.filterValues { it.isNotBlank() }
                 val ex = o.optJSONArray("excluded")
                 val excluded = if (ex == null) emptySet() else (0 until ex.length()).map { ex.getString(it) }.toSet()
-                if (variants.isEmpty()) null else DictionaryEntry(kind, variants, excluded)
+                val h = o.optJSONArray("heard")
+                val heard = if (h == null) emptyList() else (0 until h.length()).map { h.getString(it).trim() }.filter { it.isNotEmpty() }
+                val hl = o.optJSONObject("heardLang")
+                val heardLang = if (hl == null) emptyMap() else hl.keys().asSequence().associateWith { k ->
+                    val a = hl.optJSONArray(k)
+                    if (a == null) emptyList() else (0 until a.length()).map { a.getString(it).trim() }.filter { it.isNotEmpty() }
+                }.filterValues { it.isNotEmpty() }
+                if (variants.isEmpty()) null else DictionaryEntry(kind, variants, excluded, heard, heardLang)
             }
         }
     } catch (e: Exception) {
@@ -61,9 +96,39 @@ object DictionaryJson {
                 put("kind", if (e.kind == DictKind.BLOCK) "block" else "word")
                 put("variants", JSONObject().apply { e.variants.forEach { (k, v) -> put(k, v) } })
                 put("excluded", JSONArray(e.excluded.toList()))
+                if (e.heardAs.isNotEmpty()) put("heard", JSONArray(e.heardAs))
+                val hl = e.heardAsLang.filterValues { it.isNotEmpty() }
+                if (hl.isNotEmpty()) put("heardLang", JSONObject().apply { hl.forEach { (k, v) -> put(k, JSONArray(v)) } })
             })
         }
         return JSONObject().put("entries", array).toString()
+    }
+}
+
+/**
+ * 1.11.0: replaces what the model wrote for a dictionary word ("heard as", entered by the user) by the word.
+ * Whole words, case-insensitive; the words of a "heard as" phrase may be separated by up to 3 non-letters
+ * ("Shavon Iberian", "Shavon-Iberian", "Shavon, Iberian", "ShavonIberian"). Text that already is the word is kept.
+ */
+object HeardAs {
+    private fun pattern(phrase: String): Regex? {
+        val words = phrase.split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotEmpty() }
+        if (words.isEmpty()) return null
+        val body = words.joinToString("[^\\p{L}\\p{N}]{0,3}") { Pattern.quote(it) }
+        return Regex("(?<![\\p{L}\\p{N}])$body(?![\\p{L}\\p{N}])", setOf(RegexOption.IGNORE_CASE))
+    }
+
+    fun apply(text: String, pairs: List<Pair<String, String>>): String {
+        if (pairs.isEmpty() || text.isBlank()) return text
+        var result = text
+        for ((heard, term) in pairs.sortedByDescending { it.first.length }) {
+            val re = pattern(heard) ?: continue
+            val keep = pattern(term)?.findAll(result)?.map { it.range }?.toList() ?: emptyList()
+            result = re.replace(result) { m ->
+                if (keep.any { it.first <= m.range.last && m.range.first <= it.last }) m.value else term
+            }
+        }
+        return result
     }
 }
 

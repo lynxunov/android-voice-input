@@ -1,71 +1,87 @@
-# Lynx Voice Input 1.8.1-lynx (versionCode 44), cumulative: includes everything of 1.8.0 plus the build fix. Extract over the repository root; paths are relative to it. Nothing here touches git.
-# After extracting: bump the submodule app/src/main/cpp/transcribe.cpp to 2763a3e manually if not done yet (see FORK.md, upstream dba0374).
+# Lynx Voice Input 1.12.0-lynx (versionCode 48). Extract over the repository root; paths are relative to it. Nothing here touches git.
+# Base: your master 6922214 (1.8.1), with or without 1.9.0 / 1.10.0 / 1.11.0 applied: the set is cumulative since 1.8.1, every file is complete.
+# [1.12.0] = changed since 1.11.0 (or new); [=1.11.0] = same content as in lynx-1.11.0.tar.xz.
 
-REPLACE FORK.md
-REPLACE app/build.gradle
-REPLACE app/src/main/cpp/voiceinput.cpp
-REPLACE app/src/main/java/org/futo/voiceinput/RecognizeActivity.kt
-REPLACE app/src/main/java/org/futo/voiceinput/Util.kt
-REPLACE app/src/main/java/org/futo/voiceinput/VoiceInputMethodService.kt
-REPLACE app/src/main/java/org/futo/voiceinput/models/ModelPickerActivity.kt
-REPLACE app/src/main/java/org/futo/voiceinput/models/SafBackedModel.kt
-REPLACE app/src/main/java/org/futo/voiceinput/settings/Settings.kt
-REPLACE app/src/main/java/org/futo/voiceinput/settings/pages/Advanced.kt
-REPLACE app/src/main/java/org/futo/voiceinput/settings/pages/Input.kt
-REPLACE app/src/main/java/org/futo/voiceinput/theme/Theme.kt
-REPLACE app/src/main/res/values/strings.xml
-REPLACE shared/build.gradle
-REPLACE shared/src/main/AndroidManifest.xml
-ADD     shared/src/main/java/org/futo/inputmethod/latin/MicPermissionActivity.kt
-REPLACE shared/src/main/java/org/futo/voiceinput/shared/AudioRecognizer.kt
-REPLACE shared/src/main/java/org/futo/voiceinput/shared/Models.kt
-REPLACE shared/src/main/java/org/futo/voiceinput/shared/RecognizerView.kt
-REPLACE shared/src/main/java/org/futo/voiceinput/shared/ggml/WhisperGGML.kt
-REPLACE shared/src/main/java/org/futo/voiceinput/shared/ui/RecognizeViews.kt
-REPLACE shared/src/main/java/org/futo/voiceinput/shared/whisper/ModelManager.kt
-REPLACE shared/src/main/java/org/futo/voiceinput/shared/whisper/MultiModelRunner.kt
-REPLACE shared/src/main/java/org/futo/voiceinput/shared/whisper/PauseSegmenter.kt
-ADD     shared/src/main/java/org/futo/voiceinput/shared/whisper/TextPolish.kt
-ADD     shared/src/main/java/org/futo/voiceinput/shared/whisper/WebRtcSpeechDetector.kt
-REPLACE shared/src/main/res/values/strings-voiceinput.xml
-ADD     shared/src/main/res/values/themes.xml
-ADD     tools/lynx-tests/README.md
-ADD     tools/lynx-tests/android/check_imports.py
-ADD     tools/lynx-tests/android/check_r.py
-ADD     tools/lynx-tests/android/gen_r_stub.py
-ADD     tools/lynx-tests/android/run_android_typecheck.sh
-ADD     tools/lynx-tests/android/stubs/Annotation.kt
-ADD     tools/lynx-tests/android/stubs/Lifecycle.kt
-ADD     tools/lynx-tests/android/stubs/Lru.kt
-ADD     tools/lynx-tests/android/stubs/MicState.kt
-ADD     tools/lynx-tests/android/stubs/Vad.kt
-ADD     tools/lynx-tests/android/stubs/Vad2.kt
-ADD     tools/lynx-tests/android/stubs/Vad3.kt
-ADD     tools/lynx-tests/android/stubs_app/AppStubs.kt
-ADD     tools/lynx-tests/android/stubs_app/AppStubs2.kt
-ADD     tools/lynx-tests/android/stubs_app/AppStubs3.kt
-ADD     tools/lynx-tests/android/stubs_app/Datastore.kt
-ADD     tools/lynx-tests/android/stubs_app/Datastore2.kt
-ADD     tools/lynx-tests/android/stubs_app/Datastore3.kt
-ADD     tools/lynx-tests/android/trim.py
-ADD     tools/lynx-tests/jvm/GlossaryTest.kt
-ADD     tools/lynx-tests/jvm/JoinHarness.kt
-ADD     tools/lynx-tests/jvm/SegmenterTest.kt
-ADD     tools/lynx-tests/jvm/StubWebRtc.kt
-ADD     tools/lynx-tests/jvm/TextPolishTest.kt
-ADD     tools/lynx-tests/jvm/run_jvm_tests.sh
-ADD     tools/lynx-tests/jvm/stubs/Annot.kt
-ADD     tools/lynx-tests/jvm/stubs/Ctx.kt
-ADD     tools/lynx-tests/jvm/stubs/Json.kt
-ADD     tools/lynx-tests/jvm/stubs/Log.kt
-ADD     tools/lynx-tests/jvm/stubs/Lru.kt
-ADD     tools/lynx-tests/jvm/stubs/Own.kt
-ADD     tools/lynx-tests/jvm/stubs/Stubs.kt
-ADD     tools/lynx-tests/sim/agg.py
-ADD     tools/lynx-tests/sim/degrade.py
-ADD     tools/lynx-tests/sim/gen_clean.py
-ADD     tools/lynx-tests/sim/run_matrix.py
-ADD     tools/lynx-tests/sim/score_punct.py
-ADD     tools/lynx-tests/sim/sim.py
-ADD     tools/lynx-tests/sim/sim_chunks.py
-ADD     tools/lynx-tests/sim/sim_merge.py
+REPLACE FORK.md   [1.12.0]
+REPLACE app/build.gradle   [1.12.0]
+REPLACE app/src/main/AndroidManifest.xml   [1.12.0]
+REPLACE app/src/main/cpp/voiceinput.cpp   [=1.11.0]
+REPLACE app/src/main/java/org/futo/voiceinput/Util.kt   [1.12.0]
+REPLACE app/src/main/java/org/futo/voiceinput/VoiceInputMethodService.kt   [1.12.0]
+REPLACE app/src/main/java/org/futo/voiceinput/models/ModelPickerActivity.kt   [1.12.0]
+REPLACE app/src/main/java/org/futo/voiceinput/models/SafBackedModel.kt   [1.12.0]
+REPLACE app/src/main/java/org/futo/voiceinput/settings/Components.kt   [1.12.0]
+REPLACE app/src/main/java/org/futo/voiceinput/settings/Hooks.kt   [1.12.0]
+REPLACE app/src/main/java/org/futo/voiceinput/settings/ModelUpdateCheck.kt   [1.12.0]
+REPLACE app/src/main/java/org/futo/voiceinput/settings/Settings.kt   [=1.11.0]
+REPLACE app/src/main/java/org/futo/voiceinput/settings/pages/Advanced.kt   [1.12.0]
+REPLACE app/src/main/java/org/futo/voiceinput/settings/pages/Dictionary.kt   [1.12.0]
+REPLACE app/src/main/java/org/futo/voiceinput/settings/pages/Home.kt   [1.12.0]
+REPLACE app/src/main/java/org/futo/voiceinput/settings/pages/Languages.kt   [1.12.0]
+REPLACE app/src/main/java/org/futo/voiceinput/settings/pages/Models.kt   [1.12.0]
+REPLACE app/src/main/java/org/futo/voiceinput/theme/Theme.kt   [1.12.0]
+REPLACE app/src/main/java/org/futo/voiceinput/theme/presets/AMOLEDDarkPurple.kt   [1.12.0]
+REPLACE app/src/main/java/org/futo/voiceinput/theme/presets/ClassicMaterialDark.kt   [1.12.0]
+REPLACE app/src/main/java/org/futo/voiceinput/theme/presets/ClassicMaterialLight.kt   [1.12.0]
+REPLACE app/src/main/java/org/futo/voiceinput/theme/selector/ThemePicker.kt   [1.12.0]
+REPLACE app/src/main/res/values/strings-lynx.xml   [1.12.0]
+REPLACE app/src/main/res/values/strings.xml   [1.12.0]
+REPLACE shared/src/main/java/org/futo/voiceinput/shared/AudioRecognizer.kt   [1.12.0]
+REPLACE shared/src/main/java/org/futo/voiceinput/shared/RecognizerView.kt   [1.12.0]
+REPLACE shared/src/main/java/org/futo/voiceinput/shared/types/AudioRecognizerListener.kt   [1.12.0]
+REPLACE shared/src/main/java/org/futo/voiceinput/shared/ui/RecognizeViews.kt   [1.12.0]
+REPLACE shared/src/main/java/org/futo/voiceinput/shared/whisper/Dictionary.kt   [1.12.0]
+REPLACE shared/src/main/java/org/futo/voiceinput/shared/whisper/MultiModelRunner.kt   [=1.11.0]
+REPLACE shared/src/main/java/org/futo/voiceinput/shared/whisper/PauseSegmenter.kt   [=1.11.0]
+REPLACE shared/src/main/java/org/futo/voiceinput/shared/whisper/TextPolish.kt   [=1.11.0]
+REPLACE shared/src/main/res/values/strings-voiceinput.xml   [1.12.0]
+REPLACE tools/lynx-tests/README.md   [1.12.0]
+REPLACE tools/lynx-tests/android/run_android_typecheck.sh   [1.12.0]
+REPLACE tools/lynx-tests/jvm/GlossaryTest.kt   [1.12.0]
+REPLACE tools/lynx-tests/jvm/SegmenterTest.kt   [=1.11.0]
+REPLACE tools/lynx-tests/jvm/TextPolishTest.kt   [=1.11.0]
+REPLACE tools/lynx-tests/jvm/run_jvm_tests.sh   [1.12.0]
+REPLACE tools/lynx-tests/jvm/stubs/Json.kt   [1.12.0]
+ADD     app/src/main/java/org/futo/voiceinput/models/StorageAccess.kt   [1.12.0]
+ADD     app/src/main/res/drawable/book.xml   [1.12.0]
+ADD     shared/src/main/java/org/futo/voiceinput/shared/VoiceLevel.kt   [1.12.0]
+ADD     tools/lynx-tests/android/StorageAccessTest.kt   [1.12.0]
+ADD     tools/lynx-tests/dict/DictHarness.kt   [=1.11.0]
+ADD     tools/lynx-tests/dict/names_dec.py   [=1.11.0]
+ADD     tools/lynx-tests/dict/names_eval.py   [=1.11.0]
+ADD     tools/lynx-tests/dict/names_gen.py   [=1.11.0]
+ADD     tools/lynx-tests/dict/terms_dec.py   [=1.11.0]
+ADD     tools/lynx-tests/dict/terms_gen.py   [=1.11.0]
+ADD     tools/lynx-tests/jvm/VoiceLevelTest.kt   [1.12.0]
+ADD     tools/lynx-tests/native/loop_test.cpp   [=1.11.0]
+ADD     tools/lynx-tests/native/run_native_tests.sh   [=1.11.0]
+ADD     tools/lynx-tests/screenshots/.gitignore   [1.12.0]
+ADD     tools/lynx-tests/screenshots/run_screenshots.sh   [1.12.0]
+ADD     tools/lynx-tests/screenshots/src/org/futo/voiceinput/screenshots/RecognizeScreenshots.kt   [1.12.0]
+ADD     tools/lynx-tests/screenshots/src/org/futo/voiceinput/screenshots/SettingsScreenshots.kt   [1.12.0]
+ADD     tools/lynx-tests/screenshots/src/org/futo/voiceinput/screenshots/Themes.kt   [1.12.0]
+ADD     tools/lynx-tests/sim2/agg2.py   [=1.11.0]
+ADD     tools/lynx-tests/sim2/audio_prep.py   [=1.11.0]
+ADD     tools/lynx-tests/sim2/exp.py   [1.12.0]
+ADD     tools/lynx-tests/sim2/hyst.py   [1.12.0]
+ADD     tools/lynx-tests/sim2/lvl.py   [=1.11.0]
+ADD     tools/lynx-tests/sim2/pipe.py   [1.12.0]
+ADD     tools/lynx-tests/sim2/prep_dict.py   [=1.11.0]
+ADD     tools/lynx-tests/sim2/prep_noise.py   [1.12.0]
+ADD     tools/lynx-tests/sim2/prep_real.py   [=1.11.0]
+ADD     tools/lynx-tests/sim2/replay.py   [=1.11.0]
+ADD     tools/lynx-tests/sim2/situ.py   [1.12.0]
+ADD     tools/lynx-tests/sim2/tab.py   [=1.11.0]
+ADD     tools/lynx-tests/sim2/under.py   [=1.11.0]
+ADD     tools/lynx-tests/sim2/vltune.py   [1.12.0]
+ADD     tools/lynx-tests/sim2/voicelevel_main.kt   [1.12.0]
+ADD     tools/lynx-tests/sim2/voicelvl.py   [1.12.0]
+REMOVE  lynx-1.8.1.tar.xz   (optional: a delivery archive committed in the repo root)
+
+# New permission (1.12.0): MANAGE_EXTERNAL_STORAGE ("All files access") is optional and granted by you in Android settings;
+#   without it everything works as before (private copies). The app still has no INTERNET permission.
+# Screenshot tests write PNGs to tools/lynx-tests/screenshots/out/ (ignored by its .gitignore; not part of this archive).
+
+# Optional, recommended (upstream's submodule commit; one engine fix: the detected language survives into a second 30 s window):
+#   cd app/src/main/cpp/transcribe.cpp && git fetch && git checkout 2763a3e277ce18aba356ea6cefd6deb5e2bd0de8 && cd - && git add app/src/main/cpp/transcribe.cpp
+#   then a clean native rebuild. Without it 1.12.0 builds and works as before (26d7593).

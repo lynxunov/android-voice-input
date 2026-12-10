@@ -436,39 +436,197 @@ object SpokenPunctuation {
  * almost never repeats a phrase three times in a row, so real content is not affected.
  */
 object LoopGuard {
+    private const val MAX_UNIT_WORDS = 40
+    private const val LONG_UNIT_WORDS = 7
     private fun key(w: String) = w.filter { it.isLetterOrDigit() }.lowercase()
 
-    fun collapse(text: String): String {
+    /** True if keys[from until from+n] consists of a shorter unit repeated ("a b a b"). */
+    private fun isPeriodic(keys: List<String>, from: Int, n: Int): Boolean {
+        for (p in 1..n / 2) {
+            if (n % p != 0) continue
+            if ((p until n).all { keys[from + it] == keys[from + it % p] }) return true
+        }
+        return false
+    }
+
+    // A short unit repeated 5+ times without spaces ("9,9,9,9,9,9", "lalalalala"). Digit runs and thousands
+    // groups (",000") are numbers, not loops.
+    private val unitRun = Regex("(\\S{1,8}?)\\1{4,}")
+    private val numberUnit = Regex("\\d+|[.,'’ ]?\\d{3}[.,'’ ]?")
+
+    private fun collapseUnits(text: String): String = unitRun.replace(text) { m ->
+        val unit = m.groupValues[1]
+        if (unit.isBlank() || numberUnit.matches(unit)) m.value else unit
+    }
+
+    fun collapse(input: String): String {
+        val text = collapseUnits(input)
         val parts = text.split(' ', '\n', '\t').filter { it.isNotEmpty() }
         if (parts.size < 6) return text
         var w = parts
+        var keys = w.map(::key)          // computed once per change, not per comparison
         var everChanged = false
         var changed = true
         while (changed) {
             changed = false
-            val nMax = minOf(12, w.size / 3)
+            val nMax = minOf(MAX_UNIT_WORDS, w.size / 2)
             for (n in nMax downTo 1) {
-                val need = if (n == 1) 5 else 3
+                // Shorter phrases need 3 copies in a row, single words 5. A whole sentence (>= 7 words) also needs 3
+                // copies - or 2 when a cut-off third copy ends the text ("... attack. Cause you know it"), the
+                // signature of a decoding loop stopped mid-way. 1.10.0 simulation: 2 copies alone also removed
+                // genuinely repeated lines (song choruses; songs 0.422 vs 0.434). A unit that is itself a repetition
+                // of a shorter one is left to that shorter unit.
+                val need = when { n == 1 -> 5; else -> 3 }
+                val low = if (n >= LONG_UNIT_WORDS) 2 else need
                 var i = 0
-                while (i + n * need <= w.size) {
+                while (i + n * low <= w.size) {
+                    if (n > 1 && isPeriodic(keys, i, n)) { i++; continue }
                     var reps = 1
                     while (i + n * (reps + 1) <= w.size &&
-                        (0 until n).all { k -> key(w[i + k]).let { it.isNotEmpty() && it == key(w[i + reps * n + k]) } }) reps++
-                    if (reps >= need) {
-                        val lastRemoved = w[i + n * reps - 1]
-                        var kept = w.subList(0, i + n) + w.subList(i + n * reps, w.size)
+                        (0 until n).all { k -> keys[i + k].let { it.isNotEmpty() && it == keys[i + reps * n + k] } }) reps++
+                    // a cut-off copy at the very end of the text belongs to the loop too
+                    var tail = 0
+                    val after = i + n * reps
+                    while (after + tail < w.size && tail < n && keys[after + tail].let { k ->
+                            k.isNotEmpty() && (k == keys[i + tail] ||
+                                (after + tail == w.size - 1 && keys[i + tail].startsWith(k)))   // cut off mid-word
+                        }) tail++
+                    val cutOff = tail >= 2 && after + tail == w.size
+                    if (reps >= need || (n >= LONG_UNIT_WORDS && reps >= 2 && cutOff)) {
+                        val end = if (cutOff) after + tail else after
+                        val lastRemoved = w[end - 1]
+                        var kept = w.subList(0, i + n) + w.subList(end, w.size)
                         // the repeated block may carry the sentence end: keep it
                         val endPunct = lastRemoved.takeLastWhile { it in ".!?…" }
                         if (endPunct.isNotEmpty() && !w[i + n - 1].last().let { it in ".!?…" }) {
                             kept = kept.toMutableList().also { it[i + n - 1] = it[i + n - 1].trimEnd(',', ';', ':') + endPunct }
                         }
-                        w = kept; changed = true; everChanged = true
+                        w = kept; keys = w.map(::key); changed = true; everChanged = true
                     } else i++
                 }
                 if (changed) break
             }
         }
         return if (everChanged) w.joinToString(" ") else text
+    }
+}
+
+/**
+ * 1.11.0: "sounds like" match for dictionary words the model spells very differently (names: "Siobhán" ->
+ * "Shavon"). Both sides are reduced to a rough sound key (consonant classes, vowel runs as one symbol) and
+ * compared; a run of 1..(words+2) transcribed words replaces the term when the keys are close. Conservative:
+ * only terms with a key of >= 5 symbols, runs without everyday words, same first sound, both spellings at least
+ * loosely alike.
+ */
+object SoundsLike {
+    private fun fold(s: String): String {
+        val n = java.text.Normalizer.normalize(s.lowercase()
+            .replace("ß", "ss").replace("æ", "ae").replace("ø", "o").replace("ł", "l").replace("đ", "d")
+            .replace("ð", "d").replace("þ", "th").replace("œ", "oe"), java.text.Normalizer.Form.NFD)
+        return n.filter { it in 'a'..'z' }
+    }
+
+    /** Rough sound key: sibilants S, k/g/c/q K, f/v/w/ph F, b/p P, d/t T, m/n N, l L, r R, vowel run A, h dropped. */
+    internal fun key(word: String): String {
+        val w = fold(word)
+        val sb = StringBuilder()
+        var i = 0
+        fun at(k: Int) = if (k < w.length) w[k] else ' '
+        while (i < w.length) {
+            val c = w[i]
+            val two = if (i + 1 < w.length) w.substring(i, i + 2) else ""
+            var adv = 1
+            val sym: Char? = when {
+                w.startsWith("sch", i) -> { adv = 3; 'S' }
+                two == "sh" || two == "sz" || two == "cz" || two == "zh" || two == "ch" || two == "rz" || two == "cs" -> { adv = 2; 'S' }
+                two == "ph" -> { adv = 2; 'F' }
+                two == "th" -> { adv = 2; 'T' }
+                two == "gh" -> { adv = 2; if (i == 0) 'K' else null }
+                two == "ck" || two == "qu" -> { adv = 2; 'K' }
+                c == 'x' -> { sb.append('K'); 'S' }
+                c == 'c' -> if (at(i + 1) in "eiy") 'S' else 'K'
+                c in "kgq" -> 'K'
+                c in "sz" -> 'S'
+                c in "fvw" -> 'F'
+                c in "bp" -> 'P'
+                c in "dt" -> 'T'
+                c in "mn" -> 'N'
+                c == 'l' -> 'L'
+                c == 'r' -> 'R'
+                c == 'j' -> 'I'
+                c == 'h' -> null
+                c in "aeiouy" -> 'A'
+                else -> null
+            }
+            if (sym != null && (sb.isEmpty() || sb[sb.length - 1] != sym)) sb.append(sym)
+            i += adv
+        }
+        return sb.toString()
+    }
+
+    private val wordRe = Regex("[\\p{L}\\p{N}][\\p{L}\\p{N}'’]*")
+
+    fun apply(text: String, terms: List<String>): String {
+        val usable = terms.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+            .map { Triple(it, key(it.replace(" ", "")), fold(it)) }.filter { it.second.length >= 5 }
+        if (usable.isEmpty() || text.isBlank()) return text
+        val exact = terms.map { fold(it) }.toSet()
+        val spans = wordRe.findAll(text).map { it.range to it.value }.toList()
+        if (spans.isEmpty()) return text
+        val sb = StringBuilder()
+        var pos = 0
+        var i = 0
+        while (i < spans.size) {
+            var best: String? = null
+            var bestN = 0
+            var bestScore = Double.MAX_VALUE
+            for ((term, tk, tf) in usable) {
+                val termWords = term.split(Regex("\\s+")).size
+                for (n in minOf(termWords + 2, 5) downTo 1) {
+                    if (i + n > spans.size) continue
+                    var ok = true
+                    for (k in 0 until n - 1) {
+                        val gap = text.substring(spans[i + k].first.last + 1, spans[i + k + 1].first.first)
+                        if (gap.isNotBlank() && gap.trim() != "-") { ok = false; break }
+                    }
+                    if (!ok) continue
+                    val run = (0 until n).map { spans[i + it].second }
+                    if (run.any { FunctionWords.isEverydayWord(it) }) continue
+                    val rf = fold(run.joinToString(""))
+                    if (rf == tf || rf in exact) continue          // already a dictionary word ("GitHub" is not "GitLab")
+                    if ((0 until n).any { fold(run[it]) in exact }) continue
+                    // a 1-2 letter word ("split I") only if the term has one too ("Aoife Ó …", "Ní")
+                    if (n > 1 && run.any { fold(it).length <= 2 } && term.split(Regex("\\s+")).none { fold(it).length <= 2 }) continue
+                    val rk = key(run.joinToString(""))
+                    if (rk.isEmpty() || rk[0] != tk[0]) continue
+                    if (kotlin.math.abs(rk.length - tk.length) > 2) continue
+                    val d = FuzzyDictionary.distance(rk, tk)
+                    val limit = if (tk.length <= 6) 1 else 2
+                    if (d > limit) continue
+                    val spell = 1.0 - FuzzyDictionary.distance(rf, tf).toDouble() / maxOf(rf.length, tf.length)
+                    // a single word, or more words than the term has, must also look alike ("söhren" is not "Zorin",
+                    // "weiß mir" is not "Whisper")
+                    if (spell < (if (n == 1 || n > termWords) 0.6 else 0.45)) continue
+                    val score = d - spell
+                    if (score < bestScore - 1e-9 || (kotlin.math.abs(score - bestScore) < 1e-9 && n > bestN)) { bestScore = score; best = term; bestN = n }
+                }
+            }
+            if (best == null) { i++; continue }
+            // words right before the run that already are the term's first words belong to it
+            // ("Aoife Ó Okut Súilleabháin": the match starts at "Ó", "Aoife" must not stay in front of the name)
+            val tw = best.split(Regex("\\s+"))
+            var start = i
+            for (k in minOf(tw.size - 1, i) downTo 1) {
+                val before = (0 until k).map { spans[i - k + it] }
+                if (before[0].first.first < pos) continue
+                if ((0 until k).all { fold(before[it].second) == fold(tw[it]) }) { start = i - k; break }
+            }
+            sb.append(text, pos, spans[start].first.first).append(best)
+            pos = spans[i + bestN - 1].first.last + 1
+            i += bestN
+        }
+        sb.append(text, pos, text.length)
+        return sb.toString()
     }
 }
 
@@ -492,6 +650,130 @@ object Hallucinations {
         val t = text.trim()
         if (t.isEmpty() || t.length > 120) return false
         return credit.any { it.containsMatchIn(t) }
+    }
+}
+
+/**
+ * Outputs Whisper produces for audio that carries no dictation (music intros, noise, a breath): a lone "you",
+ * "♪", "(music)", interjections. Measured (1.9.0 simulation, Whisper small on songs): such a chunk that is
+ * kept poisons the context of every later chunk ("you you you" → the model answers "you" for real speech too),
+ * which wiped out whole recordings. They are dropped before they reach the text or the context.
+ */
+object NonSpeech {
+    private val blank = setOf(
+        "you", "oh", "ooh", "ah", "aah", "uh", "um", "hmm", "mm", "mmm", "mhm", "mm hmm", "uh huh", "huh", "la", "la la",
+        "la la la", "na na", "na na na", "oh oh", "ooh ooh", "whoa", "ha", "ha ha",
+        "music", "music playing", "upbeat music", "soft music", "dramatic music", "blank audio", "silence", "inaudible",
+        "beep", "bell", "bell dings", "applause", "laughter", "laughs", "laughing", "cheering", "noise", "static",
+        "musik", "applaus", "lachen", "stille", "musique", "rires", "música", "risas", "the end",
+    )
+    // A bracketed span is a sound annotation if every word is one of these and at least one is a sound word.
+    private val soundWords = setOf(
+        "music", "musik", "musique", "música", "blank", "audio", "silence", "stille", "inaudible", "unintelligible",
+        "unverständlich", "indistinct", "applause", "applaus", "laughter", "laughs", "laughing", "lachen", "lacht", "gelächter",
+        "chuckles", "chuckling", "giggles", "cheering", "cheers", "noise", "static", "beep", "beeps", "bell", "bells",
+        "dings", "ringing", "rings", "coughs", "coughing", "husten", "sighs", "sighing", "seufzt", "breathing", "breath",
+        "breathes", "sniffs", "throat", "räuspern", "footsteps", "knocking", "vibrates", "vibrating", "thunder", "chirping",
+        "barking", "honking", "singing", "sings", "humming", "hums", "whistling", "whistles", "clapping", "claps",
+        "klatschen", "gasps", "groans", "screams", "yelling", "shouting", "crying", "sobbing", "rires", "toux", "soupir",
+        "risas", "aplausos", "instrumental",
+    )
+    private val annotationFiller = setOf(
+        "soft", "upbeat", "dramatic", "gentle", "loud", "background", "sad", "intense", "eerie", "suspenseful", "calm",
+        "cheerful", "electronic", "piano", "guitar", "rock", "pop", "jazz", "classical", "ominous", "mellow", "light",
+        "playing", "plays", "continues", "fades", "out", "in", "and", "the", "a", "of", "with", "clears", "door", "phone",
+        "wind", "rain", "birds", "dog", "engine", "traffic", "horn", "crowd", "speaking", "speaks", "foreign", "language",
+        "spielt", "leise", "laute", "fröhliche", "traurige",
+    )
+
+    private fun isAnnotation(content: String): Boolean {
+        val words = content.lowercase().split(Regex("[^\\p{L}]+")).filter { it.isNotEmpty() }
+        if (words.isEmpty() || words.size > 6) return false
+        return words.all { it in soundWords || it in annotationFiller } && words.any { it in soundWords }
+    }
+
+    private fun core(text: String): String =
+        text.lowercase().replace(Regex("[^\\p{L}\\p{N}\\s']"), " ").replace(Regex("\\s+"), " ").trim()
+
+    // Interjections; a chunk of two or more of them and nothing else ("Yeah, yeah, yeah", "la la la") is singing
+    // or a loop, never dictation.
+    private val interjections = setOf(
+        "yeah", "oh", "ooh", "ah", "aah", "la", "na", "hey", "ha", "mm", "mmm", "hmm", "uh", "um", "whoa", "woah",
+        "yo", "huh", "eh", "da", "doo", "ba",
+    )
+
+    /** True if the whole chunk text is one of the outputs above (nothing a user dictates as a chunk of its own). */
+    fun isBlank(text: String): Boolean {
+        val c = core(text)
+        if (c.isEmpty() || c in blank) return true
+        val words = text.lowercase().split(Regex("[^\\p{L}'’]+")).filter { it.isNotEmpty() }
+        return words.size >= 2 && words.all { it in interjections }
+    }
+
+    /** Same words (case and punctuation ignored): a chunk that only repeats the one before is the model copying its context. */
+    fun sameWords(a: String, b: String): Boolean {
+        val x = core(a)
+        return x.isNotEmpty() && x == core(b)
+    }
+
+    /**
+     * Whether a chunk's text may be given to the model as context for the next chunk. Not if it is
+     *  - sparse: < 0.5 words/s over >= 4 s (mostly music or noise with a stray word, e.g. a hallucinated "The End"),
+     *  - mostly numbers (a counted intro "1,2,3,4,…", or a dictated phone number).
+     * Such text stays in the result. Measured on songs: one bad chunk used as context was copied into every
+     * following chunk and wiped out the rest of the recording. (Repetitive text is NOT excluded: real lyrics as
+     * context helped the next chunks more than a repeated chorus hurt.)
+     */
+    fun isGoodContext(text: String, seconds: Float): Boolean {
+        val words = text.lowercase().split(Regex("[^\\p{L}\\p{N}'’]+")).filter { it.isNotEmpty() }
+        if (seconds >= 4f && words.size < 0.5f * seconds) return false
+        if (words.size >= 6 && words.count { w -> w.all { it.isDigit() } } * 2 > words.size) return false
+        return true
+    }
+
+    /**
+     * Removes music symbols and bracketed sound annotations ("[Music]", "(laughs)", "*applause*", "♪ … ♪" keeps the
+     * words between the notes). Bracketed text that is not a sound description is left alone.
+     */
+    fun stripAnnotations(text: String): String {
+        if (text.isEmpty()) return text
+        var t = text.replace(Regex("[♪♫♬♩🎵🎶]+"), " ")
+        t = Regex("[\\[(*]([^\\[\\]()*]{1,60})[\\])*]").replace(t) { m ->
+            if (isAnnotation(m.groupValues[1])) " " else m.value
+        }
+        return if (t == text) text else t.replace(Regex("[ \\t]{2,}"), " ").replace(Regex(" +([,.!?;:])"), "$1").trim()
+    }
+}
+
+/** Small typography fixes on the final text. */
+object Typography {
+    // abbreviations after which a lower-case word is normal ("etc. and", "bzw. die")
+    private val abbreviations = setOf(
+        "etc", "usw", "bzw", "vgl", "ggf", "inkl", "exkl", "evtl", "bspw", "sog", "ca", "approx", "vs", "resp", "incl",
+        "excl", "min", "max", "nr", "no", "vol", "ref", "fig", "abb", "geb", "gest", "str", "tel", "zzgl", "abzgl", "mio",
+        "mrd", "jh", "jhd", "chr", "sek", "std", "mind", "dt", "engl", "frz", "lat", "dgl", "hrsg", "ff", "cf", "al",
+    )
+    private val sentenceEnd = Regex("(?<=(?:^|\\s)(\\p{L}{2,40}))([.!?])(\\s+)([\"'„“‚‘(]?)(\\p{Ll})")
+
+    /**
+     * "Great!! Really??" → "Great! Really?" (runs of the same !/? are model noise in dictation); "#####" runs (a
+     * decoding artefact on music) are removed.
+     */
+    fun collapsePunctuation(text: String): String {
+        var t = text.replace(Regex("([!?])\\1+"), "$1").replace(Regex(",{2,}"), ",").replace(Regex("(?<![.])\\.\\.(?![.])"), ".")
+        if (t.contains("###")) t = t.replace(Regex("#{3,}"), " ").replace(Regex("[ \\t]{2,}"), " ").replace(Regex(" +([,.!?;:])"), "$1").trim()
+        return t
+    }
+
+    /**
+     * Capitalises a word that follows a sentence end ("… known. laughing" → "… known. Laughing"). Not after
+     * abbreviations, single letters ("z. B. das"), numbers ("3. mai") or dotted forms ("e.g. this").
+     */
+    fun capitalizeSentences(text: String): String = sentenceEnd.replace(text) { m ->
+        val word = m.groupValues[1]
+        val punct = m.groupValues[2]
+        if (punct == "." && (word.lowercase() in abbreviations || word.length < 3)) m.value
+        else punct + m.groupValues[3] + m.groupValues[4] + m.groupValues[5].uppercase()
     }
 }
 

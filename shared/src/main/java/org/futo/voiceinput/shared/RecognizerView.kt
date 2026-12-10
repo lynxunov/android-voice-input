@@ -106,6 +106,7 @@ class RecognizerView(
 
     private val pausedState = mutableStateOf(false)
     private val stoppingState = mutableStateOf(false)
+    private val backgroundState = mutableStateOf(false)
     private val detectedLanguages = mutableStateOf<List<String>>(emptyList())
     private fun detectedLabel() =
         if (settings.shouldShowDetectedLanguages && detectedLanguages.value.isNotEmpty())
@@ -154,7 +155,10 @@ class RecognizerView(
                     partialText = partialDecodingText.value,
                     paused = pausedState.value,
                     onTogglePause = { togglePause() },
-                    extraText = if (stoppingState.value) context.getString(R.string.lynx_stopping) else detectedLabel(),
+                    extraText = listOf(
+                        if (stoppingState.value) context.getString(R.string.lynx_stopping) else detectedLabel(),
+                        if (backgroundState.value && !stoppingState.value) context.getString(R.string.lynx_background_sound) else ""
+                    ).filter { it.isNotEmpty() }.joinToString("\n"),
                     pauseOnRight = settings.pauseButtonRight
                 )
             }
@@ -289,6 +293,7 @@ class RecognizerView(
             soundPlayer?.playStartSound()
             pausedState.value = false
             detectedLanguages.value = emptyList()
+            backgroundState.value = false
             updateMagnitude(0.0f, MagnitudeState.NOT_TALKED_YET)
             currentDeviceState.value = device
             listener.recordingStarted(device)
@@ -302,6 +307,10 @@ class RecognizerView(
 
         override fun stopping() {
             stoppingState.value = true
+        }
+
+        override fun backgroundSound(active: Boolean) {
+            backgroundState.value = active
         }
 
         override fun processing() {

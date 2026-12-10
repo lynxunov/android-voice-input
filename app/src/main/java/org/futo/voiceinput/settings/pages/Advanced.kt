@@ -35,6 +35,7 @@ import org.futo.voiceinput.settings.CLEANUP_LEVEL
 import org.futo.voiceinput.settings.SPOKEN_PUNCTUATION
 import org.futo.voiceinput.settings.FUZZY_DICTIONARY
 import org.futo.voiceinput.settings.PAUSE_GAP_MS
+import org.futo.voiceinput.settings.PAUSE_GAP_AUTO
 import org.futo.voiceinput.settings.useDataStore
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -70,6 +71,7 @@ fun AdvancedScreen(
     SettingsRootList {
         ScreenTitle(title = stringResource(id = R.string.advanced_settings), showBack = true, navController = navController)
 
+        SettingsSeparator(stringResource(R.string.lynx_section_recognition))
         SettingToggleDataStore(
             stringResource(R.string.suppress_non_speech_annotations),
             DISALLOW_SYMBOLS,
@@ -91,6 +93,7 @@ fun AdvancedScreen(
             }
         )
 
+        SettingsSeparator(stringResource(R.string.lynx_section_languages))
         SettingToggleDataStore(
             stringResource(R.string.lynx_multi_language_in_recording),
             MULTI_LANGUAGE_IN_RECORDING,
@@ -161,6 +164,7 @@ fun AdvancedScreen(
             )
         }
 
+        SettingsSeparator(stringResource(R.string.lynx_section_accuracy))
         SettingToggleDataStore(
             stringResource(R.string.lynx_ignore_non_speech),
             IGNORE_NON_SPEECH,
@@ -173,6 +177,7 @@ fun AdvancedScreen(
             subtitle = stringResource(R.string.lynx_use_chunk_context_subtitle)
         )
 
+        SettingsSeparator(stringResource(R.string.lynx_section_text))
         SettingToggleDataStore(
             stringResource(R.string.lynx_pause_sentence_fix),
             PAUSE_SENTENCE_FIX,
@@ -205,6 +210,7 @@ fun AdvancedScreen(
         // Pause length that splits speech (and is cut from the recording). Inactive while auto-stop is on.
         val autoStop = useDataStore(IS_VAD_ENABLED.key, IS_VAD_ENABLED.default).value
         val gap = useDataStore(PAUSE_GAP_MS.key, PAUSE_GAP_MS.default)
+        SettingsSeparator(stringResource(R.string.lynx_section_pauses))
         StepSliderSetting(
             title = stringResource(R.string.lynx_pause_length_title),
             subtitle = stringResource(R.string.lynx_pause_length_subtitle),
@@ -214,6 +220,12 @@ fun AdvancedScreen(
             sliderMin = 50, sliderMax = 1000, step = 25,
             inputMin = 10, inputMax = 1500,
             enabled = !autoStop,
+        )
+
+        SettingToggleDataStore(
+            stringResource(R.string.lynx_pause_auto),
+            PAUSE_GAP_AUTO,
+            subtitle = stringResource(R.string.lynx_pause_auto_subtitle)
         )
 
         val grace = useDataStore(STOP_GRACE_MS.key, STOP_GRACE_MS.default)
@@ -227,6 +239,7 @@ fun AdvancedScreen(
             inputMin = 0, inputMax = 3000,
         )
 
+        SettingsSeparator(stringResource(R.string.lynx_section_other))
         SettingToggleDataStore(
             stringResource(R.string.lynx_pause_button_right),
             PAUSE_BUTTON_RIGHT,

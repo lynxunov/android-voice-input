@@ -126,6 +126,8 @@ val PRIMARY_LANGUAGES = SettingsKey(stringSetPreferencesKey("lynx_primary_langua
 val SHOW_DETECTED_LANGUAGES = SettingsKey(booleanPreferencesKey("lynx_show_detected_languages"), false)
 val CUT_LONG_PAUSES = SettingsKey(booleanPreferencesKey("lynx_cut_long_pauses"), true)
 val PAUSE_GAP_MS = SettingsKey(intPreferencesKey("lynx_pause_gap_ms"), 350)
+// 1.11.0: shorter pause under background sound (music, noise), the slider value in quiet surroundings
+val PAUSE_GAP_AUTO = SettingsKey(booleanPreferencesKey("lynx_pause_gap_auto"), true)
 // Text polish (pure text rules, applied after recognition)
 val PAUSE_SENTENCE_FIX = SettingsKey(booleanPreferencesKey("lynx_pause_sentence_fix"), true)
 val CLEANUP_LEVEL = SettingsKey(intPreferencesKey("lynx_cleanup_level"), 2) // 0 off, 1 fillers+stutters, 2 smart (+ explicit self-corrections)

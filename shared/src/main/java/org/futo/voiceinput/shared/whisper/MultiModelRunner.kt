@@ -40,6 +40,8 @@ data class DecodingConfiguration(
     val perLanguageModelsInMixed: Boolean = false,
     /** Fork: silence length (ms) that splits chunks. */
     val pauseGapMs: Int = 350,
+    /** Fork 1.11.0: automatic pause length - under background sound a pause of this length (if shorter) splits; 0 = off. */
+    val pauseGapBackgroundMs: Int = 0,
     /** Fork: single-language recordings: drop long silences before processing. */
     val cutLongPauses: Boolean = false,
     /** Fork: drop chunks that contain no speech (noise) before transcription. */
@@ -210,16 +212,24 @@ class MultiModelRunner(
         fun blockTerms(lang: String?) =
             decodingConfiguration.dictionary.termsFor(DictKind.BLOCK, if (lang != null && lang in languageCodes) listOf(lang) else languageCodes)
         fun tidy(text: String, lang: String? = null): String {
-            var t = ScriptFilter.apply(glossary.processResult(LoopGuard.collapse(text)), languageCodes)
-            if (decodingConfiguration.fuzzyDictionary) t = FuzzyDictionary.apply(t, wordTerms(lang), lang)
+            var t = LoopGuard.collapse(text)
+            if (decodingConfiguration.suppressSymbols) t = NonSpeech.stripAnnotations(t)
+            t = ScriptFilter.apply(glossary.processResult(t), languageCodes)
+            // 1.11.0: what the model writes for a dictionary word ("heard as") -> the word; before the fuzzy match
+            t = HeardAs.apply(t, decodingConfiguration.dictionary.heardAsFor(
+                if (lang != null && lang in languageCodes) listOf(lang, DictionaryEntry.ALL) else languageCodes + DictionaryEntry.ALL))
+            if (decodingConfiguration.fuzzyDictionary) {
+                t = FuzzyDictionary.apply(t, wordTerms(lang), lang)
+                t = SoundsLike.apply(t, wordTerms(lang))   // 1.11.0: names spelled very differently
+            }
             return t
         }
         fun clean(text: String, lang: String? = null) = Blocklist.apply(tidy(text, lang), blockTerms(lang))
-        // After the last chunk is joined: slip-ups, spoken punctuation.
+        // After the last chunk is joined: slip-ups, spoken punctuation, typography.
         fun finish(text: String, lang: String?): String {
             var t = Disfluency.clean(text, lang, decodingConfiguration.cleanupLevel)
             if (decodingConfiguration.spokenPunctuation) t = SpokenPunctuation.apply(t)
-            return t
+            return Typography.capitalizeSentences(Typography.collapsePunctuation(t))
         }
 
         // A flow that can be collected only once, like the live audio stream of the classic path.
@@ -273,7 +283,8 @@ class MultiModelRunner(
         // Result of the one-language path: language known from the engine (or the only enabled one).
         suspend fun classicFinish(raw: String): String {
             val lang = singleLang ?: try { primaryModel.detectedLanguage() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { null }
-            return finish(clean(if (Hallucinations.isHallucination(raw)) "" else raw, lang), lang)
+            val text = clean(if (Hallucinations.isHallucination(raw)) "" else raw, lang)
+            return if (NonSpeech.isBlank(text)) "" else finish(text, lang)
         }
 
         val result: String = if (!segmented) {
@@ -295,6 +306,7 @@ class MultiModelRunner(
                 .map { it.toWhisperString() }.filter { it in allowedLanguages }.toTypedArray().let { if (it.size >= 2) it else allowedLanguages }
             val mixedBail = if (decodingConfiguration.perLanguageModelsInMixed) bailLanguages else arrayOf()
             val texts = mutableListOf<ChunkText>()
+            val contextTexts = mutableListOf<ChunkText>()   // the subset of texts the model sees as context
             val fix = decodingConfiguration.pauseSentenceFix
             var pending: TimedChunk? = null
             var count = 0
@@ -305,7 +317,7 @@ class MultiModelRunner(
                 }
                 // Earlier text (already repaired by the joiner, punctuation kept) gives Whisper context for names,
                 // topic and spelling. Wrongly placed stops are fixed after the fact by ChunkJoiner.join.
-                val context = if (decodingConfiguration.useChunkContext && texts.isNotEmpty()) ChunkJoiner.context(texts, fix) else ""
+                val context = if (decodingConfiguration.useChunkContext && contextTexts.isNotEmpty()) ChunkJoiner.context(contextTexts, fix) else ""
                 val chunkPrompt = if (context.isNotEmpty()) glossary.compiledWords + "\u0001" + context else glossary.compiledWords
                 val text = try {
                     callback.updateStatus(InferenceState.Encoding)
@@ -338,7 +350,13 @@ class MultiModelRunner(
                 var t = collapseRepeat(text.trim())
                 if (Hallucinations.isHallucination(t)) t = ""
                 t = clean(t, lang)
-                if (t.isNotBlank()) texts.add(ChunkText(t, lang, chunk.gapBeforeMs))
+                // A lone "you" / "♪" / interjection is what the model says for music or noise; kept, it would also
+                // become context for every later chunk and drag them towards the same output. A chunk that only
+                // repeats the previous one is the model copying that context.
+                if (t.isBlank() || NonSpeech.isBlank(t) || texts.lastOrNull()?.let { NonSpeech.sameWords(it.text, t) } == true) return
+                val item = ChunkText(t, lang, chunk.gapBeforeMs)
+                texts.add(item)
+                if (NonSpeech.isGoodContext(t, chunk.samples.size / 16000f)) contextTexts.add(item)
             }
 
             // Producer cuts chunks as audio arrives; consumer transcribes them in order. After the user
@@ -347,7 +365,8 @@ class MultiModelRunner(
             var produced = 0
             val producer = launch {
                 try {
-                    sampleFlow.segmentByPausesTimed(decodingConfiguration.pauseGapMs, speechFilter).collect { produced++; chunks.send(it) }
+                    sampleFlow.segmentByPausesTimed(decodingConfiguration.pauseGapMs, speechFilter,
+                        backgroundGapMs = decodingConfiguration.pauseGapBackgroundMs).collect { produced++; chunks.send(it) }
                 } finally { chunks.close() }
             }
             for (chunk in chunks) {

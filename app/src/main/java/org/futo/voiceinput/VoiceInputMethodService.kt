@@ -31,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
@@ -81,6 +82,14 @@ fun navBarHeight(): Dp = with(LocalDensity.current) {
 @Composable
 fun RecognizerInputMethodWindow(switchBack: (() -> Unit)? = null, allowClick: Boolean = false, onPauseVAD: (Boolean) -> Unit = { }, onFinish: () -> Unit = { }, content: @Composable () -> Unit) {
     UixThemeAuto(false) {
+        RecognizerWindowBody(switchBack, allowClick, onPauseVAD, onFinish, content)
+    }
+}
+
+/** The keyboard window's content in the current theme (separate so the dev-only screenshot tests can render it). */
+@Composable
+internal fun RecognizerWindowBody(switchBack: (() -> Unit)?, allowClick: Boolean, onPauseVAD: (Boolean) -> Unit, onFinish: () -> Unit, content: @Composable () -> Unit) {
+    run {
         Surface(
             modifier = Modifier
                 .recognizerSurfaceClickable(disabled = !allowClick, onPauseVAD = onPauseVAD, onFinish = onFinish)
@@ -107,7 +116,9 @@ fun RecognizerInputMethodWindow(switchBack: (() -> Unit)? = null, allowClick: Bo
             ) {
 
                 val context = LocalContext.current
-                Box(modifier = Modifier.fillMaxWidth()) {
+                // Fork: zIndex - the recording circle below is drawn without clipping and grows with the voice
+                // level; as a later sibling it was painted over this button. The close button must stay on top.
+                Box(modifier = Modifier.fillMaxWidth().zIndex(1f)) {
                     Box(modifier = Modifier.align(Alignment.CenterEnd)) {
                         if (switchBack != null) {
                             IconButton(
