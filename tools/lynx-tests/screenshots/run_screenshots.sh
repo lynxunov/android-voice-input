@@ -31,4 +31,6 @@ TASK=$([ "$MODE" = verify ] && echo verifyPaparazziFDroidDebug || echo recordPap
 mkdir -p "$OUT"
 rm -f "$OUT"/*.png
 cp app/src/test/snapshots/images/*.png "$OUT"/ 2>/dev/null || true
+# animations (Paparazzi gif()): animated PNG, one frame per step
+for v in app/src/test/snapshots/videos/*.png; do [ -e "$v" ] && cp "$v" "$OUT/$(basename "$v" .png).anim.png"; done
 echo "screenshots: $OUT ($(ls "$OUT" | wc -l) files)"

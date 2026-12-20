@@ -43,4 +43,15 @@ private suspend fun Context.awaitModelUri(model: ModelLoader, expected: Uri?) {
 
 /** True if the system still lets this app read [uri] (permission was persisted and not revoked). */
 fun Context.hasPersistedReadAccess(uri: Uri): Boolean =
-    contentResolver.persistedUriPermissions.any { it.uri == uri && it.isReadPermission }
+    contentResolver.persistedUriPermissions.any { it.isReadPermission && (it.uri == uri || isInsideTree(it.uri, uri)) }
+
+/** 1.13.0: a file restored from a backup lives in a folder the user granted ("tree"); its document URI is
+ *  .../tree/<folder>/document/<file> and is covered by the folder's permission. */
+internal fun isInsideTree(tree: Uri, doc: Uri): Boolean = try {
+    tree.authority == doc.authority &&
+        tree.pathSegments.size == 2 && tree.pathSegments[0] == "tree" &&
+        doc.pathSegments.size >= 4 && doc.pathSegments[0] == "tree" && doc.pathSegments[2] == "document" &&
+        doc.pathSegments[1] == tree.pathSegments[1]
+} catch (_: Exception) {
+    false
+}

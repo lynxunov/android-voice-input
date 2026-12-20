@@ -299,7 +299,14 @@
     <string name="lynx_cleanup_1">Fillers and stutters (\"um\", \"äh\", \"the the\")</string>
     <string name="lynx_cleanup_2">Smart — also explicit corrections (\"no, I mean …\", \"ich meine …\")</string>
     <string name="lynx_spoken_punctuation">Spoken punctuation</string>
-    <string name="lynx_spoken_punctuation_subtitle">Say \"comma\", \"new line\", \"question mark\" … to insert the symbol. Off by default because these are also normal words.</string>
+    <string name="lynx_spoken_punctuation_subtitle">Say \"comma\", \"new line\", \"question mark\" … to insert the symbol. Off by default because these are also normal words. Say an escape word first (\"escape comma\") to write the word itself.</string>
+    <string name="lynx_spoken_symbols">Symbols after a keyword</string>
+    <string name="lynx_spoken_symbols_subtitle">Say the keyword before a symbol name: \"she command plus me\" → \"she + me\". Works for + − = * / &lt; &gt; &amp; | → ~ # @ $ € £ § % ° ^ ` \' . [ ] { } ( ) \" … and all spoken punctuation. Without the keyword the words stay words. \"escape command plus\" writes \"command plus\".</string>
+    <string name="lynx_spoken_keywords">Keyword</string>
+    <string name="lynx_spoken_keywords_subtitle">One or more, separated by commas (e.g. \"command, Befehl\"). Add a variant if Lynx writes your keyword differently.</string>
+    <string name="lynx_spoken_escapes">Escape words</string>
+    <string name="lynx_spoken_escapes_subtitle">Said right before a punctuation word or the keyword, they keep it as a word. Separated by commas.</string>
+    <string name="lynx_reset_default">Default</string>
     <string name="lynx_fuzzy_dictionary">Fix near-miss spellings from the dictionary</string>
     <string name="lynx_fuzzy_dictionary_subtitle">Dictionary words also replace similar-sounding mis-hearings (\"Jamel\" → \"YAML\"). Only for dictionary words of 4+ letters; everyday words are never changed.</string>
     <string name="lynx_use_chunk_context_subtitle">Each part of a recording is transcribed knowing the text before it, which improves accuracy of short parts. Turn off if languages stick too much.</string>

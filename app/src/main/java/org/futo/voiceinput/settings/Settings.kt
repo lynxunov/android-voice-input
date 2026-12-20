@@ -132,6 +132,17 @@ val PAUSE_GAP_AUTO = SettingsKey(booleanPreferencesKey("lynx_pause_gap_auto"), t
 val PAUSE_SENTENCE_FIX = SettingsKey(booleanPreferencesKey("lynx_pause_sentence_fix"), true)
 val CLEANUP_LEVEL = SettingsKey(intPreferencesKey("lynx_cleanup_level"), 2) // 0 off, 1 fillers+stutters, 2 smart (+ explicit self-corrections)
 val SPOKEN_PUNCTUATION = SettingsKey(booleanPreferencesKey("lynx_spoken_punctuation"), false)
+// 1.13.0: "command plus" -> "+"; keywords / escape words as comma-separated lists
+// 1.13.0: engine CPU threads, 0 = auto (cores outside the slowest group)
+val CPU_THREADS = SettingsKey(intPreferencesKey("lynx_cpu_threads"), 0)
+// 1.13.0 backup page: chosen items (ids of BackupItem) and the xz level ("" = default)
+val BACKUP_ITEMS = SettingsKey(stringSetPreferencesKey("lynx_backup_items"),
+    org.futo.voiceinput.backup.BackupItem.values().filter { it.defaultOn }.map { it.id }.toSet())
+val BACKUP_LEVEL = SettingsKey(stringPreferencesKey("lynx_backup_level"), "")
+val SPOKEN_SYMBOLS = SettingsKey(booleanPreferencesKey("lynx_spoken_symbols"), false)
+val SPOKEN_KEYWORDS = SettingsKey(stringPreferencesKey("lynx_spoken_keywords"), "command")
+val SPOKEN_ESCAPES = SettingsKey(stringPreferencesKey("lynx_spoken_escapes"),
+    org.futo.voiceinput.shared.whisper.SpokenOptions.DEFAULT_ESCAPES.joinToString(", "))
 val FUZZY_DICTIONARY = SettingsKey(booleanPreferencesKey("lynx_fuzzy_dictionary"), true)
 
 val ALWAYS_PRIVATE_COPY = SettingsKey(booleanPreferencesKey("lynx_always_private_copy"), false)

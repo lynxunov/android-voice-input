@@ -58,6 +58,10 @@ data class DecodingConfiguration(
     val cleanupLevel: CleanupLevel = CleanupLevel.SMART,
     /** Fork: "comma", "new line" … are turned into symbols. */
     val spokenPunctuation: Boolean = false,
+    /** Fork 1.13.0: "<keyword> plus" -> "+" (keywords and escape words in [spokenKeywords] / [spokenEscapes]). */
+    val spokenSymbols: Boolean = false,
+    val spokenKeywords: List<String> = listOf("command"),
+    val spokenEscapes: List<String> = SpokenOptions.DEFAULT_ESCAPES,
     /** Fork: dictionary terms also fix near-miss spellings. */
     val fuzzyDictionary: Boolean = true,
 )
@@ -228,7 +232,12 @@ class MultiModelRunner(
         // After the last chunk is joined: slip-ups, spoken punctuation, typography.
         fun finish(text: String, lang: String?): String {
             var t = Disfluency.clean(text, lang, decodingConfiguration.cleanupLevel)
-            if (decodingConfiguration.spokenPunctuation) t = SpokenPunctuation.apply(t)
+            if (decodingConfiguration.spokenPunctuation || decodingConfiguration.spokenSymbols) t = SpokenPunctuation.apply(t, SpokenOptions(
+                punctuation = decodingConfiguration.spokenPunctuation,
+                symbols = decodingConfiguration.spokenSymbols,
+                keywords = decodingConfiguration.spokenKeywords,
+                escapes = decodingConfiguration.spokenEscapes,
+            ))
             return Typography.capitalizeSentences(Typography.collapsePunctuation(t))
         }
 

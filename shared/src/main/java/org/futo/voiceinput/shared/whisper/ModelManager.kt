@@ -3,6 +3,7 @@ package org.futo.voiceinput.shared.whisper
 import android.content.Context
 import org.futo.voiceinput.shared.ggml.WhisperGGML
 import org.futo.voiceinput.shared.types.ModelLoader
+import kotlinx.coroutines.launch
 
 
 class ModelManager(
@@ -15,6 +16,15 @@ class ModelManager(
 
     fun obtainModel(model: ModelLoader): WhisperGGML = synchronized(lock) {
         val key = model.key(context)
+        // 1.13.0: the CPU thread setting changed since this model was loaded -> load it again with the new count
+        loadedModels[key]?.let { old ->
+            if (old.threadsUsed != WhisperGGML.threads) {
+                loadedModels.remove(key)
+                old.cancel()
+                @OptIn(kotlinx.coroutines.DelicateCoroutinesApi::class)
+                kotlinx.coroutines.GlobalScope.launch { old.close() }   // close() waits for its inference thread
+            }
+        }
         loadedModels.getOrPut(key) { model.loadGGML(context) }
     }
 

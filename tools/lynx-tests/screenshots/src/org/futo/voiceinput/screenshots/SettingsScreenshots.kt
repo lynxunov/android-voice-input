@@ -24,7 +24,6 @@ import org.futo.voiceinput.theme.UixThemeWrapper
 import org.junit.Rule
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.ui.Alignment
-import org.futo.voiceinput.models.FileAccessPrompt
 import org.futo.voiceinput.models.FileCopiesPrompt
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -47,10 +46,12 @@ class SettingsScreenshots {
     @get:Rule
     val paparazzi = Paparazzi(
         // a tall phone instead of V_SCROLL (scrolling columns may not be measured with unbounded height)
-        deviceConfig = DeviceConfig.PIXEL_6.copy(screenHeight = 4200),
+        deviceConfig = DeviceConfig.PIXEL_6.copy(screenHeight = 7000),
         maxPercentDifference = 0.1,
         useDeviceResolution = true,   // no 1000 px thumbnail scaling: check at real pixels
     )
+
+    @org.junit.Before fun seedSettings() = ShotSettings.seed(paparazzi.context)
 
     private val owner = object : ViewModelStoreOwner { override val viewModelStore = ViewModelStore() }
     private val registryOwner = object : androidx.activity.result.ActivityResultRegistryOwner {
@@ -110,9 +111,17 @@ class SettingsScreenshots {
     @Test fun fileAccess() {
         for (t in listOf("VoiceInputTheme", "ClassicMaterialLight")) shot("file-access", t) {
             Column(Modifier.padding(16.dp).wrapContentHeight(Alignment.Top), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)) {
-                FileAccessPrompt(1_234_000_000L) {}
                 FileCopiesPrompt(1_234_000_000L) {}
             }
+        }
+    }
+
+    @Test fun cpuThreads() = shot("cpu-threads") {
+        Column(Modifier.wrapContentHeight(Alignment.Top)) {
+            org.futo.voiceinput.settings.SettingRadio(
+                "CPU threads for recognition", listOf(0, 2, 4, 6, 8),
+                listOf("Auto: the fast cores (6 on this phone)", "2", "4", "6", "8"), org.futo.voiceinput.settings.CPU_THREADS,
+            )
         }
     }
 

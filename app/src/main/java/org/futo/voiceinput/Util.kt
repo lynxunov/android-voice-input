@@ -34,6 +34,10 @@ import org.futo.voiceinput.settings.USE_CHUNK_CONTEXT
 import org.futo.voiceinput.settings.PAUSE_SENTENCE_FIX
 import org.futo.voiceinput.settings.CLEANUP_LEVEL
 import org.futo.voiceinput.settings.SPOKEN_PUNCTUATION
+import org.futo.voiceinput.settings.CPU_THREADS
+import org.futo.voiceinput.settings.SPOKEN_SYMBOLS
+import org.futo.voiceinput.settings.SPOKEN_KEYWORDS
+import org.futo.voiceinput.settings.SPOKEN_ESCAPES
 import org.futo.voiceinput.settings.FUZZY_DICTIONARY
 import org.futo.voiceinput.settings.PAUSE_GAP_MS
 import org.futo.voiceinput.settings.PAUSE_GAP_AUTO
@@ -369,6 +373,9 @@ fun Context.loadRecognizerSettings(inlinePartialResult: Boolean = false): Recogn
     }
 
 
+    // 1.13.0: CPU threads for the next model load (auto = performance cores)
+    org.futo.voiceinput.shared.ggml.WhisperGGML.threads = org.futo.voiceinput.shared.CpuThreads.resolve(getSetting(CPU_THREADS))
+
     return RecognizerViewSettings(
         shouldShowVerboseFeedback = getSetting(VERBOSE_PROGRESS),
         shouldShowInlinePartialResult = inlinePartialResult,
@@ -398,6 +405,9 @@ fun Context.loadRecognizerSettings(inlinePartialResult: Boolean = false): Recogn
             pauseSentenceFix = getSetting(PAUSE_SENTENCE_FIX),
             cleanupLevel = org.futo.voiceinput.shared.whisper.CleanupLevel.fromInt(getSetting(CLEANUP_LEVEL)),
             spokenPunctuation = getSetting(SPOKEN_PUNCTUATION),
+            spokenSymbols = getSetting(SPOKEN_SYMBOLS),
+            spokenKeywords = org.futo.voiceinput.shared.whisper.SpokenOptions.parseList(getSetting(SPOKEN_KEYWORDS)),
+            spokenEscapes = org.futo.voiceinput.shared.whisper.SpokenOptions.parseList(getSetting(SPOKEN_ESCAPES)),
             fuzzyDictionary = getSetting(FUZZY_DICTIONARY),
             dictionary = org.futo.voiceinput.shared.whisper.DictionaryJson.parse(getSetting(DICTIONARY_V2)),
         ),

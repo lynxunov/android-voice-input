@@ -33,6 +33,11 @@ import org.futo.voiceinput.settings.ALWAYS_PRIVATE_COPY
 import org.futo.voiceinput.settings.PAUSE_SENTENCE_FIX
 import org.futo.voiceinput.settings.CLEANUP_LEVEL
 import org.futo.voiceinput.settings.SPOKEN_PUNCTUATION
+import org.futo.voiceinput.settings.SPOKEN_SYMBOLS
+import org.futo.voiceinput.settings.CPU_THREADS
+import org.futo.voiceinput.settings.SPOKEN_KEYWORDS
+import org.futo.voiceinput.settings.SPOKEN_ESCAPES
+import org.futo.voiceinput.settings.SettingTextDataStore
 import org.futo.voiceinput.settings.FUZZY_DICTIONARY
 import org.futo.voiceinput.settings.PAUSE_GAP_MS
 import org.futo.voiceinput.settings.PAUSE_GAP_AUTO
@@ -201,6 +206,27 @@ fun AdvancedScreen(
             subtitle = stringResource(R.string.lynx_spoken_punctuation_subtitle)
         )
 
+        // 1.13.0: symbols whose names are ordinary words, only after a keyword; escape words for literal names
+        SettingToggleDataStore(
+            stringResource(R.string.lynx_spoken_symbols),
+            SPOKEN_SYMBOLS,
+            subtitle = stringResource(R.string.lynx_spoken_symbols_subtitle)
+        )
+        val symbolsOn = useDataStore(SPOKEN_SYMBOLS).value
+        val punctuationOn = useDataStore(SPOKEN_PUNCTUATION).value
+        SettingTextDataStore(
+            stringResource(R.string.lynx_spoken_keywords),
+            SPOKEN_KEYWORDS,
+            subtitle = stringResource(R.string.lynx_spoken_keywords_subtitle),
+            enabled = symbolsOn,
+        )
+        SettingTextDataStore(
+            stringResource(R.string.lynx_spoken_escapes),
+            SPOKEN_ESCAPES,
+            subtitle = stringResource(R.string.lynx_spoken_escapes_subtitle),
+            enabled = symbolsOn || punctuationOn,
+        )
+
         SettingToggleDataStore(
             stringResource(R.string.lynx_fuzzy_dictionary),
             FUZZY_DICTIONARY,
@@ -240,6 +266,17 @@ fun AdvancedScreen(
         )
 
         SettingsSeparator(stringResource(R.string.lynx_section_other))
+
+        // 1.13.0
+        SettingRadio(
+            stringResource(R.string.lynx_cpu_threads),
+            listOf(0, 2, 4, 6, 8),
+            listOf(
+                stringResource(R.string.lynx_cpu_threads_auto, org.futo.voiceinput.shared.CpuThreads.resolve(0).let { if (it > 0) it.toString() else "4" }),
+                "2", stringResource(R.string.lynx_cpu_threads_old), "6", "8",
+            ),
+            CPU_THREADS,
+        )
         SettingToggleDataStore(
             stringResource(R.string.lynx_pause_button_right),
             PAUSE_BUTTON_RIGHT,

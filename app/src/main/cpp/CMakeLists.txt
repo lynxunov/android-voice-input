@@ -24,6 +24,9 @@ set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
 
 add_subdirectory(transcribe.cpp)
 
+# Fork 1.13.0: picked model files are read through their descriptor - no copy, no storage permission.
+include(${CMAKE_CURRENT_SOURCE_DIR}/lynx_fd_files.cmake)
+
 set(CMAKE_CXX_FLAGS "-O3 -Wall -Wextra -g3")
 
 # Creates and names a library, sets it as either STATIC

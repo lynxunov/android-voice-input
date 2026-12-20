@@ -21,6 +21,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.res.painterResource
 import org.futo.voiceinput.theme.Typography
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -90,6 +91,7 @@ fun DictionaryScreen(navController: NavHostController = rememberNavController())
 
     var editing by remember { mutableStateOf<Int?>(null) } // index, or -1 for new
     var newKind by remember { mutableStateOf(DictKind.WORD) }
+    var importOp by remember { mutableStateOf<ImportOp?>(null) }   // 1.13.0
 
     SettingsRootList {
         ScreenTitle(stringResource(R.string.lynx_dictionary), showBack = true, navController = navController)
@@ -97,7 +99,14 @@ fun DictionaryScreen(navController: NavHostController = rememberNavController())
             entries = entries,
             onAdd = { kind -> newKind = kind; editing = -1 },
             onEdit = { editing = it },
+            onImport = { importOp = ImportOp.ChooseSource },
         )
+    }
+
+    DictionaryImportFlow(importOp, { importOp = it }, entries.toList()) { merged ->
+        entries.clear()
+        entries.addAll(merged)
+        save()
     }
 
     val idx = editing
@@ -146,7 +155,7 @@ private fun langLabel(code: String) =
 
 /** The entry list (stateless, so the screenshot tests can show it with sample entries). */
 @Composable
-internal fun DictionaryList(entries: List<DictionaryEntry>, onAdd: (DictKind) -> Unit, onEdit: (Int) -> Unit) {
+internal fun DictionaryList(entries: List<DictionaryEntry>, onAdd: (DictKind) -> Unit, onEdit: (Int) -> Unit, onImport: (() -> Unit)? = null) {
     SettingItem(
         title = stringResource(R.string.lynx_dict_add_word),
         subtitle = stringResource(R.string.lynx_dict_add_word_subtitle),
@@ -158,6 +167,12 @@ internal fun DictionaryList(entries: List<DictionaryEntry>, onAdd: (DictKind) ->
         subtitle = stringResource(R.string.lynx_dict_add_block_subtitle),
         onClick = { onAdd(DictKind.BLOCK) },
         icon = { Icon(Icons.Default.Clear, contentDescription = null) }
+    ) { }
+    if (onImport != null) SettingItem(
+        title = stringResource(R.string.lynx_import_title),
+        subtitle = stringResource(R.string.lynx_import_subtitle),
+        onClick = onImport,
+        icon = { Icon(painterResource(R.drawable.archive), contentDescription = null) }
     ) { }
 
     if (entries.isEmpty()) {

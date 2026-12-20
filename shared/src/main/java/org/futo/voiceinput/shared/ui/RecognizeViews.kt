@@ -43,6 +43,8 @@ import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableFloatState
+import kotlinx.coroutines.flow.collectLatest
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -90,7 +92,25 @@ data class MicrophoneDeviceState(
 
 @Composable
 fun BoxScope.AnimatedRecognizeCircle(magnitude: MutableFloatState = mutableFloatStateOf(0.5f)) {
-    val radius = animateValueChanges(magnitude.floatValue, 100)
+    // 1.13.0: the level arrives every 100 ms. Upstream eased each step from the previous *target* over 100 ms, so
+    // the circle stopped and restarted every 100 ms and jumped when a value came early or late. Now it follows the
+    // level continuously, frame by frame: quickly up (50 ms), smoothly down (180 ms).
+    val shown = remember { mutableFloatStateOf(magnitude.floatValue) }
+    LaunchedEffect(magnitude) {
+        snapshotFlow { magnitude.floatValue }.collectLatest { target ->
+            var last = withFrameNanos { it }
+            while (kotlin.math.abs(shown.floatValue - target) > 0.002f) {
+                withFrameNanos { now ->
+                    val dt = ((now - last) / 1e9f).coerceIn(0f, 0.1f)
+                    last = now
+                    val tau = if (target > shown.floatValue) 0.05f else 0.18f
+                    shown.floatValue += (target - shown.floatValue) * (1f - kotlin.math.exp(-dt / tau))
+                }
+            }
+            shown.floatValue = target
+        }
+    }
+    val radius = shown.floatValue
     val color = MaterialTheme.colorScheme.primaryContainer
 
     val radiusMod = with(LocalDensity.current) {

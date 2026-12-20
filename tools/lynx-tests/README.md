@@ -4,17 +4,25 @@ Checks that run **without** Gradle / the Android SDK (only `android/` needs a pl
 
 ## jvm/ – Kotlin checks (fast)
 ```
-KOTLINC=/path/to/kotlinc COROUTINES=/path/to/kotlinx-coroutines-core-jvm.jar tools/lynx-tests/jvm/run_jvm_tests.sh
+KOTLINC=/path/to/kotlinc COROUTINES=/path/to/kotlinx-coroutines-core-jvm.jar \
+XZ_JAR=/path/to/xz-1.10.jar JSON_JAR=/path/to/org.json.jar tools/lynx-tests/jvm/run_jvm_tests.sh
 ```
+(`XZ_JAR` = `org.tukaani:xz:1.10` from Maven Central, `JSON_JAR` = `org.json:json` – Android's built-in `org.json` for the JVM.)
 - `TextPolishTest.kt` – `TextPolish.kt`: chunk joiner (pauses inside sentences), slip-up cleanup, spoken punctuation, fuzzy dictionary, loop guard, hallucination filter.
 - `SegmenterTest.kt` – `PauseSegmenter.kt` with an energy-based stand-in detector: chunk boundaries, pause lengths, pause-button marker, vetoed chunks, 25 s limit, level gate (8 s minimum, range check).
 - `GlossaryTest.kt` – the real `GlossaryProcessor` (dictionary entries with symbols, `$`, `\`, blanks, umlauts). Compiling it also type-checks `MultiModelRunner.kt`, `PauseSegmenter.kt`, `TextPolish.kt`, `Dictionary.kt` and `ModelManager.kt` against the real shared types; Android classes come from `jvm/stubs/` (extend the stubs when those files start using more of Android).
 - `VoiceLevelTest.kt` – `VoiceLevel.kt` (recording animation follows the voice, not the total sound): quiet speech, speech over steady music, music/thumps without speech, background flag.
+- `CpuThreadsTest.kt` – `CpuThreads.kt` (1.13.0): engine threads from the core clock layout (Exynos 2400, Snapdragon 8 Gen 3, unreadable …).
+- `BackupTest.kt` – `backup/` (1.14.0): tar writer/reader (long, pax and Unicode names, empty and large files, damaged
+  and cut-off archives, refused `..` paths), xz presets and the memory cap, settings/index/checksum formats, a full
+  backup → restore round trip through `BackupArchive` (order, skipped items, missing index, damaged model file, cancel),
+  dictionary import (txt, csv, json, jsonl, Gboard v1/v2, LeanType backup zip, merge). The script also checks that GNU
+  `tar -xJf` reads our archives and that we read GNU tar's.
 - `JoinHarness.kt` – reads per-chunk Whisper output (TSV from `sim/sim_chunks.py`) and applies the real joiner/cleanup; used with `sim/score_punct.py`.
 
 ## android/ – compile-level check of everything that is not Compose
 ```
-ANDROID_JAR=/path/android-34-or-newer/android.jar COROUTINES=/path/kotlinx-coroutines-core-jvm.jar KOTLINC=/path/kotlinc tools/lynx-tests/android/run_android_typecheck.sh
+ANDROID_JAR=/path/android-34-or-newer/android.jar COROUTINES=/path/kotlinx-coroutines-core-jvm.jar KOTLINC=/path/kotlinc XZ_JAR=/path/xz-1.10.jar tools/lynx-tests/android/run_android_typecheck.sh
 ```
 - Type-checks all non-Compose Kotlin of `shared/` and `app/` against the real `android.jar` (androidx/VAD stubs in `stubs/`, `stubs_app/`; `R` classes are generated from `res/` by `gen_r_stub.py`; `trim.py` cuts the Compose parts out of `Util.kt` / `RecognizerView.kt`).
 - `check_imports.py` – a repo-internal top-level symbol (incl. extension functions) used from another package without an import (all files, Compose ones too; a few known false-positive names are ignored in the script).
@@ -50,6 +58,9 @@ python3 hyst.py                                         # same with hysteresis o
 kotlinc voicelevel_main.kt ../../../shared/src/main/java/org/futo/voiceinput/shared/VoiceLevel.kt -include-runtime -d v.jar
 VL_JAR=v.jar python3 voicelvl.py                        # recording animation: total loudness vs VoiceLevel against the clean voice track
 python3 vltune.py                                       # VoiceLevel parameter sweep (Python model of the Kotlin class)
+python3 prep_events.py train-00000-of-00002-*.parquet      # ESC-50 everyday sounds (HF ashraq/esc50) -> audio_ev/
+python3 vl3.py -c                                       # 1.13.0 animation: voice-likeness gates vs 1.12.0 (+ per category)
+VL_JAR=v.jar python3 vlcheck.py                         # the Kotlin VoiceLevel equals the Python model (vl3_model.py)
 ```
 Policies `C1`, `C1b`, `C2b` (continuous pause length from the level range), `Auto8`, `AutoH` (hysteresis) are the 1.12.0
 candidates; see FORK.md 1.12.0 for the table.
@@ -68,6 +79,14 @@ OUT=names HARNESS=dict.jar SIM_CACHE_NEG=../sim2/decode_cache.pkl python3 names_
 AUDIO=... OUT=terms python3 terms_gen.py && OUT=terms python3 terms_dec.py
 ```
 
+## native/run_fdload_test.sh – model files through their descriptor (1.13.0)
+Builds transcribe.cpp on the host like the app (shared libraries, libc++ linked statically, `app/src/main/cpp/lynx_fd_files.cmake`),
+then, as root, opens a model, drops to uid 65534 (re-opening "/proc/self/fd/N" is now refused, as on Android without
+"All files access") and loads it through the descriptor; also a byte-exact stream check of the wrapper. Needs clang + libc++.
+```
+MODEL=tiny_en_acft_q8_0.bin AUDIO=speech16k.f32 tools/lynx-tests/native/run_fdload_test.sh
+```
+
 ## screenshots/ – dev-only screenshot tests (1.12.0)
 Renders the settings screens, the Dictionary (list + edit dialog body), the Model Manager cards, the theme cards and the
 recording window in several themes with Paparazzi (layoutlib, no device). The app itself does not depend on Paparazzi:
@@ -77,7 +96,10 @@ ANDROID_HOME=/path/sdk [USE_LOCAL_JDK=1] WORK=/tmp/shots tools/lynx-tests/screen
 ```
 `USE_LOCAL_JDK=1` drops the JetBrains toolchain lines in the copy (for machines without access to its download server).
 Dialog windows cannot be captured, so dialogs are shown through their body composables. Look at the PNGs after every
-UI change.
+UI change. Animations (Paparazzi `gif()`, 1.14.0: the moving progress bar) are saved as animated PNG,
+`*.anim.png`, one frame per step – check every frame, not just the first.
+`ShotSettings.kt` resets the settings store to a fixed state before every test, so screens that read settings
+render the same in every run.
 
 ## sim/ – audio simulation (Python, needs time and downloads)
 Work directory layout: `clips/` (generated), `models/` (faster-whisper `base`/`small` CTranslate2 folders as `models/faster-whisper-<name>`, Piper voices under `models/piper/`), `tools/` (these scripts).

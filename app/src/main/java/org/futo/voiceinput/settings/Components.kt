@@ -33,6 +33,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -500,6 +501,54 @@ fun StepSliderSetting(
                 }) { Text(stringResource(android.R.string.ok)) }
             },
             dismissButton = { TextButton(onClick = { showDialog = false }) { Text(stringResource(android.R.string.cancel)) } }
+        )
+    }
+}
+
+/** 1.13.0: a text setting shown as a row (title, current value); tapping opens a small editor dialog. */
+@Composable
+fun SettingTextDataStore(
+    title: String,
+    setting: SettingsKey<String>,
+    subtitle: String? = null,
+    enabled: Boolean = true,
+    placeholder: String? = null,
+) {
+    val (value, setValue) = useDataStore(setting)
+    var editing by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    SettingItem(
+        title = title,
+        subtitle = listOfNotNull(value.ifBlank { placeholder ?: "–" }, subtitle).joinToString("\n"),
+        onClick = { if (enabled) editing = true },
+        disabled = !enabled,
+    ) {
+        androidx.compose.material3.Icon(
+            androidx.compose.material.icons.Icons.Default.Edit, contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+    if (editing) {
+        var text by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(value) }
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { editing = false },
+            title = { Text(title) },
+            text = {
+                androidx.compose.material3.OutlinedTextField(
+                    value = text,
+                    onValueChange = { text = it },
+                    supportingText = if (subtitle != null) ({ Text(subtitle) }) else null,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { setValue(text.trim()); editing = false }) { Text(stringResource(android.R.string.ok)) }
+            },
+            dismissButton = {
+                Row {
+                    TextButton(onClick = { setValue(setting.default); editing = false }) { Text(stringResource(R.string.lynx_reset_default)) }
+                    TextButton(onClick = { editing = false }) { Text(stringResource(android.R.string.cancel)) }
+                }
+            }
         )
     }
 }

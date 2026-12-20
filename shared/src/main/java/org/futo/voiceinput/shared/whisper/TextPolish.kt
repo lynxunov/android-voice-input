@@ -6,7 +6,7 @@ package org.futo.voiceinput.shared.whisper
  *
  *  - ChunkJoiner      : pauses inside a sentence must not become full stops
  *  - Disfluency       : fillers, stutters, repeated phrases, explicit self-corrections ("sorry, I mean …")
- *  - SpokenPunctuation: "comma", "new line", "open parenthesis" … (opt-in)
+ *  - SpokenPunctuation: "comma", "new line", "open parenthesis" … (opt-in); 1.13.0: "command plus" -> "+", escape words
  *  - FuzzyDictionary  : dictionary terms also fix near-miss spellings ("canobidiol" -> "cannabidiol")
  *  - Hallucinations   : subtitle-credit lines Whisper invents on noise
  */
@@ -352,12 +352,34 @@ object Disfluency {
         .trim()
 }
 
+/** 1.13.0: options for [SpokenPunctuation.apply]. */
+data class SpokenOptions(
+    /** "comma", "new line" … -> symbols (the 1.6.0 option). */
+    val punctuation: Boolean = true,
+    /** "<keyword> plus" -> "+": symbols whose names are ordinary words, only right after a keyword. */
+    val symbols: Boolean = false,
+    /** Keywords for [symbols] ("command"); several words each allowed ("symbol sign"). */
+    val keywords: List<String> = listOf("command"),
+    /** "<escape> comma" -> the word "comma"; "<escape> <keyword> plus" -> "command plus". */
+    val escapes: List<String> = DEFAULT_ESCAPES,
+) {
+    companion object {
+        val DEFAULT_ESCAPES = listOf("escape", "escaped", "backslash", "back slash", "back-slash", "written", "wörtlich", "ausgeschrieben")
+        /** "command, Befehl" / one per line -> lower-case phrases. */
+        fun parseList(text: String): List<String> =
+            text.split(',', ';', '\n').map { it.trim().lowercase().replace(Regex("\\s+"), " ") }.filter { it.isNotEmpty() }.distinct()
+    }
+}
+
 object SpokenPunctuation {
     private data class Tok(val words: List<String>, val out: String, val kind: Kind)
-    private enum class Kind { CLOSE, OPEN, INLINE, BREAK }
+    /** CLOSE: attaches to the word before; OPEN: to the word after; INLINE: to both; BREAK: line break;
+     *  SPACED: a space on both sides ("She + me"). */
+    private enum class Kind { CLOSE, OPEN, INLINE, BREAK, SPACED }
 
     private fun t(out: String, kind: Kind, vararg phrases: String) = phrases.map { Tok(it.split(" "), out, kind) }
 
+    // Said on their own (option "spoken punctuation"): only words that are practically never used in normal speech.
     private val common: List<Tok> =
         t("\n", Kind.BREAK, "new line", "newline", "neue zeile", "nouvelle ligne", "à la ligne", "nueva línea") +
         t("\n\n", Kind.BREAK, "new paragraph", "neuer absatz", "nouveau paragraphe", "nuevo párrafo") +
@@ -380,12 +402,71 @@ object SpokenPunctuation {
         t("_", Kind.INLINE, "underscore", "unterstrich", "tiret bas") +
         t("%", Kind.INLINE, "percent sign", "prozentzeichen")
 
+    // 1.13.0: only after a keyword ("command plus"): the names are ordinary words, so they never convert on their own.
+    // Everything in [common] works after a keyword as well (and then also with "spoken punctuation" off).
+    private val keyed: List<Tok> =
+        t("+", Kind.SPACED, "plus", "plus sign", "pluszeichen", "plus-zeichen", "más") +
+        t("-", Kind.SPACED, "minus", "minus sign", "minuszeichen", "moins", "menos") +
+        t("=", Kind.SPACED, "equals", "equal", "equal sign", "equals sign", "gleich", "ist gleich", "gleichheitszeichen", "égal", "igual") +
+        t("*", Kind.SPACED, "star", "times", "stern", "mal", "étoile", "fois", "asterisco", "por") +
+        t("/", Kind.SPACED, "divided by", "geteilt durch", "durch", "divisé par", "dividido por") +
+        t("<", Kind.SPACED, "less than", "smaller than", "kleiner als", "kleiner", "inférieur à", "menor que") +
+        t(">", Kind.SPACED, "greater than", "bigger than", "größer als", "größer", "supérieur à", "mayor que") +
+        t("&", Kind.SPACED, "and", "and sign", "und", "et", "y") +
+        t("|", Kind.SPACED, "pipe", "vertical bar", "senkrechter strich", "barre verticale") +
+        t("→", Kind.SPACED, "arrow", "pfeil", "flèche", "flecha") +
+        t("~", Kind.OPEN, "tilde", "about", "ungefähr", "environ") +
+        t("#", Kind.OPEN, "hash", "pound sign", "number sign", "hashtag", "raute") +
+        t("@", Kind.OPEN, "at", "at sign", "at-zeichen", "arobase", "arroba") +
+        t("$", Kind.OPEN, "dollar", "dollar sign", "dollarzeichen") +
+        t("€", Kind.SPACED, "euro", "euro sign", "eurozeichen") +
+        t("£", Kind.OPEN, "pound", "pfund") +
+        t("§", Kind.OPEN, "section sign", "section", "paragraph sign", "paragraf", "paragraph", "paragrafenzeichen", "paragraphenzeichen") +
+        t("%", Kind.CLOSE, "percent", "per cent", "prozent", "pour cent", "por ciento") +
+        t("°", Kind.CLOSE, "degree", "degrees", "grad") +
+        t("^", Kind.INLINE, "caret", "hat", "zirkumflex", "dach") +
+        t("`", Kind.INLINE, "backtick", "back tick", "backquote", "gravis") +
+        t("'", Kind.INLINE, "apostrophe", "single quote", "apostroph", "hochkomma") +
+        t(".", Kind.INLINE, "dot", "point", "punto") +
+        t(",", Kind.CLOSE, "komma") +
+        t("[", Kind.OPEN, "open square bracket", "left square bracket", "eckige klammer auf") +
+        t("]", Kind.CLOSE, "close square bracket", "right square bracket", "eckige klammer zu") +
+        t("{", Kind.OPEN, "open brace", "open curly bracket", "left brace", "geschweifte klammer auf") +
+        t("}", Kind.CLOSE, "close brace", "close curly bracket", "right brace", "geschweifte klammer zu") +
+        t("(", Kind.OPEN, "open paren", "left paren", "runde klammer auf") +
+        t(")", Kind.CLOSE, "close paren", "right paren", "runde klammer zu") +
+        t("\"", Kind.INLINE, "quote", "quotation mark", "anführungszeichen") +
+        t(".", Kind.CLOSE, "period", "full stop", "punkt") +
+        t("…", Kind.CLOSE, "ellipsis", "dot dot dot", "auslassungspunkte")
+
     private val sorted = common.sortedByDescending { it.words.size }
+    private val sortedKeyed = (keyed + common).sortedByDescending { it.words.size }
+    private val keyedChars: Map<String, Tok> = (common + keyed).groupBy { it.out }.mapValues { it.value.first() }
 
     private fun core(token: String) = token.trim { !it.isLetterOrDigit() && it != '\'' && it != '-' }.lowercase()
 
-    /** Replaces spoken symbols. Only words that are practically never used in normal speech are handled. */
-    fun apply(text: String): String {
+    private fun matchAt(list: List<Tok>, tokens: List<String>, i: Int): Tok? {
+        for (tk in list) {
+            if (i + tk.words.size > tokens.size) continue
+            if (tk.words.indices.all { core(tokens[i + it]) == tk.words[it] }) return tk
+        }
+        return null
+    }
+
+    /** Length of the phrase from [phrases] (each lower-case, words separated by single spaces) at [i], 0 if none. */
+    private fun phraseAt(phrases: List<String>, tokens: List<String>, i: Int): Int {
+        var best = 0
+        for (p in phrases) {
+            val w = p.split(' ')
+            if (w.size > best && i + w.size <= tokens.size && w.indices.all { core(tokens[i + it]) == w[it] }) best = w.size
+        }
+        return best
+    }
+
+    /** Replaces spoken symbols (the 1.6.0 behaviour: spoken punctuation only, no keywords). */
+    fun apply(text: String): String = apply(text, SpokenOptions())
+
+    fun apply(text: String, o: SpokenOptions): String {
         val tokens = text.split(Regex("\\s+")).filter { it.isNotEmpty() }
         val sb = StringBuilder()
         var i = 0
@@ -399,14 +480,7 @@ object SpokenPunctuation {
             if (needSpace && !pendingOpen) sb.append(' ')
             sb.append(word); needSpace = true; pendingOpen = false
         }
-        while (i < tokens.size) {
-            var hit: Tok? = null
-            for (tk in sorted) {
-                if (i + tk.words.size > tokens.size) continue
-                if (tk.words.indices.all { core(tokens[i + it]) == tk.words[it] }) { hit = tk; break }
-            }
-            if (hit == null) { emitWord(tokens[i]); i++; continue }
-            val last = tokens[i + hit.words.size - 1]
+        fun emitSymbol(hit: Tok, last: String) {
             // keep punctuation the model attached to the spoken symbol only if it is sentence-final
             val trailing = last.takeLastWhile { it in ".!?…" }
             when (hit.kind) {
@@ -418,11 +492,45 @@ object SpokenPunctuation {
                     sb.append(hit.out); needSpace = true; pendingOpen = false
                     if (hit.out == "?" || hit.out == "!") capNext = true
                 }
-                Kind.OPEN -> { if (needSpace) sb.append(' '); sb.append(hit.out); needSpace = false; pendingOpen = true }
+                Kind.OPEN -> { if (needSpace && !pendingOpen) sb.append(' '); sb.append(hit.out); needSpace = false; pendingOpen = true }
                 Kind.INLINE -> { sb.append(hit.out); needSpace = false; pendingOpen = true }
+                Kind.SPACED -> { if (needSpace && !pendingOpen) sb.append(' '); sb.append(hit.out); needSpace = true; pendingOpen = false }
             }
             val commaLikeOut = hit.out == "," || hit.out == ";" || hit.out == ":"
-            if (trailing.isNotEmpty() && hit.kind == Kind.CLOSE && !commaLikeOut && hit.out != "?" && hit.out != "!") { sb.append(trailing); needSpace = true; capNext = true }
+            if (trailing.isNotEmpty() && (hit.kind == Kind.CLOSE || hit.kind == Kind.SPACED) && !commaLikeOut &&
+                hit.out != "?" && hit.out != "!" && hit.out != "." && hit.out != "…") {
+                sb.append(trailing); needSpace = true; capNext = true; pendingOpen = false
+            }
+        }
+        fun emitLiteral(from: Int, n: Int) { for (k in from until from + n) emitWord(tokens[k]) }
+
+        while (i < tokens.size) {
+            // 1) escape word: the following symbol name / keyword is meant as a word
+            val esc = if (o.punctuation || o.symbols) phraseAt(o.escapes, tokens, i) else 0
+            if (esc > 0) {
+                val j = i + esc
+                val kw = if (o.symbols) phraseAt(o.keywords, tokens, j) else 0
+                if (kw > 0) {
+                    val sym = matchAt(sortedKeyed, tokens, j + kw)?.words?.size ?: 0
+                    emitLiteral(j, kw + sym); i = j + kw + sym; continue
+                }
+                val p = if (o.punctuation) matchAt(sorted, tokens, j) else null
+                if (p != null) { emitLiteral(j, p.words.size); i = j + p.words.size; continue }
+                // nothing to escape: the escape word is an ordinary word (or a symbol itself, e.g. "backslash")
+            }
+            // 2) keyword + symbol name ("command plus") or keyword + the symbol the model already wrote ("command +")
+            val kw = if (o.symbols) phraseAt(o.keywords, tokens, i) else 0
+            if (kw > 0 && i + kw < tokens.size) {
+                val hit = matchAt(sortedKeyed, tokens, i + kw)
+                if (hit != null) { emitSymbol(hit, tokens[i + kw + hit.words.size - 1]); i += kw + hit.words.size; continue }
+                val raw = tokens[i + kw].trimEnd('.', '!', '?').ifEmpty { tokens[i + kw] }
+                val ready = keyedChars[raw]
+                if (ready != null) { emitSymbol(ready, tokens[i + kw]); i += kw + 1; continue }
+            }
+            // 3) spoken punctuation on its own
+            val hit = if (o.punctuation) matchAt(sorted, tokens, i) else null
+            if (hit == null) { emitWord(tokens[i]); i++; continue }
+            emitSymbol(hit, tokens[i + hit.words.size - 1])
             i += hit.words.size
         }
         return sb.toString().replace(Regex("[ \\t]+\n"), "\n").replace(Regex("\n[ \\t]+"), "\n").trim()

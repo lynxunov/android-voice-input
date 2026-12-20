@@ -14,7 +14,6 @@ import org.futo.voiceinput.shared.types.ModelDownloadable
 import org.futo.voiceinput.shared.types.ModelLoader
 import org.futo.voiceinput.shared.types.ModelPresence
 import java.io.File
-import java.io.FileInputStream
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 
@@ -29,11 +28,11 @@ data class LoadReport(val ok: Boolean, val summary: String)
  * switching) keeps working unchanged because this is still a [ModelLoader].
  *
  * Loading strategy:
- *  1. Direct: the inference engine opens models by *path*, so the picked file is handed over as
- *     `/proc/self/fd/N` – no copy, no extra storage. This only works if Android lets this app re-open
- *     the descriptor by path, which is checked first.
- *  2. Fallback: if that is not possible (scoped storage / some providers), a private copy is made once
- *     in app storage and reused. It is shown in the Model Manager and can be deleted there.
+ *  1. Direct: the picked file is handed to the engine as `/proc/self/fd/N`; since 1.13.0 the engine reads it
+ *     through that descriptor (lynx_fd_files.c) instead of re-opening the path, which Android refuses for
+ *     non-media files. No copy, no extra storage, no storage permission.
+ *  2. Fallback: if that is not possible (provider without a regular file, "always keep a private copy"),
+ *     a private copy is made once in app storage and reused. It is shown in the Model Manager.
  */
 class SafBackedModel internal constructor(
     private val inner: ModelLoader,
@@ -89,54 +88,31 @@ class SafBackedModel internal constructor(
         var handedOver = false
         try {
         // ---- 1) direct, zero-copy ----
+        // 1.13.0: the engine reads "/proc/self/fd/N" through the descriptor itself (app/src/main/cpp/lynx_fd_files.c),
+        // so Android's refusal to re-open a picked file by path no longer matters and no storage permission is needed.
         val directProblem: String
         if (context.getSetting(ALWAYS_PRIVATE_COPY)) {
             directProblem = "\"always keep a private copy\" is on"
         } else if (pfd.statSize <= 0) {
             directProblem = "the storage provider did not give a regular file"
         } else {
-            val path = "/proc/self/fd/${pfd.fd}"
-            // The engine opens by path, so first check that this process may re-open the descriptor that way.
-            val reopenError = try {
-                FileInputStream(path).use { it.read() }
-                null
-            } catch (e: IOException) {
-                e.message ?: e.javaClass.simpleName
-            }
-
-            if (reopenError == null) {
-                try {
-                    val model = WhisperGGML(File(path))
-                    // Keep the descriptor open while the model may be in use (one per model; replaced on reload).
-                    openDescriptors.put(id, pfd)?.close()
-                    handedOver = true
-                    return model to "direct from the selected file"
-                } catch (e: InvalidModelException) {
-                    if (e.fileError) {
-                        // We could open it, and the engine still rejects it: not a model this engine supports.
-                        pfd.close()
-                        fail(id, "the engine rejected the file (not a valid or supported model file)", fileError = true)
-                    }
-                    directProblem = "the engine could not open the file by path"
+            try {
+                val model = WhisperGGML(File("/proc/self/fd/${pfd.fd}"))
+                // Keep the descriptor open while the model may be in use (one per model; replaced on reload).
+                openDescriptors.put(id, pfd)?.close()
+                handedOver = true
+                // A private copy from an earlier version is not needed any more.
+                if (privateCopySize(context, id) > 0) {
+                    deleteCopyFiles(context, id)
+                    Log.i(TAG, "$expectedFileName: read in place, deleted the old private copy")
                 }
-            } else {
-                directProblem = if (StorageAccess.hasFileAccess(context))
-                    "Android does not let the app re-open the file by path ($reopenError)"
-                else
-                    "Android does not let the app re-open the file by path without \"All files access\" ($reopenError)"
-            }
-
-            // 1b) 1.12.0: with file access, open the file at its real location (same size = same file)
-            if (StorageAccess.hasFileAccess(context)) {
-                val real = StorageAccess.realPath(context, source)
-                if (real != null && real.isFile && real.canRead() && real.length() == pfd.statSize) {
-                    try {
-                        val model = WhisperGGML(real)
-                        return model to "direct from the file at its location"
-                    } catch (e: InvalidModelException) {
-                        if (e.fileError) fail(id, "the engine rejected the file (not a valid or supported model file)", fileError = true)
-                    }
+                return model to "direct from the selected file"
+            } catch (e: InvalidModelException) {
+                if (e.fileError) {
+                    // The engine read it and rejects it: not a model this engine supports.
+                    fail(id, "the engine rejected the file (not a valid or supported model file)", fileError = true)
                 }
+                directProblem = "the engine could not read the file through its descriptor"
             }
         }
 
@@ -206,9 +182,17 @@ class SafBackedModel internal constructor(
 
         fun deletePrivateCopy(context: Context, id: String) {
             releaseDescriptor(id)
+            deleteCopyFiles(context, id)
+        }
+
+        private fun deleteCopyFiles(context: Context, id: String) {
             val dir = File(context.filesDir, COPY_DIR)
             File(dir, id).delete(); File(dir, "$id.meta").delete(); File(dir, "$id.part").delete()
         }
+
+        /** Bytes used by private copies of all models (copies are only made when reading in place fails). */
+        fun privateCopiesTotal(context: Context): Long =
+            File(context.filesDir, COPY_DIR).listFiles()?.filter { it.isFile && !it.name.contains('.') }?.sumOf { it.length() } ?: 0L
     }
 }
 

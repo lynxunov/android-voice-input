@@ -26,8 +26,10 @@ class WhisperGGML(
     file: File
 ) {
     private var handle: Long = 0L
+    /** CPU threads this model was opened with (1.13.0). */
+    val threadsUsed: Int = threads
     init {
-        handle = openNative(file.absolutePath)
+        handle = openNative(file.absolutePath, threadsUsed)
 
         if(handle == 0L || handle == 1L) {
             throw InvalidModelException(handle == 1L)
@@ -144,7 +146,14 @@ class WhisperGGML(
         handle = 0L
     }
 
-    private external fun openNative(path: String): Long
+    /** [threads] <= 0: the engine's default (half the cores, at most 4). */
+    private external fun openNative(path: String, threads: Int): Long
+
+    companion object {
+        /** 1.13.0: CPU threads for models loaded from now on (0 = engine default); see [org.futo.voiceinput.shared.CpuThreads]. */
+        @Volatile
+        var threads: Int = 0
+    }
     private external fun offlineInferNative(handle: Long, samples: FloatArray, prompt: String, languages: Array<String>, bailLanguages: Array<String>): String?
     private external fun startStreamNative(handle: Long, prompt: String, languages: Array<String>, bailLanguages: Array<String>, tier: Int): Boolean
     private external fun feedStreamNative(handle: Long, samples: FloatArray): Boolean

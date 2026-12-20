@@ -23,7 +23,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
@@ -293,8 +292,8 @@ internal fun ModelPickerScreen() {
 }
 
 /**
- * 1.12.0: offers "All files access" when models had to be copied because Android refused opening them in place,
- * and frees the copies once they are no longer needed.
+ * Private copies (made by earlier versions, or when reading in place failed): shows their size and frees them.
+ * 1.13.0: model files are read where they are stored without any storage permission, so copies are rarely needed.
  */
 @Composable
 private fun FileAccessCard(refresh: Int) {
@@ -309,60 +308,17 @@ private fun FileAccessCard(refresh: Int) {
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer) }
     }
-    val hasAccess = remember(refresh, resumed) { StorageAccess.hasFileAccess(context) }
-    val copies = remember(refresh, resumed) {
-        ALL_MODELS.map { it.storageId(context) }.distinct().sumOf { SafBackedModel.privateCopySize(context, it) }
-    }
-    val refused = remember(refresh, resumed) {
-        ALL_MODELS.any { SafBackedModel.lastReport(it.storageId(context))?.summary?.contains("re-open") == true }
-    }
+    val copies = remember(refresh, resumed) { SafBackedModel.privateCopiesTotal(context) }
     val alwaysCopy = remember(refresh, resumed) { context.getSetting(org.futo.voiceinput.settings.ALWAYS_PRIVATE_COPY) }
-    val askLegacy = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { resumed++ }
 
-    // Android 11+ almost always refuses opening a picked file in place, so offer access as soon as a file is chosen,
-    // not only after the first copy was made.
-    val anyChosen = remember(refresh, resumed) {
-        ALL_MODELS.any { runCatching { it.withSafStorage(context).exists(context) }.getOrDefault(false) }
-    }
-
-    if (alwaysCopy) {
-        // the user wants copies: nothing to offer
-    } else if (!hasAccess && (copies > 0 || refused || anyChosen)) {
-        FileAccessPrompt(copies) {
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
-                StorageAccess.openAllFilesSettings(context)
-            } else {
-                askLegacy.launch(android.Manifest.permission.READ_EXTERNAL_STORAGE)
-            }
-        }
-    } else if (hasAccess && copies > 0) {
+    if (!alwaysCopy && copies > 0) {
         FileCopiesPrompt(copies) {
             scope.launch(Dispatchers.IO) {
-                // The selected files stay selected; the next load opens them in place.
+                // The selected files stay selected; the next load reads them in place (or copies again if that fails).
                 ALL_MODELS.map { it.storageId(context) }.distinct().forEach { SafBackedModel.deletePrivateCopy(context, it) }
-                LynxVoiceInputApplication.getModelManager(context)?.cleanUp()   // loaded copies are released, reloaded in place
+                LynxVoiceInputApplication.getModelManager(context)?.cleanUp()   // loaded copies are released
                 withContext(Dispatchers.Main) { ModelPickerActivity.picksCompleted.intValue++ }
             }
-        }
-    }
-}
-
-/** "Allow All files access" card (stateless; [copies] = bytes already used by private copies). */
-@Composable
-internal fun FileAccessPrompt(copies: Long, onAllow: () -> Unit) {
-    val context = LocalContext.current
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.lynx_file_access_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-            Text(stringResource(R.string.lynx_file_access_body), style = MaterialTheme.typography.bodyMedium)
-            if (copies > 0) Text(
-                stringResource(R.string.lynx_file_access_used, Formatter.formatShortFileSize(context, copies)),
-                style = MaterialTheme.typography.bodySmall
-            )
-            Button(onClick = onAllow, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.lynx_file_access_allow)) }
         }
     }
 }

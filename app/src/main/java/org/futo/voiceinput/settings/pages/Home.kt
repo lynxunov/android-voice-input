@@ -173,6 +173,15 @@ fun HomeScreen(
             icon = painterResource(R.drawable.code)
         )
 
+        // 1.13.0
+        NavigationItem(
+            title = stringResource(R.string.lynx_backup_title),
+            subtitle = stringResource(R.string.lynx_backup_home_subtitle),
+            style = NavigationItemStyle.Misc,
+            navigate = { navController.navigate("backup") },
+            icon = painterResource(R.drawable.archive)
+        )
+
         SettingsSeparator(stringResource(R.string.about))
         NavigationItem(
             title = stringResource(R.string.help),

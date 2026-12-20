@@ -216,7 +216,7 @@ bool abort_callback(void* userdata) {
     return false;
 }
 
-static jlong WhisperGGML_open(JNIEnv *env, jclass clazz, jstring model_dir) {
+static jlong WhisperGGML_open(JNIEnv *env, jclass clazz, jstring model_dir, jint threads) {
     std::string model_dir_str = jstring2string(env, model_dir);
 
     // Value-initialised (all fields zero / default). Fork: no memset - the struct now holds a std::string.
@@ -229,6 +229,9 @@ static jlong WhisperGGML_open(JNIEnv *env, jclass clazz, jstring model_dir) {
 
     long num_procs = sysconf(_SC_NPROCESSORS_ONLN) / 2;
     if(num_procs < 1 || num_procs > 4) num_procs = 4; // Make sure the number is sane*/
+    // Fork 1.13.0: the app passes the number of performance cores (or the user's choice); <= 0 keeps the default above.
+    if(threads > 0) num_procs = threads > 16 ? 16 : threads;
+    AKLOGE("[whisper] using %ld threads", num_procs);
 
     struct transcribe_session_params sparams;
     transcribe_session_params_init(&sparams);
@@ -700,7 +703,7 @@ static jstring WhisperGGML_detectedLanguage(JNIEnv *env, jclass clazz, jlong han
 static const JNINativeMethod sMethods[] = {
         {
                 const_cast<char *>("openNative"),
-                const_cast<char *>("(Ljava/lang/String;)J"),
+                const_cast<char *>("(Ljava/lang/String;I)J"),
                 reinterpret_cast<void *>(WhisperGGML_open)
         },
         {

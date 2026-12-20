@@ -30,9 +30,10 @@ functionality from distributed copies).
   bundles it in the APK) and its checksum helpers are removed. No model is bundled.
 
 **Manifest**: removed `INTERNET`, `ACCESS_NETWORK_STATE`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`;
-added the optional `MANAGE_EXTERNAL_STORAGE` ("All files access", granted by the user in Android's settings; only used to
-read picked model files in place) and `READ_EXTERNAL_STORAGE` up to API 29 (1.12.0);
-removed the download, payment, billing and update-checking components; application class is
+no storage permission at all (1.12.0 added the optional `MANAGE_EXTERNAL_STORAGE`; 1.13.0 removed it again – picked
+model files are read through their descriptor, see 1.13.0);
+removed the download, payment, billing and update-checking components; `<queries>` for the `user_dictionary`
+provider (1.14.0, dictionary import – package visibility on Android 11+); application class is
 `LynxVoiceInputApplication`; added `models.ModelPickerActivity`.
 
 **Removed directories/files**: `app/src/{dev,nonDev,withUpdateChecking,withoutUpdateChecking,playStoreBilling,payPalBilling}`,
@@ -58,6 +59,12 @@ All call sites (unpaid notices, update checks, billing, dev settings, "what's ne
 - `settings/pages/PaymentLink.kt`: "Support FUTO" screen (Home > About) with a button that opens FUTO's payment
   page in the browser. Replaces upstream's billing screens/notices.
 - `strings-lynx.xml`: strings for the Model Manager (separate file to keep `strings.xml` merge-clean).
+- `backup/` (1.14.0): `Tar.kt` (streaming ustar/pax writer + reader), `BackupFormat.kt` (items, keys → item, JSON
+  formats, index, names), `BackupArchive.kt` (archive order, checks), `DictionaryImport.kt` (import parsers + merge) – pure
+  Kotlin, JVM-tested; `BackupManager.kt` (Android side: DataStore, SAF, progress). Dependency `org.tukaani:xz:1.10` (0BSD,
+  listed in `license-list.html`).
+- `settings/pages/Backup.kt` (Home → Backup & restore), `settings/pages/DictionaryImportUi.kt` (Dictionary → Import words),
+  `res/drawable/archive.xml` (Feather "archive" icon, MIT like the other Feather icons).
 
 **Small edits to upstream files**
 - `Util.kt`: `startModelDownloadActivity` opens the Model Manager instead of upstream's downloader;
@@ -93,8 +100,12 @@ All call sites (unpaid notices, update checks, billing, dev settings, "what's ne
 - `tools/lynx-tests/`: JVM checks for the pure-Kotlin parts (also a type-check of the runner against stubs), Android type-check, native checks, and the audio simulation scripts (`sim/`, `sim2/`); not part of the Gradle build.
 - `app/src/main/cpp/voiceinput.cpp`: JNI fixes (no leaks, no VLA, null checks), `detectedLanguage`, engine log filtered to errors; Whisper decoding policy (greedy, no temperature fallback; loop early-stop for 1–16-word groups + one retry at T=0.2; the loop watch ignores the previous run's text, 1.11.0) – keep when merging upstream, upstream uses transcribe.cpp's defaults (1.9.0, 1.10.0).
 - `app/.../VoiceInputMethodService.kt`: close button row drawn above the recording animation (`zIndex`, 1.10.0); the window body is `RecognizerWindowBody` so the screenshot tests can draw it (1.12.0). `shared/.../ui/RecognizeViews.kt`: pause button (fork) in the Bluetooth button's row (1.10.0); toast background inside its animation (1.12.0).
-- `shared/.../VoiceLevel.kt` (1.12.0): recording-animation level = voice above the background floor, speech frames only; used by `AudioRecognizer.kt`.
-- `app/.../models/StorageAccess.kt` (1.12.0): "All files access" check/settings page, real path of a picked file; used by `SafBackedModel.kt` and the Model Manager.
+- `shared/.../VoiceLevel.kt` (1.12.0, 1.13.0): recording-animation level = voice above the background floor, voiced speech frames only (periodicity, low band, no held tones); used by `AudioRecognizer.kt`. `RecognizeViews.kt` `AnimatedRecognizeCircle`: continuous attack/release display (1.13.0).
+- `app/src/main/cpp/lynx_fd_files.c` + `lynx_fd_files.cmake` (1.13.0, included from `CMakeLists.txt` after `add_subdirectory(transcribe.cpp)`): `--wrap=fopen/stat` for libtranscribe, libggml-base, libggml so "/proc/self/fd/N" is read through the descriptor. Keep when merging upstream; if transcribe.cpp renames those targets the include stops the build with a message.
+- `shared/.../CpuThreads.kt` (1.13.0): engine threads = performance cores; `WhisperGGML.openNative(path, threads)` (JNI signature `(Ljava/lang/String;I)J` in `voiceinput.cpp`), `ModelManager` reloads a model when the count changed.
+- `shared/.../whisper/TextPolish.kt` `SpokenPunctuation` + `SpokenOptions` (1.13.0): keyword symbols and escape words.
+- `models/ModelUriStore.kt` (1.14.0): `hasPersistedReadAccess` also accepts a document inside a folder the app holds a
+  persisted permission for (`isInsideTree`) – restored model files live in such a folder.
 - `app/.../theme/Theme.kt`: `withThemeSurfaces()` fills Material 3's surface-container roles for the fixed themes (1.12.0, fixes upstream's theme bug).
 - UI (1.12.0): section headers in the accent colour aligned with the titles, subtitles in `onSurfaceVariant`, Dictionary on the home screen, model card on Home, Advanced page in sections, theme cards with outline + check mark (the "+" custom-theme tile removed), Dictionary list/edit split into stateless composables.
 
@@ -194,6 +205,156 @@ git submodule update --init --recursive
 - New: Dictionary page (Models → Dictionary): words per language / all languages with per-language exclusions, linked spellings across languages, and blocklist (words/phrases, case-insensitive, whole-word). Old plain-text dictionary is imported once. Stored as JSON in `lynx_dictionary_v2`.
 - Workaround: compose view invalidated when recording starts (first keyboard open looked frozen until touched; cause unconfirmed).
 - Not yet: language-ID model, same-language merging, spoken punctuation.
+
+## 1.14.0-lynx – backup & restore, dictionary import
+
+**Backup & restore** (Home → Backup & restore). Tick what to include, optionally set the compression level, then
+**Backup** (bottom right; the system "save as" picker opens with the file name already filled in – you choose the
+folder) or **Restore** (bottom left; the system file picker, any `.tar.xz`). Nothing goes over the network; no storage
+permission is needed (both pickers grant access to just that one file/folder).
+
+| Item | Default | File in the archive |
+|---|---|---|
+| Models (which model is selected per language) | on | `settings/models.json` |
+| Theme | on | `settings/themes.json` |
+| Languages (enabled languages, primary pair) | on | `settings/languages.json` |
+| Personal dictionary (words, per-language spellings, "heard as", blocked words) | on | `dictionary/dictionary.json` (+ `dictionary/personal_dictionary.txt`, the legacy list) |
+| General settings (every other setting) | on | `settings/general.json` |
+| Model files (the imported model files themselves) | off | `models/<file name>`, `models/models.json` (model id → file), `models/SHA256SUMS` |
+
+- Archive: `Lynx-Voice-Input_YYYY-MM-DD_HH-MM-SS.tar.xz` (local time), a plain POSIX tar (ustar, pax headers only for
+  long/non-ASCII names) in one xz stream – opens with `tar -xJf`, Ark, 7-Zip, ZArchiver; `sha256sum -c SHA256SUMS`
+  works inside `models/`. First member `index.json`: format, version, creation time, app version, compression level,
+  items, model files with sizes, counts. Restore does not depend on it: a missing/damaged index or a listed-but-missing
+  file only means that item counts as "not in this backup" (items are recognised by the files actually present).
+- Formats: settings as JSON with explicit types (`{"key":{"type":"int","value":3}}`; long/float/double as strings so no
+  precision is lost) – exact round trip of the DataStore; JSON rather than TOML because Android/Kotlin has a JSON parser
+  built in (no extra dependency) and TOML cannot express string sets cleanly. Dictionary as one readable JSON document
+  (`"format":"lynx-dictionary"`, each entry with kind, per-language spellings, "heard as") – also importable via
+  Dictionary → Import words; SQLite/CSV were not used (CSV cannot hold several spellings + "heard as" per entry without
+  an ad-hoc sub-format; SQLite is binary and not diffable).
+- Compression: the field shows the default ("6 (default)") as placeholder; leave empty or type 0–N. N is capped by the
+  app's memory (xz encoder needs ~94 MiB at 6, ~185 MiB at 7, ~369 MiB at 8; at most half the heap is used – 7 on a
+  typical 512 MB large heap). Model files hardly compress (quantised weights): with model files 0–1 is much faster and
+  the file barely grows – the hint says so.
+- Restore: shows first what the file contains and what will be restored (ticked + in the backup), and that those parts
+  replace the current ones. The archive is read completely and every check passes (xz CRC, tar checksums, SHA-256 of
+  model files) **before** any setting changes; on any error nothing is changed and files already written are deleted.
+  Per item, the item's keys are cleared and the backup's values set (so restoring is exact, not merged). Model choices
+  (`model_uri_*`) from the backup are only kept if the app still has access to that file; with model files, the files
+  are written into a folder you pick (system folder picker, persisted read access) and selected in place.
+- Progress: a dialog appears if the work takes longer than ~0.35 s: step (getting ready, settings and dictionary,
+  model file name, checking, finishing), progress bar (moving bar while the size is unknown), bytes/percent, time left
+  once it can be estimated, Cancel. Cancelling a backup deletes the unfinished file.
+
+**Dictionary → Import words** – three sources, then a preview (how many found, new vs. already there, skipped, a few
+examples), choice "keep languages from the source" and "add as" (words to recognise / blocked words / as marked in the
+file), then **Add N**. Duplicates are merged (new "heard as" spellings are added to existing words), nothing is removed.
+Limits: 20 000 words, 100 characters per word, 32 MB per file.
+- File: `.txt`/`.lst` (one word per line, `#` comments), `.csv`/`.tsv` (`,` `;` or tab detected; optional header
+  `word,language,heard_as,kind` – also `wort`/`sprache`; several "heard as" separated by `|`), `.json` (this app's
+  dictionary/backup format, a plain array of words or objects, or `{"words": …}`), `.jsonl` (one string or object per
+  line); UTF-8 or UTF-16 (BOM).
+- Gboard: Gboard → Settings → Dictionary → Personal dictionary → (language) → ⋮ → Export gives `PersonalDictionary.zip`
+  with `dictionary.txt` (tab-separated, header `# Gboard Dictionary version:1`; version 2 adds a
+  `# Gboard Dictionary format:` line naming the columns – both handled). The zip or the txt can be chosen. Gboard's
+  "shortcut" column (typed abbreviations) is not imported – it is a typing feature, not something said.
+- LeanType: LeanType (a HeliBoard fork) stores the words you add in Android's personal dictionary
+  (`UserDictionary.Words`); it has no export of its own. The button reads that dictionary directly. Android only answers
+  that query for an enabled keyboard or spell checker (`UserDictionaryProvider.canCallerAccessUserDictionary`) – this
+  app is an input method, so it works once Lynx Voice Input is enabled as a keyboard; otherwise the list comes back empty
+  and the dialog says so. Blocked words: a LeanType/HeliBoard settings backup `.zip` can be chosen as a file – its
+  `blacklists/<locale>.txt` lists are imported as blocked words.
+
+Version 1.14.0-lynx (versionCode 50). Checks: JVM (200 text, 33 segmenter, 13 voice level, 11 CPU threads, 31 glossary,
+105 backup/import incl. GNU tar interoperability both ways), Android type-check + import/resource checks, native checks,
+fd-load host test, full Gradle `assembleFDroidDebug` + lint (0 errors), screenshot tests record + verify (new: Backup page
+in 3 themes + states, progress dialog in every step, moving bar as a 7-frame animation, restore confirmation, results,
+import source/preview, Dictionary import row; 53 images + 1 animation, verify run twice). Screenshot tests now seed
+the same settings before every test (`ShotSettings.kt`): the Models screen had been caught half-loaded in some runs
+(first frame from the blocking settings snapshot, then the DataStore value) – its reference image now shows the seeded
+selection. Not verifiable here: the system pickers and the Android personal
+dictionary on a real device.
+
+## 1.13.0-lynx – no storage permission, animation reacts to voice only, symbols by keyword, faster engine threads
+
+**Model files are read where they are stored – without any storage permission** (`app/src/main/cpp/lynx_fd_files.c`).
+Question from 1.12.0: "read-only storage permission instead of All files access?" – not possible: on Android 13+
+`READ_EXTERNAL_STORAGE` has no effect at all, and on 11–12 it only covers media files (images, audio, video), not
+.bin/.gguf files in Download. But no permission is needed: the file picker already grants an open descriptor; only the
+engine's habit of opening by path made Android refuse. Now the engine's `fopen()`/`stat()` (linked with `--wrap` into
+libtranscribe, libggml-base and libggml – libggml carries the libc++ that `std::ifstream`/`std::filesystem` use) read
+"/proc/self/fd/N" with `pread()` on a duplicate of that descriptor (own position, 2 MiB read-ahead because libc++ reads
+in 4 KiB steps), everything else falls through unchanged. So:
+- `MANAGE_EXTERNAL_STORAGE` and `READ_EXTERNAL_STORAGE` are removed from the manifest (the app now has only
+  RECORD_AUDIO); "All files access" disappears with the update. `StorageAccess.kt` and the access card are gone.
+- Private copies are no longer made; an existing copy is deleted automatically after the model was loaded in place once
+  (the Model Manager also shows their size with a delete button). "Always keep a private copy" (Advanced) still works.
+- Checked: why a RAM copy was not used instead – Android's SELinux policy gives apps no `open` on their own memfd files,
+  so a memfd could not be reopened by path either (sepolicy `app_domain`: `appdomain_tmpfs:file { execute getattr map
+  read write ioctl }`).
+- Tests (`native/run_fdload_test.sh`, host build of transcribe.cpp like the app: shared libs, static libc++): the
+  process drops the right to reopen the file (control: reopening /proc/self/fd/N fails), then loads FUTO's
+  `tiny_en_acft_q8_0.bin` (whisper .bin loader) and `asr4all-s-gptq-Q8_0.gguf` (gguf loader) plus ggml-tiny.bin through
+  the descriptor: all load, transcripts identical to normal loading; byte-exact stream check with 3000 random
+  seeks/reads up to 3 MiB through `std::ifstream` and `fopen`. Android build: `llvm-objdump` shows libggml's
+  `basic_filebuf::open` calling `__wrap_fopen` and `filesystem::__status` calling `__wrap_stat` (arm64, armv7, x86_64).
+
+**Recording animation: reacts to voice only, moves smoothly.** 1.12.0 still trusted WebRTC's speech detector, which
+also fires on clicks, knocks, water, engines … New per-frame voice weight in `VoiceLevel`: periodic with a pitch of
+70–400 Hz (normalised autocorrelation of the 70–900 Hz band at 8 kHz), most energy below ~1 kHz, and not voiced for
+750 ms without a break (sirens, horns, bells, held tones); +3 dB so speech keeps its size. Display: upstream eased every
+100 ms step from the previous *target* (stop-and-go, jumps when a value came early/late) – now a continuous follower
+(50 ms up, 180 ms down); mean frame-to-frame jitter 0.028 → 0.017. Measured (`sim2/vl3.py`, the Kotlin class checked
+equal to the Python model by `sim2/vlcheck.py`, max difference 0.005) with ESC-50 everyday sounds (25 non-voice
+categories, 4 clips each, at speech level and 10 dB louder; HF `ashraq/esc50`, CC BY-NC – only used for testing):
+
+| set | 1.12.0 | 1.13.0 |
+|---|---|---|
+| everyday sounds alone: mean circle size (0..1) / share of time > 0.25 | 0.53 / 64 % | **0.09 / 12 %** |
+| coughs, laughs, sneezes, breathing, snoring, baby crying alone | 0.40 / 52 % | 0.12 / 17 % |
+| speech with such sounds in between: correlation with the true voice / size without voice | 0.59 / 0.27 | **0.73 / 0.06** |
+| clean speech: correlation / size while speaking | 0.79 / 0.70 | 0.76 / 0.69 |
+| speech over music: size without voice / with voice | 0.50 / 0.84 | 0.26 / 0.68 |
+
+Still visible: church bells (0.44), sirens (0.29), washing machine (0.23), clock ticking (0.20) – periodic sounds in the
+voice range that change like speech. A neural detector (Silero VAD) would separate those better but needs ONNX Runtime
+plus a bundled model file (size, "no built-in model") – not done.
+
+**Symbols after a keyword + escape words** (Advanced → Text output; `SpokenPunctuation` with `SpokenOptions`).
+- "Symbols after a keyword" (off by default): "<keyword> <name>" → symbol, e.g. "she command plus me" → "she + me",
+  "command hashtag lynx" → "#lynx", "fifty command percent" → "fifty%", "example command dot com" → "example.com".
+  Names (EN/DE, some FR/ES): plus, minus, equals/gleich, star/times/mal, divided by, less/greater than, and/und, pipe,
+  arrow, tilde, hash/hashtag/raute, at, dollar, euro, pound, section/paragraf, percent/prozent, degree/grad, caret,
+  backtick, apostrophe, dot, period/punkt, komma, ellipsis, quote, (square/curly) brackets – plus every spoken-punctuation
+  word, which then also works with "spoken punctuation" off. Spacing per symbol: + − = * / < > & | → € with spaces,
+  # @ ~ $ £ § ( [ { attach to the next word, % ° ) ] } … to the previous, . _ ^ ` ' between. If the model already wrote
+  the sign ("command +"), the keyword is dropped. Keywords are editable (comma-separated, several words allowed, e.g.
+  "command, Befehl"); without the keyword the words stay words.
+- Escape words (editable; default escape, escaped, backslash, back slash, back-slash, written, wörtlich, ausgeschrieben):
+  "escape comma" → "comma", "wörtlich Fragezeichen" → "Fragezeichen", "escape command hashtag" → "command hashtag".
+  An escape word only acts when something convertible follows ("we escape the room" stays). "backslash" alone is still
+  the symbol `\`; "command backslash" too.
+- JVM tests: 39 new checks incl. the full finishing pipeline (200 text checks in total).
+
+**Engine threads = the phone's fast cores** (`CpuThreads.kt`, Advanced → Other → "CPU threads"). Upstream: half the
+cores, at most 4. On the S24+ (Exynos 2400: 1 X4 + 5 A720 + 4 A520) that left 2 fast cores idle. "Auto" (default) uses
+every core outside the slowest group – the rule of whisper.cpp's own Android example (cores whose highest clock is above
+the lowest one, from `/sys/.../cpuinfo_max_freq`) – clamped to 2–8: 6 on the S24+ (Exynos or Snapdragon 8 Gen 3).
+Unreadable clocks → upstream's default. Choices 2/4/6/8 (4 = the old behaviour); a change reloads the model on next
+use. Expected faster encoding; not measured on a device here – if Auto is slower on yours, choose 4.
+
+**Deep check – other ideas, decided against or open:** Android noise suppression/AGC: the recorder already uses the
+`VOICE_RECOGNITION` source (unprocessed, what Whisper-type models expect) – adding NS tends to hurt recognition. Silero
+VAD for chunking/animation: see above. GPU (Vulkan) backend: unreliable on mobile drivers, not enabled. Quantised KV
+cache: small gain, accuracy risk. transcribe.cpp 2763a3e (language kept in the second 30 s window): still a submodule
+bump for you (MANIFEST). Learning from corrections: an IME plugin never sees later edits – not possible.
+
+Version 1.13.0-lynx (versionCode 49). Checks: JVM (200 text, 33 segmenter, 13 voice level, 11 CPU threads, 31
+glossary), Android type-check + import/resource checks, native checks, fd-load host test (3 models + stream check),
+full Gradle `assembleFDroidDebug` + lint (0 errors), `nm`/`objdump` check of the wrapped libraries, screenshot tests
+record + verify (29 images; new: CPU threads, copies card, Advanced text options). Not verifiable here: the real device
+(reading speed through the provider's descriptor, the threads speed-up).
 
 ## 1.12.0-lynx – animation follows the voice, several "heard as" per word, model files in place, theme fix, UI overhaul
 

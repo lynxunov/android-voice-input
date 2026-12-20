@@ -23,6 +23,8 @@ class RecognizeScreenshots {
     @get:Rule
     val paparazzi = Paparazzi(deviceConfig = DeviceConfig.PIXEL_6.copy(screenHeight = 1100), maxPercentDifference = 0.1, useDeviceResolution = true, renderingMode = com.android.ide.common.rendering.api.SessionParams.RenderingMode.SHRINK)
 
+    @org.junit.Before fun seedSettings() = ShotSettings.seed(paparazzi.context)
+
     private fun bt(available: Boolean) = mutableStateOf(MicrophoneDeviceState(
         bluetoothAvailable = available, bluetoothActive = false, setBluetooth = {}, deviceName = "Buds", bluetoothPreferredByUser = false))
 
