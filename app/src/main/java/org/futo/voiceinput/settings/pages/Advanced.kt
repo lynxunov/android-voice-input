@@ -39,6 +39,8 @@ import org.futo.voiceinput.settings.SPOKEN_KEYWORDS
 import org.futo.voiceinput.settings.SPOKEN_ESCAPES
 import org.futo.voiceinput.settings.SettingTextDataStore
 import org.futo.voiceinput.settings.FUZZY_DICTIONARY
+import org.futo.voiceinput.settings.SPOKEN_NUMBERS
+import org.futo.voiceinput.settings.GROUP_PHRASES
 import org.futo.voiceinput.settings.PAUSE_GAP_MS
 import org.futo.voiceinput.settings.PAUSE_GAP_AUTO
 import org.futo.voiceinput.settings.useDataStore
@@ -50,7 +52,6 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import org.futo.voiceinput.R
 import org.futo.voiceinput.settings.ALLOW_UNDERTRAINED_LANGUAGES
-import org.futo.voiceinput.settings.BEAM_SEARCH
 import org.futo.voiceinput.settings.DISALLOW_SYMBOLS
 import org.futo.voiceinput.settings.ENABLE_30S_LIMIT
 import org.futo.voiceinput.settings.MULTI_LANGUAGE_IN_RECORDING
@@ -87,8 +88,6 @@ fun AdvancedScreen(
             stringResource(R.string.verbose_mode),
             VERBOSE_PROGRESS
         )
-
-        SettingToggleDataStore(stringResource(R.string.use_beam_search), BEAM_SEARCH, subtitle = stringResource(R.string.recommended))
 
         SettingToggleDataStore(
             stringResource(R.string.allow_undertrained_languages),
@@ -177,6 +176,12 @@ fun AdvancedScreen(
         )
 
         SettingToggleDataStore(
+            stringResource(R.string.lynx_group_phrases),
+            GROUP_PHRASES,
+            subtitle = stringResource(R.string.lynx_group_phrases_subtitle)
+        )
+
+        SettingToggleDataStore(
             stringResource(R.string.lynx_use_chunk_context),
             USE_CHUNK_CONTEXT,
             subtitle = stringResource(R.string.lynx_use_chunk_context_subtitle)
@@ -204,6 +209,12 @@ fun AdvancedScreen(
             stringResource(R.string.lynx_spoken_punctuation),
             SPOKEN_PUNCTUATION,
             subtitle = stringResource(R.string.lynx_spoken_punctuation_subtitle)
+        )
+
+        SettingToggleDataStore(
+            stringResource(R.string.lynx_spoken_numbers),
+            SPOKEN_NUMBERS,
+            subtitle = stringResource(R.string.lynx_spoken_numbers_subtitle)
         )
 
         // 1.13.0: symbols whose names are ordinary words, only after a keyword; escape words for literal names
@@ -276,6 +287,13 @@ fun AdvancedScreen(
                 "2", stringResource(R.string.lynx_cpu_threads_old), "6", "8",
             ),
             CPU_THREADS,
+        )
+        NavigationItem(
+            title = stringResource(R.string.lynx_speed_title),
+            subtitle = stringResource(R.string.lynx_speed_subtitle),
+            style = NavigationItemStyle.Misc,
+            navigate = { navController.navigate("speed") },
+            icon = androidx.compose.ui.res.painterResource(R.drawable.activity)
         )
         SettingToggleDataStore(
             stringResource(R.string.lynx_pause_button_right),

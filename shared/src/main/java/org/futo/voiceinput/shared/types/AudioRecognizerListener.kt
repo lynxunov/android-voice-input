@@ -30,4 +30,7 @@ interface AudioRecognizerListener {
 
     /** Fork 1.12.0: background sound (music, noise) fills the pauses, or no longer does. */
     fun backgroundSound(active: Boolean) {}
+
+    /** Fork 1.15.0: no text, but the recording is still there ([failed]: the engine gave up; else it found no words). */
+    fun noResult(failed: Boolean, seconds: Int) {}
 }

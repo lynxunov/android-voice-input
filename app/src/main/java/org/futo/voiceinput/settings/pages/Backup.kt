@@ -309,7 +309,7 @@ fun BackupContent(
 }
 
 @Composable
-private fun CheckRow(title: String, subtitle: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+internal fun CheckRow(title: String, subtitle: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -321,7 +321,7 @@ private fun CheckRow(title: String, subtitle: String, checked: Boolean, onChange
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(title, style = Typography.Body.MediumMl, color = MaterialTheme.colorScheme.onBackground)
-            Text(subtitle, style = Typography.SmallMl, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (subtitle != null) Text(subtitle, style = Typography.SmallMl, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

@@ -15,6 +15,13 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -381,6 +388,43 @@ fun RecognizeLoadingCircle(text: String = "Initializing...", partialText: String
             RecognizePartialText(partialText)
         } else {
             Text(text)
+        }
+    }
+}
+
+/** Fork 1.15.0: no text came out, but the recording is still in memory: try again, with another model, or throw it away. */
+@Composable
+fun RecognizeNoResult(
+    failed: Boolean,
+    seconds: Int,
+    models: List<Pair<String, String>>,   // id, name of other models that have a file
+    onRetry: () -> Unit,
+    onRetryWith: (String) -> Unit,
+    onDiscard: () -> Unit,
+) {
+    Column(
+        Modifier.fillMaxWidth().heightIn(max = 340.dp).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            stringResource(if (failed) R.string.lynx_no_result_failed else R.string.lynx_no_result_empty),
+            style = Typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center,
+        )
+        Text(
+            stringResource(R.string.lynx_no_result_kept, "%d:%02d".format(seconds / 60, seconds % 60)),
+            style = Typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 4.dp, bottom = 8.dp),
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            OutlinedButton(onClick = onDiscard) { Text(stringResource(R.string.lynx_no_result_discard)) }
+            Button(onClick = onRetry) { Text(stringResource(R.string.lynx_no_result_again)) }
+        }
+        if (models.isNotEmpty()) {
+            Text(
+                stringResource(R.string.lynx_no_result_other), style = Typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 12.dp, bottom = 2.dp),
+            )
+            for ((id, name) in models) TextButton(onClick = { onRetryWith(id) }, modifier = Modifier.height(40.dp)) { Text(name) }
         }
     }
 }

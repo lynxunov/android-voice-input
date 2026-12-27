@@ -38,6 +38,12 @@ class ModelManager(
     fun startUse(sentinel: Any) = synchronized(lock) { users.add(sentinel) }
     fun finishUse(sentinel: Any) = synchronized(lock) { users.remove(sentinel) }
 
+    /** Fork 1.15.0: before a retry - frees every loaded model although a recognizer is open (it is not decoding now). */
+    suspend fun releaseAll() {
+        val models = synchronized(lock) { loadedModels.values.toList().also { loadedModels.clear() } }
+        for (model in models) { model.cancel(); model.close() }
+    }
+
     suspend fun cleanUp() {
         val models = synchronized(lock) {
             if (users.isNotEmpty()) return

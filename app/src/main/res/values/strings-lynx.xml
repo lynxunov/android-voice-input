@@ -151,4 +151,31 @@
     <string name="lynx_import_failed_read">The file could not be read (or is larger than 32 MB).</string>
     <string name="lynx_import_failed_empty">No words found in this file.</string>
     <string name="lynx_import_failed_personal">No words found. Android shows the personal dictionary only to enabled keyboards: make sure Lynx Voice Input is enabled in the system settings under Keyboards (it is, if LeanType uses it for voice input) and that you added words in LeanType.</string>
+
+    <!-- 1.15.0 -->
+    <string name="lynx_group_phrases">Recognise whole sentences</string>
+    <string name="lynx_group_phrases_subtitle">With several languages: phrases of the same language are recognised together, not cut at every thinking pause. Clearly fewer errors; the text appears in larger steps. Off: phrase by phrase, as before 1.15.0.</string>
+    <string name="lynx_spoken_numbers">Numbers as digits</string>
+    <string name="lynx_spoken_numbers_subtitle">German and English: “neunzehn Uhr fünfzehn” → 19:15 Uhr, “twenty-two dollars fifty” → $22.50. Small numbers stay words unless a unit, time, price or date follows.</string>
+    <string name="lynx_speed_title">Speed test</string>
+    <string name="lynx_speed_subtitle">Find the fastest model and thread count for this phone</string>
+    <string name="lynx_speed_intro">Recognises a short built-in sentence with each model and several thread counts. Nothing is recorded and nothing leaves the phone. Close other apps and let a hot phone cool down first – heat slows it.</string>
+    <string name="lynx_speed_models">Models to test</string>
+    <string name="lynx_speed_no_models">No model file chosen yet. Choose one in the Model Manager first.</string>
+    <string name="lynx_speed_in_use">In use</string>
+    <string name="lynx_speed_start">Start test</string>
+    <string name="lynx_speed_cancel">Stop</string>
+    <string name="lynx_speed_running">%1$s, %2$d threads (step %3$d of %4$d)</string>
+    <string name="lynx_speed_preparing">Getting ready…</string>
+    <string name="lynx_speed_results">Results</string>
+    <string name="lynx_speed_hint">Time to recognise 10 seconds of speech – shorter is better.</string>
+    <string name="lynx_speed_threads">%1$d threads</string>
+    <string name="lynx_speed_seconds">%1$s s</string>
+    <string name="lynx_speed_best">best</string>
+    <string name="lynx_speed_failed">did not work</string>
+    <string name="lynx_speed_ram">Memory: about %1$s · loads in %2$s s</string>
+    <string name="lynx_speed_heard">Heard: “%1$s”</string>
+    <string name="lynx_speed_advice">Fastest for %1$s: %2$d threads.</string>
+    <string name="lynx_speed_apply">Use %1$d threads</string>
+    <string name="lynx_speed_applied">%1$d threads are set (Advanced → CPU threads).</string>
 </resources>

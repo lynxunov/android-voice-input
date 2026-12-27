@@ -17,6 +17,8 @@ data class ModelCapabilities(
     val banishedToOther: Boolean = false,
     val requiresPersonalDictSpecialCharacterProcessing: Boolean = false,
     val unrecommendedLanguages: Set<Language> = emptySet(),
+    /** Fork 1.15.0: false = detects the language itself but neither reports it nor takes a hint (Parakeet). */
+    val reportsLanguage: Boolean = true,
 )
 
 enum class ModelPresence {
@@ -134,6 +136,8 @@ data class ModelDownloadable(
     /// Old model filenames that can no longer run (deleted after upgrade)
     val otherCleanupFiles: List<String> = emptyList(),
     override val legacyId: LegacyId = LegacyId.None,
+    /** Fork 1.15.0: page to get the file from (opened in the browser) if it is not on FUTO's server. */
+    val downloadUrl: String? = null,
 ) : ModelLoader {
     private fun matchingFile(context: Context): File? =
         if(context.ggmlFile(ggmlFile).isFile)

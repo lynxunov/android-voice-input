@@ -410,7 +410,7 @@ private fun ModelRow(
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (fileName != null) {
-                    TextButton(onClick = { context.openURI(MODEL_DOWNLOAD_BASE + fileName, newTask = true) }) {
+                    TextButton(onClick = { context.openURI((model as? ModelDownloadable)?.downloadUrl ?: (MODEL_DOWNLOAD_BASE + fileName), newTask = true) }) {
                         Text(stringResource(R.string.lynx_download_link))
                     }
                 }

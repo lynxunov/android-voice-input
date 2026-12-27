@@ -149,6 +149,7 @@ fun SettingsMain(
         composable("input") { InputScreen(settingsViewModel, navController) }
         composable("themes") { ThemeScreen(navController) }
         composable("dictionary") { org.futo.voiceinput.settings.pages.DictionaryScreen(navController) }
+        composable("speed") { org.futo.voiceinput.settings.pages.SpeedTestScreen(navController) }
         composable("backup") { org.futo.voiceinput.settings.pages.BackupScreen(navController) }
 
         composable("supportFuto") { SupportFutoScreen(navController) }

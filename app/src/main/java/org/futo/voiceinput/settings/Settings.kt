@@ -143,6 +143,10 @@ val SPOKEN_SYMBOLS = SettingsKey(booleanPreferencesKey("lynx_spoken_symbols"), f
 val SPOKEN_KEYWORDS = SettingsKey(stringPreferencesKey("lynx_spoken_keywords"), "command")
 val SPOKEN_ESCAPES = SettingsKey(stringPreferencesKey("lynx_spoken_escapes"),
     org.futo.voiceinput.shared.whisper.SpokenOptions.DEFAULT_ESCAPES.joinToString(", "))
+/** 1.15.0: phrases of one language are recognised together (whole sentences). */
+val GROUP_PHRASES = SettingsKey(booleanPreferencesKey("lynx_group_phrases"), true)
+/** 1.15.0: number words -> digits (German, English). */
+val SPOKEN_NUMBERS = SettingsKey(booleanPreferencesKey("lynx_spoken_numbers"), true)
 val FUZZY_DICTIONARY = SettingsKey(booleanPreferencesKey("lynx_fuzzy_dictionary"), true)
 
 val ALWAYS_PRIVATE_COPY = SettingsKey(booleanPreferencesKey("lynx_always_private_copy"), false)

@@ -21,14 +21,21 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.LifecycleCoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.futo.voiceinput.shared.types.AudioRecognizerListener
 import org.futo.voiceinput.shared.types.InferenceState
 import org.futo.voiceinput.shared.types.Language
 import org.futo.voiceinput.shared.types.MagnitudeState
+import org.futo.voiceinput.shared.types.ModelLoader
 import org.futo.voiceinput.shared.ui.InnerRecognize
 import org.futo.voiceinput.shared.ui.MicrophoneDeviceState
 import org.futo.voiceinput.shared.ui.RecognizeLoadingCircle
 import org.futo.voiceinput.shared.ui.RecognizeMicError
+import org.futo.voiceinput.shared.ui.RecognizeNoResult
 import org.futo.voiceinput.shared.ui.SelectLanguage
 import org.futo.voiceinput.shared.whisper.DecodingConfiguration
 import org.futo.voiceinput.shared.whisper.ModelManager
@@ -42,6 +49,8 @@ data class RecognizerViewSettings(
     val shouldPlaySounds: Boolean,
     val shouldShowDetectedLanguages: Boolean = false,
     val pauseButtonRight: Boolean = true,
+    /** Fork 1.15.0: other models with a file, offered when a recording gave no text. Looked up only then (it opens files). */
+    val alternativeModels: () -> List<ModelLoader> = { emptyList() },
 
     val modelRunConfiguration: MultiModelRunConfiguration,
     val decodingConfiguration: DecodingConfiguration,
@@ -84,6 +93,9 @@ interface RecognizerViewListener {
     fun modelNotFound()
 }
 
+/** Fork 1.15.0: how long a recording without text is kept (in memory) for another try. */
+private const val KEEP_RECORDING_MS = 3 * 60_000L
+
 class RecognizerView(
     private val context: Context,
     private val listener: RecognizerViewListener,
@@ -96,13 +108,18 @@ class RecognizerView(
     private val statusState = mutableStateOf(MagnitudeState.NOT_TALKED_YET)
 
     enum class CurrentView {
-        LoadingCircle, InnerRecognize, PermissionError, ModelError, SelectLanguage
+        LoadingCircle, InnerRecognize, PermissionError, ModelError, SelectLanguage, NoResult
     }
 
     private val soundPlayer = when {
         settings.shouldPlaySounds -> SoundPlayer(context)
         else -> null
     }
+
+    // Fork 1.15.0: recording kept in memory after a run without text (failed?, seconds)
+    private val noResultState = mutableStateOf(Pair(false, 0))
+    private val alternatives = mutableStateOf<List<ModelLoader>>(emptyList())
+    private var discardJob: Job? = null
 
     private val pausedState = mutableStateOf(false)
     private val stoppingState = mutableStateOf(false)
@@ -163,6 +180,17 @@ class RecognizerView(
                 )
             }
 
+            CurrentView.NoResult -> {
+                RecognizeNoResult(
+                    failed = noResultState.value.first,
+                    seconds = noResultState.value.second,
+                    models = alternatives.value.map { it.id to stringResource(it.name) },
+                    onRetry = { retry(null) },
+                    onRetryWith = { id -> retry(alternatives.value.first { it.id == id }) },
+                    onDiscard = { cancel() },
+                )
+            }
+
             CurrentView.PermissionError -> {
                 Column {
                     RecognizeMicError(openSettings = { recognizer?.openPermissionSettings() })
@@ -191,6 +219,11 @@ class RecognizerView(
         }
     }
 
+    private fun retry(model: ModelLoader?) {
+        discardJob?.cancel()
+        recognizer?.retry(model, afterFailure = noResultState.value.first)
+    }
+
     fun togglePause() {
         val r = recognizer ?: return
         if (pausedState.value) {
@@ -209,6 +242,7 @@ class RecognizerView(
     }
 
     fun cancel() {
+        discardJob?.cancel()
         if(recognizer != null) {
             recognizer?.cancel()
         } else {
@@ -313,6 +347,19 @@ class RecognizerView(
             backgroundState.value = active
         }
 
+        override fun noResult(failed: Boolean, seconds: Int) {
+            noResultState.value = Pair(failed, seconds)
+            currentViewState.value = CurrentView.NoResult
+            discardJob?.cancel()
+            discardJob = lifecycleScope.launch {
+                if (alternatives.value.isEmpty()) alternatives.value = withContext(Dispatchers.IO) {
+                    try { settings.alternativeModels() } catch (_: Exception) { emptyList() }
+                }
+                delay(KEEP_RECORDING_MS)   // nobody decided: the recording does not stay in memory for ever
+                cancel()
+            }
+        }
+
         override fun processing() {
             stoppingState.value = false
             loadingCircleText.value = context.getString(R.string.processing)
@@ -368,6 +415,7 @@ class RecognizerView(
 
 
     fun reset() {
+        discardJob?.cancel()
         pausedState.value = false
         recognizer?.reset()
         startPending = false

@@ -50,4 +50,15 @@ class RecognizeScreenshots {
     }
 
     @Test fun keyboard_pause_left_no_bt() = keyboard("VoiceInputTheme", 0.95f, "", btAvailable = false, right = false)
+
+    // 1.15.0: no text, recording still in memory
+    private fun noResult(name: String, theme: String, failed: Boolean, models: List<Pair<String, String>>) = paparazzi.snapshot(name = "$name-$theme") {
+        UixThemeWrapper(themeColors(theme)) {
+            RecognizerWindowBody(switchBack = {}, allowClick = false, onPauseVAD = {}, onFinish = {}) {
+                org.futo.voiceinput.shared.ui.RecognizeNoResult(failed, 83, models, {}, {}, {})
+            }
+        }
+    }
+    private val others = listOf("a" to "Whisper 244", "b" to "Nemotron Multilingual-600", "c" to "asr4all M-56")
+    @Test fun no_result() { for (t in listOf("VoiceInputTheme", "AMOLEDDarkPurple", "ClassicMaterialLight")) noResult("failed", t, true, others); noResult("empty", "VoiceInputTheme", false, emptyList()) }
 }

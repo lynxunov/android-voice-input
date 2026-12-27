@@ -17,6 +17,8 @@ open(sys.argv[2], 'w').write(block('struct LoopWatch {') + '\n' + block('static 
 PY
 echo "== ends_in_loop + loop_poll"
 ${CXX:-g++} -std=c++17 -Wall -DLOOP_INC="\"$OUT/loop.inc\"" -o "$OUT/t" "$HERE/loop_test.cpp" && "$OUT/t"
+echo "== speech without words (lynx_gaps.h, 1.15.0)"
+${CXX:-g++} -std=c++17 -Wall -O2 -o "$OUT/gaps" "$HERE/gaps_test.cpp" && "$OUT/gaps"
 if [ -n "${TRANSCRIBE_INCLUDE:-}" ]; then
   echo "== voiceinput.cpp syntax check (clang, NDK-free shims)"
   JH=${JDK_HOME:-$(dirname "$(dirname "$(readlink -f "$(command -v javac || command -v java)")")")}

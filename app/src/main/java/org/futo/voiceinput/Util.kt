@@ -39,6 +39,8 @@ import org.futo.voiceinput.settings.SPOKEN_SYMBOLS
 import org.futo.voiceinput.settings.SPOKEN_KEYWORDS
 import org.futo.voiceinput.settings.SPOKEN_ESCAPES
 import org.futo.voiceinput.settings.FUZZY_DICTIONARY
+import org.futo.voiceinput.settings.SPOKEN_NUMBERS
+import org.futo.voiceinput.settings.GROUP_PHRASES
 import org.futo.voiceinput.settings.PAUSE_GAP_MS
 import org.futo.voiceinput.settings.PAUSE_GAP_AUTO
 import org.futo.voiceinput.settings.DISALLOW_SYMBOLS
@@ -327,6 +329,14 @@ fun Iterable<String>.multilingualModelOrDefault(): org.futo.voiceinput.shared.ty
     parseModelOptions().firstOrNull { it.first == null }?.second
         ?: DefaultModelOption.parseModelOptions().first { it.first == null }.second
 
+/** Fork 1.15.0: models for another try - with a file, for the enabled languages; those that cover most of them first, then the largest. */
+private fun Context.otherModelsWithFile(languages: Set<Language>, except: Set<String>): List<ModelLoader> = ALL_MODELS
+    .filter { it.id !in except && it.caps.supportedLanguages.any { l -> l in languages } }
+    .sortedWith(compareByDescending<ModelLoader> { m -> languages.count { it in m.caps.supportedLanguages } }.thenByDescending { it.caps.paramCount })
+    .map { it.withSafStorage(this) }
+    .filter { it.exists(this) }
+    .take(4)
+
 fun Context.loadRecognizerSettings(inlinePartialResult: Boolean = false): RecognizerViewSettings {
     // Upstream cfdd409: never continue with an empty option set.
     val modelOptions = (performMigrationsIfNecessary() ?: getSetting(MODEL_OPTIONS)).parseModelOptions().ifEmpty {
@@ -367,6 +377,12 @@ fun Context.loadRecognizerSettings(inlinePartialResult: Boolean = false): Recogn
                 || !primaryModel.caps.supportsLanguageDetection
     )
 
+    // Fork 1.15.0: a model that detects the language without reporting it can never hand over to an English/Spanish
+    // model; loading that one as well would only cost memory. (With the language chosen by hand it is still used.)
+    if (!primaryModel.caps.reportsLanguage && !needLanguageSelector && languages.size > 1) {
+        languageSpecificModels.keys.removeAll { it in primaryModel.caps.supportedLanguages }
+    }
+
     // remove unsupported languages
     languages.filter { it !in primaryModel.caps.supportedLanguages && it !in languageSpecificModels }.forEach {
         languages.remove(it)
@@ -384,6 +400,7 @@ fun Context.loadRecognizerSettings(inlinePartialResult: Boolean = false): Recogn
         shouldShowDetectedLanguages = getSetting(SHOW_DETECTED_LANGUAGES),
         pauseButtonRight = getSetting(PAUSE_BUTTON_RIGHT),
         shouldShowLanguageSelector = needLanguageSelector,
+        alternativeModels = { otherModelsWithFile(languages, setOf(primaryModel.id) + languageSpecificModels.values.map { it.id }) },
         modelRunConfiguration = MultiModelRunConfiguration(
             primaryModel = primaryModel,
             languageSpecificModels = languageSpecificModels,
@@ -409,6 +426,8 @@ fun Context.loadRecognizerSettings(inlinePartialResult: Boolean = false): Recogn
             spokenKeywords = org.futo.voiceinput.shared.whisper.SpokenOptions.parseList(getSetting(SPOKEN_KEYWORDS)),
             spokenEscapes = org.futo.voiceinput.shared.whisper.SpokenOptions.parseList(getSetting(SPOKEN_ESCAPES)),
             fuzzyDictionary = getSetting(FUZZY_DICTIONARY),
+            spokenNumbers = getSetting(SPOKEN_NUMBERS),
+            groupPhrases = getSetting(GROUP_PHRASES),
             dictionary = org.futo.voiceinput.shared.whisper.DictionaryJson.parse(getSetting(DICTIONARY_V2)),
         ),
         recordingConfiguration = RecordingSettings(

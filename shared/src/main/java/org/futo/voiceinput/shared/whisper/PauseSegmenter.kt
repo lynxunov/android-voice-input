@@ -42,6 +42,14 @@ private const val MIN_LEVEL_FRAMES = 33                   // 1 s of levels befor
 // 1.11.0: automatic pause length under background sound (simulation: 250 ms best there, 350 ms in quiet surroundings)
 const val AUTO_BACKGROUND_GAP_MS = 250
 
+/**
+ * 1.15.0: gain for the speech detector (not for recognition). WebRTC's detector has a fixed idea of loudness: speech that
+ * peaks below about -30 dBFS (whispering, phone on the table, a quiet microphone) counted as "no speech", so phrases
+ * were cut to bits or dropped. Quiet audio is raised to a peak of -20 dBFS, by 30 dB at most; anything louder is untouched.
+ */
+internal fun detectorGain(peak: Float): Float = if (peak <= 0f || peak >= 0.1f) 1f else minOf(32f, 0.1f / peak)
+private const val PEAK_DECAY = 0.997f                     // per 30 ms frame: a knock is forgotten after ~10 s
+
 private class FloatBuf {
     var data = FloatArray(SAMPLE_RATE * 8)
     var size = 0
@@ -104,6 +112,7 @@ fun Flow<FloatArray>.segmentByPausesTimed(
         val levels = FloatArray(LEVEL_WINDOW_FRAMES)
         val sorted = FloatArray(LEVEL_WINDOW_FRAMES)
         var levelCount = 0
+        var peak = 0f                 // recent peak level, for [detectorGain]
         var levelPos = 0
         var gatedSilentRun = 0
         var gatedSpeechEnd = 0
@@ -163,7 +172,10 @@ fun Flow<FloatArray>.segmentByPausesTimed(
                 }
                 buf.append(chunk)
                 while (buf.size - scanned >= FRAME) {
-                    for (i in 0 until FRAME) frame[i] = (buf.data[scanned + i].coerceIn(-1f, 1f) * Short.MAX_VALUE).toInt().toShort()
+                    peak *= PEAK_DECAY
+                    for (i in 0 until FRAME) peak = max(peak, kotlin.math.abs(buf.data[scanned + i]))
+                    val gain = detectorGain(peak)
+                    for (i in 0 until FRAME) frame[i] = ((buf.data[scanned + i] * gain).coerceIn(-1f, 1f) * Short.MAX_VALUE).toInt().toShort()
                     val speech = vad.isSpeech(frame)
                     val level = if (trackLevels) frameLevelDb(scanned) else 0f
                     val frameStartAbs = absBase + scanned

@@ -115,6 +115,22 @@ fun CreditsScreen(openDependencies: () -> Unit = {}, navController: NavHostContr
         )
 
         CreditItem(
+            name = "Canary 180M Flash (NVIDIA), GGUF by handy-computer",
+            thanksFor = stringResource(R.string.thanks_for_the_voice_recognition_model),
+            link = "https://huggingface.co/nvidia/canary-180m-flash",
+            license = "CC-BY-4.0",
+            copyright = "Copyright (c) 2025 NVIDIA"
+        )
+
+        CreditItem(
+            name = "Parakeet Ultra (Moondream), GGUF by handy-computer",
+            thanksFor = stringResource(R.string.thanks_for_the_voice_recognition_model),
+            link = "https://huggingface.co/moondream/parakeet-ultra",
+            license = "CC-BY-4.0",
+            copyright = "Copyright (c) 2026 Moondream; based on NVIDIA parakeet-tdt-0.6b-v3"
+        )
+
+        CreditItem(
             name = "whisper.cpp & ggml",
             thanksFor = stringResource(R.string.thanks_for_the_machine_learning_inference_library),
             link = "https://github.com/ggerganov/whisper.cpp",

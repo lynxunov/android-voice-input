@@ -14,6 +14,7 @@
 #include "transcribe/whisper.h"
 #include "transcribe/parakeet.h"
 #include "transcribe/asr4all.h"
+#include "lynx_gaps.h"
 
 std::string jstring2string(JNIEnv *env, jstring jStr) {
     if(jStr == nullptr) {
@@ -99,6 +100,9 @@ struct WhisperModelState {
     bool runaway = false;
     LoopWatch loop_watch;
     std::string runaway_text;
+
+    // Fork 1.15.0: words of the last offline run with their times (Parakeet only)
+    std::vector<lynx::Word> words;
 };
 
 // Fork: true if the decoded text ends in the same group of 1..6 words repeated (4x; a single word 8x; 7..16 words 3x). Greedy
@@ -294,6 +298,37 @@ static std::string languageArrayToMergedString(JNIEnv *env, jobjectArray languag
     return language_hint;
 }
 
+// Fork 1.15.0: the words of the last run with their times. Parakeet can fall silent for whole sentences after a change of
+// language (see lynx_gaps.h): stretches that hold speech but got no words are decoded again on their own and their words
+// put in place. Times are relative to the whole recording ([offset_ms] = where this part starts). False if cancelled.
+static bool parakeet_words(WhisperModelState *state, const struct transcribe_run_params *params, const float *samples, int n, int64_t offset_ms, int depth, std::vector<lynx::Word> &out) {
+    struct transcribe_session *session = state->session;
+    // copies: the rows belong to the session and are gone with the next run
+    std::vector<lynx::Word> words;
+    const int n_words = transcribe_n_words(session);
+    for(int i = 0; i < n_words; i++) {
+        struct transcribe_word w;
+        transcribe_word_init(&w);
+        if(transcribe_get_word(session, i, &w) == TRANSCRIBE_OK && w.text != nullptr) words.push_back({w.text, w.t0_ms, w.t1_ms});
+    }
+    const auto gaps = depth < 3 ? lynx::find_gaps(words, samples, n) : std::vector<lynx::Gap>();
+    if(!gaps.empty()) AKLOGI("[parakeet] %d stretch(es) of speech without words, decoding again", (int)gaps.size());
+    size_t next = 0;
+    for(size_t w = 0; w <= words.size(); w++) {
+        if(next < gaps.size() && gaps[next].at == w) {
+            const lynx::Gap &g = gaps[next++];
+            // the same stretch as a whole again would only give the same answer
+            if(g.to - g.from < n - lynx::kRate / 2) {
+                const auto status = transcribe_run(session, samples + g.from, g.to - g.from, params);
+                if(status == TRANSCRIBE_ERR_ABORTED) return false;
+                if(status == TRANSCRIBE_OK && !parakeet_words(state, params, samples + g.from, g.to - g.from, offset_ms + g.from / 16, depth + 1, out)) return false;
+            }
+        }
+        if(w < words.size()) out.push_back({words[w].text, words[w].t0_ms + offset_ms, words[w].t1_ms + offset_ms});
+    }
+    return true;
+}
+
 static jstring WhisperGGML_infer(JNIEnv *env, jobject instance, jlong handle, jfloatArray samples_array, jstring prompt, jobjectArray languages, jobjectArray bail_languages) {
     auto *state = reinterpret_cast<WhisperModelState *>(handle);
     state->cancel_flag = 0;
@@ -306,8 +341,8 @@ static jstring WhisperGGML_infer(JNIEnv *env, jobject instance, jlong handle, jf
     std::string bail_language_hint = languageArrayToMergedString(env, bail_languages, &capabilities);
     std::string prompt_str;
 
-    if(strcmp(transcribe_model_arch_string(transcribe_get_model(state->session)),
-            "parakeet") == 0) {
+    const bool parakeet = strcmp(transcribe_model_arch_string(transcribe_get_model(state->session)), "parakeet") == 0;
+    if(parakeet) {
         if(language_hint.find(',') != std::string::npos) {
             AKLOGE("Parakeet/Nemotron do not support multilingual, clearing hint");
             language_hint = "";
@@ -396,6 +431,10 @@ static jstring WhisperGGML_infer(JNIEnv *env, jobject instance, jlong handle, jf
         params.family = &wp.ext;
     }
 
+    // Fork 1.15.0: word times show where speech was skipped
+    state->words.clear();
+    if(parakeet) params.timestamps = TRANSCRIBE_TIMESTAMPS_WORD;
+
     // Fork: loop early-stop only for runs that fit one 30 s window (a stop ends the whole run).
     state->loop_check = whisper_ext && num_samples <= 16000 * 30;
     state->runaway = false;
@@ -447,6 +486,16 @@ static jstring WhisperGGML_infer(JNIEnv *env, jobject instance, jlong handle, jf
     if(result != TRANSCRIBE_OK) {
         AKLOGE("Failed to run! Status: %s", transcribe_status_string(result));
         return 0;
+    }
+
+    if(parakeet) {
+        const char *full = transcribe_full_text(state->session);
+        std::string text = full != nullptr ? full : "";
+        if(transcribe_n_words(state->session) > 0 || text.empty()) {
+            if(!parakeet_words(state, &params, samples, num_samples, 0, 0, state->words)) return string2jstring(env, "<>CANCELLED<> flag");
+            text = lynx::join_words(state->words);
+        }
+        return string2jstring(env, lynx::strip_unk(text).c_str());
     }
 
     auto txt = transcribe_full_text(state->session);
@@ -700,7 +749,23 @@ static jstring WhisperGGML_detectedLanguage(JNIEnv *env, jclass clazz, jlong han
     return env->NewStringUTF(language != nullptr ? language : "");
 }
 
+// Fork 1.15.0: "start ms <TAB> word" per line for the last offline run; "" if the engine gives no word times
+static jstring WhisperGGML_lastWords(JNIEnv *env, jclass clazz, jlong handle) {
+    auto *state = reinterpret_cast<WhisperModelState *>(handle);
+    std::string s;
+    if (state != nullptr) for (const auto &w : state->words) {
+        const std::string t = lynx::strip_unk(w.text);
+        if (!t.empty()) s += std::to_string(w.t0_ms) + "\t" + t + "\n";
+    }
+    return string2jstring(env, s.c_str());
+}
+
 static const JNINativeMethod sMethods[] = {
+        {
+                const_cast<char *>("lastWordsNative"),
+                const_cast<char *>("(J)Ljava/lang/String;"),
+                reinterpret_cast<void *>(WhisperGGML_lastWords)
+        },
         {
                 const_cast<char *>("openNative"),
                 const_cast<char *>("(Ljava/lang/String;I)J"),

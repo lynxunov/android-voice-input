@@ -103,7 +103,7 @@ class ModelDoesNotExistException(val models: List<ModelLoader>) : Throwable()
 class AudioRecognizer(
     private val context: Context,
     private val lifecycleScope: LifecycleCoroutineScope,
-    modelManager: ModelManager,
+    private val modelManager: ModelManager,
     private val listener: AudioRecognizerListener,
     private val settings: AudioRecognizerSettings
 ) {
@@ -124,6 +124,8 @@ class AudioRecognizer(
     private var stopSignal = CompletableDeferred<Unit>()
     private var audioChannel = Channel<FloatArray>(Channel.UNLIMITED)
     //private var floatSamples: FloatBuffer = FloatBuffer.allocate(16000 * 30)
+    // Fork 1.15.0: the recording, in memory only, until its text has been delivered (see retry)
+    private val kept = KeptAudio()
     private var recorderJob: Job? = null
     private var modelJob: Job? = null
 
@@ -242,6 +244,7 @@ class AudioRecognizer(
         isPaused = false
 
         modelRunner.cancelAll()
+        kept.clear()
 
         unfocusAudio()
 
@@ -377,10 +380,12 @@ class AudioRecognizer(
                 while (true) {
                     val rest = recorder.read(samples, 0, 1600, AudioRecord.READ_NON_BLOCKING)
                     if (rest <= 0) break
+                    kept.add(samples, rest)
                     audioChannel.trySend(pcmToFloats(samples, rest))
                 }
                 try { recorder.stop() } catch (_: IllegalStateException) { }
                 audioChannel.trySend(FloatArray(0))
+                kept.mark()
                 vadSampleBuffer.clear()
                 numConsecutiveNonSpeech = 0
                 numConsecutiveSpeech = 0
@@ -420,6 +425,7 @@ class AudioRecognizer(
                             if (stopRequestedAt != 0L) silentAfterStop++
                         } else {
                             lastSpeechAt = System.currentTimeMillis()
+                            kept.speechFrames++
                             silentAfterStop = 0
                             numConsecutiveNonSpeech = 0
                             numConsecutiveSpeech++
@@ -437,6 +443,7 @@ class AudioRecognizer(
                 }
             }
 
+            kept.add(samples, nRead)
             audioChannel.send(pcmToFloats(samples, nRead))
 
             // Don't set hasTalked if the start sound may still be playing, otherwise on some
@@ -495,21 +502,13 @@ class AudioRecognizer(
                     samples, 0, 1600, AudioRecord.READ_NON_BLOCKING
                 )
                 if (nRead2 > 0) {
+                    kept.add(samples, nRead2)
                     audioChannel.trySend(pcmToFloats(samples, nRead2))
                 } else {
                     break
                 }
             }
         }
-    }
-
-    // Fork: 16-bit PCM -> float without boxing (the old slice().map{}.toFloatArray() allocated a List<Float> of
-    // 1600 boxed values ten times a second while recording).
-    private fun pcmToFloats(samples: ShortArray, n: Int): FloatArray {
-        val out = FloatArray(n)
-        val scale = 1.0f / Short.MAX_VALUE.toFloat()
-        for (i in 0 until n) out[i] = samples[i] * scale
-        return out
     }
 
     private fun createVad(): VadModel {
@@ -572,6 +571,7 @@ class AudioRecognizer(
         stopSignal = CompletableDeferred()
         audioChannel.close()
         audioChannel = Channel(Channel.UNLIMITED)
+        kept.clear()
 
         // Fork: the models are loaded first ("loading" is on screen); only when everything is ready
         // does the microphone open and the start sound play.
@@ -607,30 +607,74 @@ class AudioRecognizer(
 
             withContext(Dispatchers.Default) {
                 yield()
+                val text = recognize(audioChannel.receiveAsFlow().takeUntil(stopSignal), settings.modelRunConfiguration, settings.decodingConfiguration)
+                // The engine gave up while the user is still talking: keep recording, offer the retry after Stop.
+                if (text == null) stopSignal.await()
+                deliver(text)
+            }
+        }
+    }
 
-                val text = try {
-                    modelRunner.run(
-                        audioChannel.receiveAsFlow().takeUntil(stopSignal),
-                        settings.modelRunConfiguration,
-                        settings.decodingConfiguration,
-                        runnerCallback
-                    )
-                } catch (e: InferenceCancelledException) {
-                    // job should already be canceled by this stage
-                    yield()
-                    ""
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    // Fork: an engine failure must not take the keyboard process down.
-                    Log.e("AudioRecognizer", "Recognition failed: ${e.javaClass.simpleName}")
-                    ""
-                }
+    /** The text, "" if there were no words, null if the engine failed. */
+    private suspend fun recognize(samples: Flow<FloatArray>, run: MultiModelRunConfiguration, decoding: DecodingConfiguration): String? = try {
+        modelRunner.run(samples, run, decoding, runnerCallback)
+    } catch (e: InferenceCancelledException) {
+        // job should already be canceled by this stage
+        yield()
+        ""
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        // Fork: an engine failure must not take the keyboard process down.
+        Log.e("AudioRecognizer", "Recognition failed: ${e.javaClass.simpleName}")
+        null
+    } catch (e: OutOfMemoryError) {
+        Log.e("AudioRecognizer", "Recognition failed: out of memory")
+        null
+    }
 
-                withContext(Dispatchers.Main) {
-                    yield()
-                    listener.finished(text)
-                }
+    /** Fork 1.15.0: hands over the text; if there is none although speech was recorded, the recording is offered again. */
+    private suspend fun deliver(text: String?) = withContext(Dispatchers.Main) {
+        yield()
+        val empty = text == null || text.isBlank() || isBlankResult(text)
+        if (empty && !kept.isEmpty() && (text == null || kept.hasSpeech || quietSpeech())) {
+            listener.noResult(failed = text == null, seconds = kept.seconds)
+        } else {
+            kept.clear()
+            listener.finished(text ?: "")
+        }
+    }
+
+    /** The live speech detector misses very quiet voices; this check does not (first 30 s). */
+    private suspend fun quietSpeech(): Boolean = withContext(Dispatchers.Default) {
+        val parts = ArrayList<FloatArray>()
+        var n = 0
+        kept.asFlow().collect { if (n < 16000 * 30) { parts.add(it); n += it.size } }
+        val all = FloatArray(n)
+        var at = 0
+        for (p in parts) { p.copyInto(all, at); at += p.size }
+        org.futo.voiceinput.shared.whisper.chunkContainsSpeech(all)
+    }
+
+    /**
+     * Fork 1.15.0: recognises the kept recording again, with [model] or (null) the configured one. The engine starts afresh:
+     * loaded models are released first, which also makes room for another large model. If the first attempt ran but found
+     * no words, the second one drops the filters that could have hidden them (speech check, splitting at pauses).
+     */
+    fun retry(model: ModelLoader?, afterFailure: Boolean) {
+        if (kept.isEmpty() || isRecording) return
+        listener.processing()
+        val run = if (model == null) settings.modelRunConfiguration else MultiModelRunConfiguration(model, emptyMap())
+        val languages = settings.decodingConfiguration.languages
+        val decoding = settings.decodingConfiguration.let {
+            var d = if (model == null) it else it.copy(languages = languages.filter { l -> l in model.caps.supportedLanguages }.toSet().ifEmpty { languages })
+            if (!afterFailure && model == null) d = d.copy(ignoreNonSpeech = false, segmentByPauses = false, cutLongPauses = false)
+            d.copy(tier = 3)   // everything is there already: no live decoding
+        }
+        modelJob = lifecycleScope.launch {
+            withContext(Dispatchers.Default) {
+                modelManager.releaseAll()
+                deliver(recognize(kept.asFlow(), run, decoding))
             }
         }
     }

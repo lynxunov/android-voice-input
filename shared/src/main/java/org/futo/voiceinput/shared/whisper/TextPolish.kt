@@ -277,6 +277,8 @@ object Disfluency {
                 if (i + 2 * n <= tokens.size) {
                     var same = true
                     for (k in 0 until n) if (core(tokens[i + k]) != core(tokens[i + n + k]) || core(tokens[i + k]).isEmpty()) { same = false; break }
+                    // 1.15.0: digits said twice are a phone number or code ("null eins null eins"), not a stutter
+                    if (same && (0 until n).all { SpokenNumbers.isNumber(tokens[i + it]) }) same = false
                     // the first copy must not end in a sentence terminator ("Yes. Yes." stays)
                     if (same && (0 until n - 1).none { hasClauseEnd(tokens[i + it]) } && !hasClauseEnd(tokens[i + n - 1])) {
                         i += n; collapsed = true; break
@@ -816,6 +818,13 @@ object NonSpeech {
         if (c.isEmpty() || c in blank) return true
         val words = text.lowercase().split(Regex("[^\\p{L}'’]+")).filter { it.isNotEmpty() }
         return words.size >= 2 && words.all { it in interjections }
+    }
+
+    /** 1.15.0: is [text] (3+ words) a passage of [earlier]? Whisper copies its context when a part holds hardly any speech. */
+    fun isPassageOf(text: String, earlier: String): Boolean {
+        fun words(t: String) = t.lowercase().split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotEmpty() }
+        val w = words(text)
+        return w.size >= 3 && (" " + words(earlier).joinToString(" ") + " ").contains(" " + w.joinToString(" ") + " ")
     }
 
     /** Same words (case and punctuation ignored): a chunk that only repeats the one before is the model copying its context. */

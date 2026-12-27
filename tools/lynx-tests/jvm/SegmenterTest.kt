@@ -112,6 +112,13 @@ fun main() {
     ok("auto works with the gate off", autoNoGate.size == 3, "${autoNoGate.map { it.samples.size }}")
     ok("auto keeps samples", auto.sumOf { it.samples.size } <= bgPause.size && auto.sumOf { it.samples.size } > bgPause.size - 16000, "${auto.sumOf { it.samples.size }}")
 
+    // 1.15.0: quiet speech (peak -40 dBFS) is segmented like loud speech; the samples themselves are not changed
+    val low = FloatArray(a.size) { a[it] / 30f }
+    val rq = run(feed(low))
+    ok("quiet speech: same phrases", rq.map { it.samples.size } == r.map { it.samples.size }, "${rq.map { it.samples.size }}")
+    ok("quiet speech: samples untouched", rq.isNotEmpty() && rq[0].samples.maxOf { abs(it) } < 0.0101f)
+    ok("gain", detectorGain(0.5f) == 1f && detectorGain(0.1f) == 1f && abs(detectorGain(0.01f) - 10f) < 0.01f && detectorGain(0.0001f) == 32f && detectorGain(0f) == 1f)
+
     println(if (fails == 0) "segmenter ok ($total checks)" else "segmenter FAILS=$fails of $total")
     if (fails > 0) kotlin.system.exitProcess(1)
 }

@@ -205,6 +205,46 @@ val ALL_MODELS: List<ModelLoader> = listOf(
         caps = WhisperMultiCapabilities.copy(paramCount = 244),
     ),
     Nemotron600M,
+    // Fork 1.15.0: Moondream's post-trained parakeet-tdt-0.6b-v3 (CC-BY-4.0), GGUF by handy-computer. Detects the
+    // language by itself, per phrase; a language hint has no effect and it does not report what it heard.
+    ModelDownloadable(
+        id = "parakeet-ultra",
+        name = R.string.parakeet_ultra_name,
+        ggmlFile = "parakeet-ultra-Q8_0.gguf",
+        checksum = "007a59761e9258779f189df396b50d12b83bb5b79e66df4b955c230d2f2a0a59",
+        downloadUrl = "https://huggingface.co/handy-computer/parakeet-ultra-gguf/resolve/main/parakeet-ultra-Q8_0.gguf",
+        caps = ModelCapabilities(
+            supportedLanguages = setOf(
+                Language.English, Language.German, Language.Spanish, Language.French, Language.Italian,
+                Language.Portuguese, Language.Dutch, Language.Polish, Language.Russian, Language.Ukrainian,
+                Language.Bulgarian, Language.Croatian, Language.Czech, Language.Danish, Language.Estonian,
+                Language.Finnish, Language.Greek, Language.Hungarian, Language.Latvian, Language.Lithuanian,
+                Language.Maltese, Language.Romanian, Language.Slovak, Language.Slovenian, Language.Swedish,
+            ),
+            supportsLanguageDetection = true,
+            supportsPersonalDict = false,
+            supportsStreaming = false,
+            paramCount = 627,
+            reportsLanguage = false,
+        )
+    ),
+
+    // Fork 1.15.0: NVIDIA canary-180m-flash (CC-BY-4.0), GGUF by handy-computer. Small and accurate, but the language has
+    // to be known: with several enabled languages the app asks before each recording.
+    ModelDownloadable(
+        id = "canary-180m-flash",
+        name = R.string.canary_flash_name,
+        ggmlFile = "canary-180m-flash-Q8_0.gguf",
+        checksum = "f942ab746040b531a29ab78ca3afc8dc9564efd8e4c942b5541e53644be9c408",
+        downloadUrl = "https://huggingface.co/handy-computer/canary-180m-flash-gguf/resolve/main/canary-180m-flash-Q8_0.gguf",
+        caps = ModelCapabilities(
+            supportedLanguages = setOf(Language.English, Language.German, Language.Spanish, Language.French),
+            supportsLanguageDetection = false,
+            supportsPersonalDict = false,
+            supportsStreaming = false,
+            paramCount = 182,
+        )
+    ),
 
     // Spanish
     ModelDownloadable(

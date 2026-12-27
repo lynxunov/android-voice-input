@@ -134,6 +134,14 @@ class WhisperGGML(
         if (handle == 0L) null else detectedLanguageNative(handle)?.trim()?.ifBlank { null }
     }
 
+    /** Fork 1.15.0: words of the last [infer] (not live decoding) with their start in ms; empty if the engine gives no times. */
+    suspend fun lastWords(): List<Pair<Int, String>> = withContext(inferenceContext) {
+        if (handle == 0L) emptyList() else lastWordsNative(handle).orEmpty().lines().mapNotNull { l ->
+            val tab = l.indexOf('\t')
+            if (tab <= 0) null else l.substring(0, tab).toIntOrNull()?.let { it to l.substring(tab + 1) }
+        }
+    }
+
     fun cancel() {
         if(handle == 0L) return
         cancelNative(handle)
@@ -160,5 +168,6 @@ class WhisperGGML(
     private external fun stopStreamNative(handle: Long, finalize: Boolean): String?
     private external fun cancelNative(handle: Long)
     private external fun detectedLanguageNative(handle: Long): String?
+    private external fun lastWordsNative(handle: Long): String?
     private external fun closeNative(handle: Long)
 }

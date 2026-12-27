@@ -9,6 +9,7 @@ XZ_JAR=/path/to/xz-1.10.jar JSON_JAR=/path/to/org.json.jar tools/lynx-tests/jvm/
 ```
 (`XZ_JAR` = `org.tukaani:xz:1.10` from Maven Central, `JSON_JAR` = `org.json:json` – Android's built-in `org.json` for the JVM.)
 - `TextPolishTest.kt` – `TextPolish.kt`: chunk joiner (pauses inside sentences), slip-up cleanup, spoken punctuation, fuzzy dictionary, loop guard, hallucination filter.
+- `SpokenNumbersTest.kt`, `TextLanguageTest.kt` (also `PhraseGroup`/`LanguageGrouper`), `KeptAudioTest.kt` (also `SpeedPlan`) – 1.15.0.
 - `SegmenterTest.kt` – `PauseSegmenter.kt` with an energy-based stand-in detector: chunk boundaries, pause lengths, pause-button marker, vetoed chunks, 25 s limit, level gate (8 s minimum, range check).
 - `GlossaryTest.kt` – the real `GlossaryProcessor` (dictionary entries with symbols, `$`, `\`, blanks, umlauts). Compiling it also type-checks `MultiModelRunner.kt`, `PauseSegmenter.kt`, `TextPolish.kt`, `Dictionary.kt` and `ModelManager.kt` against the real shared types; Android classes come from `jvm/stubs/` (extend the stubs when those files start using more of Android).
 - `VoiceLevelTest.kt` – `VoiceLevel.kt` (recording animation follows the voice, not the total sound): quiet speech, speech over steady music, music/thumps without speech, background flag.
@@ -36,6 +37,20 @@ TRANSCRIBE_INCLUDE=/path/to/transcribe.cpp/include tools/lynx-tests/native/run_n
 - Unit test of `ends_in_loop()` (greedy-loop early stop) extracted from `app/src/main/cpp/voiceinput.cpp`.
 - With `TRANSCRIBE_INCLUDE`: clang syntax/type check of `voiceinput.cpp` against the real transcribe.cpp headers
   (Android log/sysconf headers are shimmed). Not a substitute for the NDK build.
+
+`gaps_test.cpp` (1.15.0, part of `run_native_tests.sh`): `lynx_gaps.h`, speech without words.
+
+## e2e/ – the app's real recognition path on a PC (1.15.0)
+Unchanged Kotlin + unchanged `voiceinput.cpp` + transcribe.cpp + real WebRTC detector + real model files; no Android, no microphone.
+Use this (not `sim2/`) to judge accuracy. Needs JDK, kotlinc, cmake, ninja, g++; `webrtcvad-2.0.10` source package from PyPI.
+```
+BUILD=/tmp/e2e WEBRTC_VAD=…/webrtcvad-2.0.10 KOTLINC=… COROUTINES=…/kotlinx-coroutines-core-jvm.jar JAVA_HOME=… tools/lynx-tests/e2e/build_e2e.sh
+java -Dlib=/tmp/e2e -cp /tmp/e2e/e2e.jar:$COROUTINES E2EMainKt parakeet-ultra parakeet-ultra-Q8_0.gguf clips.tsv out.tsv num=1   # options: head of E2EMain.kt
+python3 score.py clips.ref out.tsv; python3 diff.py clips.ref out.tsv      # word errors; every difference
+```
+Data (run in one work folder, FLEURS test files as described in `data_single.py`): `data_single.py N` single sentences, `data_mixed.py`
+German/English mixes, background voices and music (`SONGS=folder`), `data_pauses.py` thinking pauses at word boundaries, `data_long.py`
+50 s in one language. `group=0` = phrase by phrase as before 1.15.0. Add `KT_ONLY=1` to rebuild only the Kotlin part.
 
 ## sim2/ – pipeline simulation on real songs, dictation and real speech over music / noise (1.9.0 – 1.12.0)
 Faithful Python port of `PauseSegmenter.kt` + the segmented branch of `MultiModelRunner.kt`, with faster-whisper standing

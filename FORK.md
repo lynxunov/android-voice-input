@@ -63,6 +63,8 @@ All call sites (unpaid notices, update checks, billing, dev settings, "what's ne
   formats, index, names), `BackupArchive.kt` (archive order, checks), `DictionaryImport.kt` (import parsers + merge) – pure
   Kotlin, JVM-tested; `BackupManager.kt` (Android side: DataStore, SAF, progress). Dependency `org.tukaani:xz:1.10` (0BSD,
   listed in `license-list.html`).
+- `speed/SpeedPlan.kt`, `speed/SpeedTest.kt`, `settings/pages/SpeedTest.kt`, `assets/speedtest_{de,en}.pcm` (1.15.0): speed test.
+- `shared/.../KeptAudio.kt`, `whisper/{PhraseGroup,TextLanguage,SpokenNumbers}.kt`, `app/src/main/cpp/lynx_gaps.h` (1.15.0): pure logic, tested.
 - `settings/pages/Backup.kt` (Home → Backup & restore), `settings/pages/DictionaryImportUi.kt` (Dictionary → Import words),
   `res/drawable/archive.xml` (Feather "archive" icon, MIT like the other Feather icons).
 
@@ -104,6 +106,9 @@ All call sites (unpaid notices, update checks, billing, dev settings, "what's ne
 - `app/src/main/cpp/lynx_fd_files.c` + `lynx_fd_files.cmake` (1.13.0, included from `CMakeLists.txt` after `add_subdirectory(transcribe.cpp)`): `--wrap=fopen/stat` for libtranscribe, libggml-base, libggml so "/proc/self/fd/N" is read through the descriptor. Keep when merging upstream; if transcribe.cpp renames those targets the include stops the build with a message.
 - `shared/.../CpuThreads.kt` (1.13.0): engine threads = performance cores; `WhisperGGML.openNative(path, threads)` (JNI signature `(Ljava/lang/String;I)J` in `voiceinput.cpp`), `ModelManager` reloads a model when the count changed.
 - `shared/.../whisper/TextPolish.kt` `SpokenPunctuation` + `SpokenOptions` (1.13.0): keyword symbols and escape words.
+- `shared/.../types/ModelData.kt` (1.15.0): `ModelCapabilities.reportsLanguage`, `ModelDownloadable.downloadUrl`; `Models.kt`: `parakeet-ultra`, `canary-180m-flash`.
+- `voiceinput.cpp` (1.15.0): word times and gap filling for `parakeet`, `lastWordsNative`; `MultiModelRunner.kt`: grouped branches (`groupPhrases`).
+- `AudioRecognizer.kt`/`RecognizerView.kt` (1.15.0): `noResult`/`retry`, view `NoResult`; `ModelManager.releaseAll`.
 - `models/ModelUriStore.kt` (1.14.0): `hasPersistedReadAccess` also accepts a document inside a folder the app holds a
   persisted permission for (`isInsideTree`) – restored model files live in such a folder.
 - `app/.../theme/Theme.kt`: `withThemeSurfaces()` fills Material 3's surface-container roles for the fixed themes (1.12.0, fixes upstream's theme bug).
@@ -205,6 +210,80 @@ git submodule update --init --recursive
 - New: Dictionary page (Models → Dictionary): words per language / all languages with per-language exclusions, linked spellings across languages, and blocklist (words/phrases, case-insensitive, whole-word). Old plain-text dictionary is imported once. Stored as JSON in `lynx_dictionary_v2`.
 - Workaround: compose view invalidated when recording starts (first keyboard open looked frozen until touched; cause unconfirmed).
 - Not yet: language-ID model, same-language merging, spoken punctuation.
+
+## 1.15.0-lynx – Parakeet Ultra, whole sentences, quiet speech, retry, speed test, numbers
+
+**How it was measured (new).** `tools/lynx-tests/e2e/` runs the app's own recognition path on a PC: the unchanged Kotlin code
+(MultiModelRunner, PauseSegmenter, TextPolish), the unchanged `voiceinput.cpp`, transcribe.cpp at the submodule's commit, the real
+WebRTC detector and the real model files. Earlier versions were tuned with a stand-in (faster-whisper + Python port).
+Speech: FLEURS test set (read sentences, German + English); numbers are word error rates in %, lower is better.
+| Test (recordings) | Whisper 244 before | Whisper 244 now | Whisper 74 before → now | Parakeet Ultra now |
+|---|---|---|---|---|
+| single sentences, German (40) | 10.9 | 11.1 | – | **5.5** |
+| single sentences, English (40) | 9.6 | 9.6 | – | **6.9** |
+| one sentence with two thinking pauses (28) | 17.8 | **11.6** | 26.6 → **19.9** | **8.3** |
+| ~50 s in one language (6) | 16.8 | **7.5** | 46.6 → **15.6** | **4.2** |
+| German/English mixed, pauses between (20) | 9.6 | 10.6 | 22.0 → 22.5 | **5.2** |
+| German/English mixed, no pause between (16) | – | – | – | **6.1** (11.8 without gap filling) |
+| background voices / music, 5 and 10 dB (40) | 25.5 | **22.0** | – | **10.1** |
+
+Mixed with Whisper 244: the difference is one phrase of one recording whose language is now misjudged; no real change either way.
+Mixed at -40 dBFS peak (8 recordings, Ultra): 68.2 before the quiet-speech fix, 6.0 after. Canary: 7.2 on the 50 s recordings, 9.3 with
+thinking pauses. English models for comparison: asr4all M-56 16.3 on the 40 English sentences (it spells numbers out, which counts
+as errors). Small samples: differences of about one point are chance. Read speech, not dictation; your own numbers will differ.
+Speed on the test PC (2 threads, 5 sentences), seconds per 10 s of speech: Canary 1.4, Ultra Q8_0 2.0, Ultra Q4_K_M 2.8, Whisper 244 2.9.
+A phone behaves differently – that is what the speed test is for.
+
+**Accuracy**
+- *Whole sentences* (`PhraseGroup.kt`, Advanced → "Recognise whole sentences", on). With several languages every phrase between two
+  pauses was recognised on its own; a thinking pause in the middle of a sentence cost its context. Now phrases of the same language
+  go to the engine together, up to 25 s; a group ends at a change of language, a break of 3 s, or a pause of 0.7 s after 12 s.
+  Whisper: the language of each phrase is found first (one encoder pass, mostly while you still talk; "bail languages" of the
+  engine); a phrase under 2 s that differs from both neighbours goes along with them. Price: text appears in larger steps.
+- *Long recordings in one language* now use the same path. Before, the engine cut them every 30 s, mid-word, and Whisper lost whole
+  sentences at the seams. If a group comes back with far too little text for its length (< 9 letters per second), its phrases are
+  recognised one by one and the longer result is kept.
+- *Copied context*: Whisper can repeat an earlier sentence when a part holds hardly any speech. A text that is word for word a passage of
+  the context is decoded again without context, so real repetitions stay.
+- *Quiet speech was thrown away.* The speech detector has a fixed idea of loudness: phrases peaking at -30 dBFS were judged "no
+  speech" in 23 % of the cases, at -40 dBFS always, and with "Ignore non-speech" on they were dropped. Quiet audio is now raised
+  for the detector (not for the engine) to -20 dBFS, by at most 30 dB (`detectorGain`). Quiet noises pass more often than before
+  (52 % instead of 14 % at -30 dBFS; loud ones 81 % as before) – the engine then mostly writes nothing for them.
+- *Parakeet falls silent after a change of language without a pause* – whole sentences missing, no error. `lynx_gaps.h` finds
+  stretches with speech but without words (word times from the engine) and decodes them again on their own. "<unk>" (Parakeet's
+  brackets) is removed.
+- *Repeated digits* ("null eins null eins") were taken for a stutter and shortened; fixed in `Disfluency`.
+
+**New models** (Model Manager; nothing is bundled, "Download" opens the browser). Both run on the engine as it is.
+- *Parakeet Ultra-627*: `parakeet-ultra-Q8_0.gguf`, 740 MB, 25 languages, finds the language itself, CC-BY-4.0. No live text. The smaller
+  Q4_K_M file (486 MB) also works in this slot (the checksum note will say it is a different file); same errors on German here.
+  Personal dictionary: only the corrections afterwards ("heard as", near misses), no hints to the model. The language is read
+  from the text (`TextLanguage.kt`). An English/Spanish model of its own is not loaded beside it, it would never be used.
+- *Canary Flash-182*: `canary-180m-flash-Q8_0.gguf`, 218 MB, English, German, Spanish, French, CC-BY-4.0. Has to be told the language: with
+  several enabled languages the app asks before each recording.
+
+**Recording kept for another try** (`KeptAudio.kt`, `AudioRecognizer.retry`). If the engine fails, or finds no words although speech was
+heard, the window stays: Try again / another model with a file / Discard. Before, an engine failure closed the window without
+a word. In memory only (16-bit, up to 20 minutes), overwritten and freed after success, on Discard, on closing, or after 3 minutes.
+A retry releases all loaded models first; after "no words" it runs without the speech filter and without splitting.
+
+**Speed test** (Advanced → Speed test; `speed/`). Recognises a bundled sentence (FLEURS, CC-BY-4.0, two clips of 9–10 s) with each
+ticked model and 2/4/6/8 threads, twice each; shows seconds per 10 s of speech, memory, loading time, the text, and offers the best
+thread count (the fewest within 5 % of the fastest).
+
+**Numbers as digits** (`SpokenNumbers.kt`, Advanced, on; German and English). Times (19:15 Uhr, 5:30 pm), prices (22,50 €, $22.50), decimals, dates (3. Mai,
+May 3rd), years, 13 and above, 1–12 before units and after "Seite", "page", …; four or more single digits become a code. "ein"/"one"
+never; counting stays. 697 real sentences: 11 changed, all correctly. All numbers 1–99 999 written as one German word are covered by a test.
+
+**Removed**: the "Use beam search" switch – nothing reads it, neither here nor upstream.
+
+**Not done / open**: Cohere Transcribe 2 Nano (does not load with this engine version); the submodule bump to 2763a3e is now optional
+in every case (its fix concerns single runs over 30 s, which no longer happen); streaming models (asr4all, Nemotron) are unchanged.
+
+Version 1.15.0-lynx (versionCode 51). Checks: JVM (200 text, 84 numbers, 31 language/groups, 23 kept audio + speed plan, 36 segmenter, 13 voice level, 11
+CPU threads, 31 glossary, 105 backup), Android type-check, native checks (+ 15 for speech gaps), fd-load host test, full Gradle
+`assembleFDroidDebug` + lint (0 errors), screenshot tests record + verify (new: retry window, speed test page), end-to-end runs above.
+Not verifiable here: speed, memory and heat on the phone; the microphone path of the retry window.
 
 ## 1.14.0-lynx – backup & restore, dictionary import
 

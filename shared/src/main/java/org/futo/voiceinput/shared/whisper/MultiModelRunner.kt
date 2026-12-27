@@ -62,6 +62,10 @@ data class DecodingConfiguration(
     val spokenSymbols: Boolean = false,
     val spokenKeywords: List<String> = listOf("command"),
     val spokenEscapes: List<String> = SpokenOptions.DEFAULT_ESCAPES,
+    /** Fork 1.15.0: number words -> digits (German, English). */
+    val spokenNumbers: Boolean = false,
+    /** Fork 1.15.0: phrases of one language are recognised together (whole sentences) instead of one by one. */
+    val groupPhrases: Boolean = true,
     /** Fork: dictionary terms also fix near-miss spellings. */
     val fuzzyDictionary: Boolean = true,
 )
@@ -232,6 +236,7 @@ class MultiModelRunner(
         // After the last chunk is joined: slip-ups, spoken punctuation, typography.
         fun finish(text: String, lang: String?): String {
             var t = Disfluency.clean(text, lang, decodingConfiguration.cleanupLevel)
+            if (decodingConfiguration.spokenNumbers) t = SpokenNumbers.apply(t, if (lang != null) listOf(lang) else languageCodes)
             if (decodingConfiguration.spokenPunctuation || decodingConfiguration.spokenSymbols) t = SpokenPunctuation.apply(t, SpokenOptions(
                 punctuation = decodingConfiguration.spokenPunctuation,
                 symbols = decodingConfiguration.spokenSymbols,
@@ -284,14 +289,20 @@ class MultiModelRunner(
 
         val caps = runConfiguration.primaryModel.caps
         val speechFilter: ((FloatArray) -> Boolean)? = if (decodingConfiguration.ignoreNonSpeech) ::chunkContainsSpeech else null
-        val segmented = decodingConfiguration.segmentByPauses &&
-                allowedLanguages.size > 1 &&
-                caps.supportsLanguageDetection &&
-                !caps.supportsStreaming
+        // Fork 1.15.0: also with one language (cut at pauses, sentences kept together). The engine cuts longer recordings
+        // every 30 s, in the middle of a word; and what was said so far is recognised while the user is still talking.
+        val segmented = !caps.supportsStreaming && (
+                decodingConfiguration.segmentByPauses && allowedLanguages.size > 1 && caps.supportsLanguageDetection ||
+                decodingConfiguration.groupPhrases && (allowedLanguages.size == 1 || !caps.reportsLanguage))
+
+        // Fork 1.15.0: Parakeet knows the language but does not report it; the text tells
+        fun languageFromText(text: String): String? = TextLanguage.guess(text, languageCodes)
+            ?.also { code -> getLanguageFromWhisperString(code)?.let { callback.languageDetected(it) } }
 
         // Result of the one-language path: language known from the engine (or the only enabled one).
         suspend fun classicFinish(raw: String): String {
-            val lang = singleLang ?: try { primaryModel.detectedLanguage() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { null }
+            val lang = singleLang ?: if (!caps.reportsLanguage) languageFromText(raw)
+                else try { primaryModel.detectedLanguage() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { null }
             val text = clean(if (Hallucinations.isHallucination(raw)) "" else raw, lang)
             return if (NonSpeech.isBlank(text)) "" else finish(text, lang)
         }
@@ -319,6 +330,79 @@ class MultiModelRunner(
             val fix = decodingConfiguration.pauseSentenceFix
             var pending: TimedChunk? = null
             var count = 0
+
+            // Clean-up of one piece of text; adds it to the result unless it is only what models say to noise.
+            fun accept(text: String, detected: String?, samples: Int, gapBeforeMs: Int) {
+                val lang = detected?.takeIf { it in languageCodes }
+                var t = collapseRepeat(text.trim())
+                if (Hallucinations.isHallucination(t)) t = ""
+                t = clean(t, lang)
+                // A lone "you" / "♪" / interjection is what the model says for music or noise; kept, it would also
+                // become context for every later chunk and drag them towards the same output. A chunk that only
+                // repeats the previous one is the model copying that context.
+                if (t.isBlank() || NonSpeech.isBlank(t) || texts.lastOrNull()?.let { NonSpeech.sameWords(it.text, t) } == true) return
+                val item = ChunkText(t, lang, gapBeforeMs)
+                texts.add(item)
+                if (NonSpeech.isGoodContext(t, samples / 16000f)) contextTexts.add(item)
+            }
+
+            // Fork 1.15.0, models that follow the language themselves (Parakeet): several phrases in one go, see PhraseGroup.
+            suspend fun runGroup(group: PhraseGroup, part: Int, total: Int) {
+                callback.updateStatus(InferenceState.Encoding)
+                callback.progress(part, total)
+                suspend fun decode(audio: FloatArray) = primaryModel.infer(oneShot(audio), glossary.compiledWords, chunkLanguages, arrayOf(), { }, tier = 3)
+                fun show() = callback.partialResult(clean(ChunkJoiner.join(texts, fix)))
+                val text = decode(group.audio())
+                if (group.phrases.size > 1) {
+                    val phrases = group.textOfPhrases(primaryModel.lastWords())
+                    if (TextLanguage.mixed(phrases, languageCodes)) {
+                        for (run in group.languageRuns(phrases, languageCodes)) {
+                            val audio = group.audio(run.first, run.last + 1)
+                            val t = decode(audio)
+                            accept(t, languageFromText(t), audio.size, group.phrases[run.first].gapBeforeMs)
+                        }
+                        return show()
+                    }
+                }
+                accept(text, languageFromText(text), group.samples, group.gapBeforeMs)
+                show()
+            }
+
+            // Fork 1.15.0, Whisper: the language of a phrase without its text. "Bail" languages make the engine stop as soon
+            // as it knows the language, which costs one encoder pass; it mostly happens while the user is still talking.
+            suspend fun languageOf(chunk: TimedChunk): String? = singleLang ?: try {
+                callback.updateStatus(InferenceState.DecodingLanguage)
+                primaryModel.infer(oneShot(chunk.samples), "", chunkLanguages, chunkLanguages, { }, tier = 3)
+                primaryModel.detectedLanguage()
+            } catch (e: BailLanguageException) { e.language }
+
+            // Fork 1.15.0, Whisper: phrases of one language in one go.
+            suspend fun runSameLanguage(group: PhraseGroup, lang: String?, part: Int, total: Int) {
+                callback.updateStatus(InferenceState.Encoding)
+                callback.progress(part, total)
+                val shown = { partial: String -> callback.partialResult(clean(ChunkJoiner.join(texts + ChunkText(partial, lang, group.gapBeforeMs), fix))) }
+                val own = lang?.let { getLanguageFromWhisperString(it) }
+                    ?.let { runConfiguration.languageSpecificModels[it] }?.takeIf { it != runConfiguration.primaryModel && decodingConfiguration.perLanguageModelsInMixed }
+                val context = if (decodingConfiguration.useChunkContext && contextTexts.isNotEmpty()) ChunkJoiner.context(contextTexts, fix) else ""
+                val prompt = if (context.isNotEmpty()) glossary.compiledWords + "\u0001" + context else glossary.compiledWords
+                if (own != null) callback.updateStatus(InferenceState.SwitchingModel)
+                val model = if (own != null) modelManager.obtainModel(own) else primaryModel
+                suspend fun decode(audio: FloatArray, with: String = prompt) = model.infer(oneShot(audio), with, if (lang != null) arrayOf(lang) else chunkLanguages, arrayOf(), shown, tier = 3)
+                var text = decode(group.audio())
+                // Something said before, word for word: really repeated, or copied from the context? Without context it shows.
+                if (context.isNotEmpty() && NonSpeech.isPassageOf(text, context)) text = decode(group.audio(), glossary.compiledWords)
+                if (group.looksCutShort(text)) {
+                    // sentences are missing: phrase by phrase; whichever attempt has clearly more text wins
+                    val parts = group.phrases.map { ChunkText(decode(it.samples).trim(), lang, it.gapBeforeMs) }
+                    if (parts.sumOf { it.text.length } > text.length * 1.3) {
+                        for ((i, p) in parts.withIndex()) accept(p.text, lang, group.phrases[i].samples.size, p.gapBeforeMs)
+                        return callback.partialResult(clean(ChunkJoiner.join(texts, fix)))
+                    }
+                }
+                lang?.let { getLanguageFromWhisperString(it) }?.let { callback.languageDetected(it) }
+                accept(text, lang, group.samples, group.gapBeforeMs)
+                callback.partialResult(clean(ChunkJoiner.join(texts, fix)))
+            }
 
             suspend fun runChunk(chunk: TimedChunk, part: Int, total: Int) {
                 val shown = { partial: String ->
@@ -353,19 +437,9 @@ class MultiModelRunner(
                         tier = 3,
                     )
                 }
-                val detected = primaryModel.detectedLanguage()
-                detected?.let { getLanguageFromWhisperString(it) }?.let { callback.languageDetected(it) }
-                val lang = detected?.takeIf { it in languageCodes }
-                var t = collapseRepeat(text.trim())
-                if (Hallucinations.isHallucination(t)) t = ""
-                t = clean(t, lang)
-                // A lone "you" / "♪" / interjection is what the model says for music or noise; kept, it would also
-                // become context for every later chunk and drag them towards the same output. A chunk that only
-                // repeats the previous one is the model copying that context.
-                if (t.isBlank() || NonSpeech.isBlank(t) || texts.lastOrNull()?.let { NonSpeech.sameWords(it.text, t) } == true) return
-                val item = ChunkText(t, lang, chunk.gapBeforeMs)
-                texts.add(item)
-                if (NonSpeech.isGoodContext(t, chunk.samples.size / 16000f)) contextTexts.add(item)
+                val detected = if (!caps.reportsLanguage) languageFromText(text) else primaryModel.detectedLanguage()
+                    ?.also { code -> getLanguageFromWhisperString(code)?.let { callback.languageDetected(it) } }
+                accept(text, detected, chunk.samples.size, chunk.gapBeforeMs)
             }
 
             // Producer cuts chunks as audio arrives; consumer transcribes them in order. After the user
@@ -378,7 +452,29 @@ class MultiModelRunner(
                         backgroundGapMs = decodingConfiguration.pauseGapBackgroundMs).collect { produced++; chunks.send(it) }
                 } finally { chunks.close() }
             }
-            for (chunk in chunks) {
+            if (decodingConfiguration.groupPhrases && !caps.reportsLanguage) {
+                var group: PhraseGroup? = null
+                var groups = 0
+                for (chunk in chunks) {
+                    count++
+                    val g = group
+                    if (g == null) group = PhraseGroup(chunk)
+                    else if (!g.endsBefore(chunk)) g.add(chunk)
+                    else { groups++; group = PhraseGroup(chunk); runGroup(g, groups, groups + 1) }
+                }
+                group?.let { runGroup(it, groups + 1, groups + 1) }
+            } else if (decodingConfiguration.groupPhrases) {
+                val grouper = LanguageGrouper()
+                var groups = 0
+                for (chunk in chunks) {
+                    count++
+                    if (count == 1) { pending = chunk; continue }   // a recording without a pause takes the classic path below
+                    pending?.let { grouper.add(it, languageOf(it)); pending = null }
+                    for (g in grouper.add(chunk, languageOf(chunk))) { groups++; runSameLanguage(g.first, g.second, groups, groups + 1) }
+                }
+                val rest = grouper.finish()
+                for ((i, g) in rest.withIndex()) runSameLanguage(g.first, g.second, groups + i + 1, groups + rest.size)
+            } else for (chunk in chunks) {
                 count++
                 when (count) {
                     1 -> pending = chunk
@@ -388,9 +484,9 @@ class MultiModelRunner(
             }
             producer.join()
 
-            when (count) {
-                0 -> classicFinish(classic(emptyFlow()))
-                1 -> classicFinish(classic(oneShot(pending!!.samples)))
+            when {
+                count == 0 -> classicFinish(classic(emptyFlow()))
+                count == 1 && pending != null -> classicFinish(classic(oneShot(pending!!.samples)))
                 else -> {
                     val langs = texts.mapNotNull { it.lang }.distinct()
                     finish(ChunkJoiner.join(texts, fix), langs.singleOrNull())

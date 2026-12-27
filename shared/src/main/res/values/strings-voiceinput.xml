@@ -56,6 +56,8 @@
 
     <string name="parakeet_110m_name">Parakeet TDT-110</string>
     <string name="parakeet_unified_en_name">Parakeet Unified-600</string>
+    <string name="canary_flash_name">Canary Flash-182 (EN DE ES FR)</string>
+    <string name="parakeet_ultra_name">Parakeet Ultra-627</string>
     <string name="nemotron_streaming_name">Nemotron Multilingual-600</string>
     <string name="nemotron_en_streaming_name">Nemotron EN-600</string>
     <string name="moonshine_streaming_small_name">Moonshine EN-100</string>
@@ -77,4 +79,12 @@
          usually the fix is to re-download the model and re-import it. For example this may happen
          when the model is imported before the file is finished downloading -->
     <string name="model_load_error">Error loading model, it may be corrupted</string>
+
+    <!-- 1.15.0: no text, recording kept in memory -->
+    <string name="lynx_no_result_failed">Recognition did not work</string>
+    <string name="lynx_no_result_empty">No words recognised</string>
+    <string name="lynx_no_result_kept">Your recording (%1$s) stays in memory for 3 minutes.</string>
+    <string name="lynx_no_result_again">Try again</string>
+    <string name="lynx_no_result_discard">Discard</string>
+    <string name="lynx_no_result_other">Or with another model:</string>
 </resources>
