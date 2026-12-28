@@ -1,0 +1,6 @@
+Le café était fermé. Ça coûte 5 EUR - naïve façade.
+The quick brown fox jumps over the lazy dog.
+Testing indexing and searching in gedit: running, jumping.
+user@example and admin@host
+	Tabbed line with \n literal
+Été été ÉTÉ

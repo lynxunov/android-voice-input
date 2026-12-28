@@ -1,0 +1,49 @@
+PASS 13.08:1 (min 4.5) window text: fg #e4e1f1 on bg #1e1c26
+PASS 14.06:1 (min 4.5) header bar / tab strip text: fg #e4e1f1 on bg_alt #17151e
+PASS  7.63:1 (min 4.5) inactive tab text: fg_dim #aaa5c2 on bg_alt #17151e
+PASS 12.48:1 (min 4.5) editor text: fg #e4e1f1 on base #22202b
+PASS 11.35:1 (min 4.5) editor text on current line: fg #e4e1f1 on current_line #2a2735
+PASS  8.99:1 (min 4.5) selected text: sel_fg #ffffff on sel_bg #4c4178
+PASS  5.10:1 (min 4.5) line numbers: line_num_fg #8f8aa9 on line_num_bg #1e1c26
+PASS  5.39:1 (min 4.5) comments: comment #9792b0 on base #22202b
+PASS  9.98:1 (min 4.5) strings: string #a3d9aa on base #22202b
+PASS  8.31:1 (min 4.5) keywords: keyword #c8adff on base #22202b
+PASS  9.52:1 (min 4.5) types: type #84d3e8 on base #22202b
+PASS  9.17:1 (min 4.5) constants: constant #f3b886 on base #22202b
+PASS  8.37:1 (min 4.5) functions: function #93bdff on base #22202b
+PASS  7.99:1 (min 4.5) preprocessor: preproc #e8a0d9 on base #22202b
+PASS  6.43:1 (min 4.5) errors: error_fg #ff9696 on error_bg #4a2230
+PASS 10.52:1 (min 4.5) notes: note_fg #15131c on note_bg #f3b886
+PASS 11.39:1 (min 4.5) search matches: search_fg #15131c on search_bg #e6c97a
+PASS  7.63:1 (min 4.5) matching brackets: bracket_fg #ffffff on bracket_bg #574a8a
+PASS 10.50:1 (min 4.5) markdown headings: md_heading #d6caff on base #22202b
+PASS  8.37:1 (min 4.5) markdown links: md_link #93bdff on base #22202b
+PASS  9.96:1 (min 4.5) markdown code: md_code_fg #f2d6aa on md_code_bg #2d2a3a
+PASS  7.99:1 (min 4.5) markdown quotes: md_quote #b9b3d4 on base #22202b
+PASS  6.77:1 (min 4.5) markdown raw html: md_rawhtml #aaa5c2 on base #22202b
+PASS  7.68:1 (min 4.5) markdown blocked links: md_blocked #ff9696 on base #22202b
+PASS  6.77:1 (min 4.5) markdown image captions: md_caption #aaa5c2 on base #22202b
+PASS  7.16:1 (min 4.5) suggested-action buttons: accent_fg #15131c on accent #a993f5
+PASS  9.11:1 (min 4.5) info bar text: fg #e4e1f1 on accent_dim #3b3356
+PASS 10.46:1 (min 4.5) error bar text: fg #e4e1f1 on error_bg #4a2230
+PASS 13.08:1 (min 4.5) button text: fg #e4e1f1 on bg #1e1c26
+PASS  6.77:1 (min 4.5) large-view status text: fg_dim #aaa5c2 on base #22202b
+PASS  7.04:1 (min 3.0) active tab indicator: accent #a993f5 on bg_alt #17151e
+PASS  3.12:1 (min 3.0) entry / button borders: border_strong #6f6a86 on base #22202b
+PASS 10.65:1 (min 3.0) text cursor: cursor #d6ccff on base #22202b
+PASS  3.12:1 (min 3.0) markdown rule: md_hr #6f6a86 on base #22202b
+PASS 16.96:1 (min 4.5) [system-light] md_heading #1c1b29 on #ffffff
+PASS  6.29:1 (min 4.5) [system-light] md_link #1a5fb4 on #ffffff
+PASS  8.31:1 (min 4.5) [system-light] md_quote #4f4c5e on #ffffff
+PASS  6.58:1 (min 4.5) [system-light] md_rawhtml #5e5c64 on #ffffff
+PASS  7.46:1 (min 4.5) [system-light] md_blocked #a51d2d on #ffffff
+PASS  6.58:1 (min 4.5) [system-light] md_caption #5e5c64 on #ffffff
+PASS 11.40:1 (min 4.5) [system-light] md_code_fg on md_code_bg
+PASS 16.67:1 (min 4.5) [system-dark] md_heading #ffffff on #1e1e1e
+PASS  8.93:1 (min 4.5) [system-dark] md_link #99c1f1 on #1e1e1e
+PASS  9.15:1 (min 4.5) [system-dark] md_quote #c0bfc8 on #1e1e1e
+PASS  9.07:1 (min 4.5) [system-dark] md_rawhtml #c0bfbc on #1e1e1e
+PASS  6.56:1 (min 4.5) [system-dark] md_blocked #ff7b63 on #1e1e1e
+PASS  9.07:1 (min 4.5) [system-dark] md_caption #c0bfbc on #1e1e1e
+PASS  8.97:1 (min 4.5) [system-dark] md_code_fg on md_code_bg
+CONTRAST PASS

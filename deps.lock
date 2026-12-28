@@ -1,0 +1,27 @@
+# gedit-obsidianite pinned dependencies.
+# Every tarball is verified before use: sha256 below, and (as obtained here)
+# sha512 against the GPG-signed Ubuntu archive index (InRelease → Sources.xz).
+# Columns: name  version  sha256  url  [patches]
+# The gedit-obsidianite source itself is derived from the gedit 51.1 tag
+# (tag tarball directory gedit-51.1-76b8d9ad35c1daf402d2aae04d1b16e7455fc091).
+#
+name                    version          sha256                                                            url
+gedit-upstream          51.1             219e667083b898accfbc262f918f52eebb75595db1782c06a2963cb67223d6e1  http://archive.ubuntu.com/ubuntu/pool/universe/g/gedit/gedit_51.1.orig.tar.gz
+libgedit-amtk           5.11.0           782e9d46acc40da5105a8388e7dd74b9d0dfcae363b14dfb33f3039e370718ad  http://archive.ubuntu.com/ubuntu/pool/universe/libg/libgedit-amtk/libgedit-amtk_5.11.0.orig.tar.gz
+libgedit-gfls           0.5.0            00c35e078cd2b1a0053526c7eac80338b4532284ec1e1c0e53e666d370abdeed  http://archive.ubuntu.com/ubuntu/pool/universe/libg/libgedit-gfls/libgedit-gfls_0.5.0.orig.tar.gz
+libgedit-gtksourceview  299.8.0          b00639733837a1b93779c02999ad9ef51122a11677ef703df7d58aa89ff13204  http://archive.ubuntu.com/ubuntu/pool/universe/libg/libgedit-gtksourceview/libgedit-gtksourceview_299.8.0.orig.tar.gz
+libgedit-tepl           6.15.0           0d0a74822878959bb5a2e419ac97531fd4b781abf19fc6d0a02063b5fe426b62  http://archive.ubuntu.com/ubuntu/pool/universe/libg/libgedit-tepl/libgedit-tepl_6.15.0.orig.tar.gz
+glib                    2.80.0           8228a92f92a412160b139ae68b6345bd28f24434a7b5af150ebe21ff587a561d  http://archive.ubuntu.com/ubuntu/pool/main/g/glib2.0/glib2.0_2.80.0.orig.tar.xz
+meson                   1.12.1           ab0a6ca09f8ef70c564c8241fb5a23957886a0b53fb58412b5e07eaf07dba743  https://files.pythonhosted.org/packages/f9/c9/8c9983f4f3d9c4e22fd76bcf8cd053e4472aefae45fd044669b6daa34b53/meson-1.12.1.tar.gz
+cmark-gfm               0.29.0.gfm.13    5abc61798ebd9de5660bc076443c07abad2b8d15dbc11094a3a79644b8ad243a  http://archive.ubuntu.com/ubuntu/pool/universe/c/cmark-gfm/cmark-gfm_0.29.0.gfm.13.orig.tar.gz  deps/patches/cmark-gfm-0.29.0.gfm.13-autolink-ptrdiff.patch
+#
+# glib: built into the prefix only when the system GLib is older than 2.78
+#   (gedit 51.1 needs >= 2.76, libgedit-gfls >= 2.78; Ubuntu 22.04 / Zorin OS 17
+#   ship 2.72). Verified like the others (noble Sources, sha512 1514d62a…e143).
+# meson: build tool, always used from the prefix (libgedit-* need >= 0.64, GLib
+#   2.80 >= 1.2; Ubuntu 22.04 ships 0.61). sha256 from PyPI (sdist).
+#
+# System packages (Ubuntu 24.04 "noble"; versions used for this build):
+#   gtk+-3.0 3.24.41, glib 2.80.0, libpeas-1.0 1.36.0, gspell-1 1.12.2,
+#   libhandy-1 1.8.3, libxml2 2.9.14, icu 74.2, gsettings-desktop-schemas 46.1
+#   (exact versions recorded in audit/sbom.cdx.json)

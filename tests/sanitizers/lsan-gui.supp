@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# LeakSanitizer suppressions for the GUI test suite only: one-time and
+# cache allocations of the toolkit stack (type classes, font caches, style
+# contexts, accessibility bridge). The non-GUI suite runs without them.
+leak:libfontconfig
+leak:libpango
+leak:libpangoft2
+leak:libpangocairo
+leak:libgtk-3
+leak:libgdk-3
+leak:libharfbuzz
+leak:libcairo
+leak:libatk
+leak:libatk-bridge
+leak:libatspi
+leak:libdbus
+leak:libgdk_pixbuf
+leak:libhandy
+leak:libgedit-gtksourceview
+leak:libgedit-tepl
+leak:libgedit-amtk
+leak:libgedit-gfls
+leak:libxml2
+leak:libicu
+leak:libX11
+leak:libxkbcommon
+leak:libepoxy

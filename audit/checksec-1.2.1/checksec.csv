@@ -1,0 +1,15 @@
+Full RELRO,Canary found,NX enabled,PIE enabled,No RPATH,RUNPATH,Symbols,No,0,0,/home/claude/build-release/gedit/gedit-obsidianite
+Full RELRO,Canary found,NX enabled,DSO,No RPATH,RUNPATH,Symbols,Yes,4,11,/home/claude/build-release/gedit/libgedit-51.so
+Full RELRO,Canary found,NX enabled,DSO,No RPATH,RUNPATH,Symbols,No,0,0,/home/claude/build-release/plugins/bookmarks/libbookmarks.so
+Full RELRO,Canary found,NX enabled,DSO,No RPATH,RUNPATH,Symbols,No,0,0,/home/claude/build-release/plugins/codecomment/libcodecomment.so
+Full RELRO,Canary found,NX enabled,DSO,No RPATH,RUNPATH,Symbols,No,0,0,/home/claude/build-release/plugins/docinfo/libdocinfo.so
+Full RELRO,Canary found,NX enabled,DSO,No RPATH,RUNPATH,Symbols,No,0,0,/home/claude/build-release/plugins/drawspaces/libdrawspaces.so
+Full RELRO,Canary found,NX enabled,DSO,No RPATH,RUNPATH,Symbols,No,0,0,/home/claude/build-release/plugins/filebrowser/libfilebrowser.so
+Full RELRO,Canary found,NX enabled,DSO,No RPATH,RUNPATH,Symbols,No,0,0,/home/claude/build-release/plugins/modelines/libmodelines.so
+Full RELRO,Canary found,NX enabled,DSO,No RPATH,RUNPATH,Symbols,No,0,0,/home/claude/build-release/plugins/quickhighlight/libquickhighlight.so
+Full RELRO,Canary found,NX enabled,DSO,No RPATH,RUNPATH,Symbols,No,0,0,/home/claude/build-release/plugins/smartspaces/libsmartspaces.so
+Full RELRO,Canary found,NX enabled,DSO,No RPATH,RUNPATH,Symbols,No,0,0,/home/claude/build-release/plugins/sort/libsort.so
+Full RELRO,Canary found,NX enabled,DSO,No RPATH,RUNPATH,Symbols,No,0,0,/home/claude/build-release/plugins/spell/libspell.so
+Full RELRO,Canary found,NX enabled,DSO,No RPATH,RUNPATH,Symbols,No,0,0,/home/claude/build-release/plugins/textsize/libtextsize.so
+Full RELRO,Canary found,NX enabled,DSO,No RPATH,RUNPATH,Symbols,No,0,0,/home/claude/build-release/plugins/time/libtime.so
+Full RELRO,Canary found,NX enabled,DSO,No RPATH,RUNPATH,Symbols,No,0,0,/home/claude/build-release/plugins/wordcompletion/libwordcompletion.so

@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright 2014 Paolo Borelli <pborelli@gnome.org> -->
+<component type="desktop-application">
+  <id>org.example.GeditObsidianite.desktop</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-2.0-or-later</project_license>
+  <name>ledit</name>
+  <summary>Private, general-purpose text editor</summary>
+  <description>
+    <p>
+      An unofficial fork of the gedit 51.1 text editor. It keeps the upstream
+      features and adds a Markdown live preview, a read-only mode for very
+      large files, and an optional dark theme.
+    </p>
+    <p>
+      It contains no telemetry, no update checks, no crash upload and no
+      analytics. It only accesses the network when you open a remote location
+      yourself.
+    </p>
+  </description>
+  <url type="homepage">https://example.org/ledit</url>
+  <developer id="org.example">
+    <name>The ledit contributors</name>
+  </developer>
+  <launchable type="desktop-id">org.example.GeditObsidianite.desktop</launchable>
+  <translation type="gettext">ledit</translation>
+  <content_rating type="oars-1.1" />
+  <branding>
+    <color type="primary" scheme_preference="light">#c9c3e6</color>
+    <color type="primary" scheme_preference="dark">#2b2838</color>
+  </branding>
+  <releases>
+    <release version="1.6.0" date="2026-12-28">
+      <description>
+        <p>Very large files open in a fast viewer that now lets you select text with the mouse or keyboard and copy it, scrolls sideways and shows the language; it indexes and searches several times faster (about 10 GB/s on two cores). Two new theme variants, Obsidianite Midnight (very dark) and Obsidianite OLED Black (true black), and higher-contrast text and code colors. A setting chooses the type of new documents (for example Markdown). Tables in quotes are drawn as tables, and long notes use less memory while you type.</p>
+      </description>
+    </release>
+    <release version="1.5.0" date="2026-12-26">
+      <description>
+        <p>Faster: Markdown documents open about twice as fast, and long ones stay responsive while you type (the preview is computed in the background). Very large files show syntax highlighting. More Obsidian syntax: alternative task states, inline footnotes, block identifiers, e-mail links; emphasis edge cases fixed.</p>
+      </description>
+    </release>
+    <release version="1.4.0" date="2026-12-26">
+      <description>
+        <p>The application is now called ledit ("Let's edit"). The command is ledit; gedit-obsidianite still works, and your settings, configuration and document metadata are kept. New vector logos: the dark logo is shown on dark desktops and windows, the light logo on light ones, each drawn to be readable there, rendered at every size from the drawings.</p>
+      </description>
+    </release>
+    <release version="1.3.3" date="2026-12-26">
+      <description>
+        <p>Crisper, more contrasted application icon in small sizes, especially in GNOME panels and taskbars, which show it at 18 pixels.</p>
+      </description>
+    </release>
+    <release version="1.3.2" date="2026-12-26">
+      <description>
+        <p>Sharp application icon at every size: the icon is installed as images for every standard size (16 to 512 pixels) instead of a scalable file that panels shrank with jagged edges.</p>
+      </description>
+    </release>
+    <release version="1.3.1" date="2026-12-26">
+      <description>
+        <p>Sharper small icons in taskbars and panels: the 16 to 48 px icons are cut closer to the drawing and redrawn from the full-resolution logo, and the window is matched to its launcher more reliably.</p>
+      </description>
+    </release>
+    <release version="1.3.0" date="2026-12-23">
+      <description>
+        <p>Tables are edited in place: a cursor in a table keeps it drawn and edits its cells (Tab, Enter and the arrow keys move between cells, Tab in the last cell adds a row). Markdown across lines (bold, italic, strikethrough, links, highlights, comments) is shown as in Obsidian, as are colored highlights, "***bold italic***" and single tildes. Smoother scrolling of long Markdown notes and of the large-file view, readable info bars, word completion in the right window, and the launcher icon follows the desktop's dark or light mode.</p>
+      </description>
+    </release>
+    <release version="1.2.1" date="2026-12-14">
+      <description>
+        <p>A light logo for dark windows; notes such as "[BUG/ISSUE]: text" at the start of a line are shown as in Obsidian.</p>
+      </description>
+    </release>
+    <release version="1.2.0" date="2026-12-14">
+      <description>
+        <p>The Markdown preview follows Obsidian more closely: links, bullets and task boxes show their source only while the cursor touches them, nothing is revealed while selecting with the mouse, list markers render as soon as a space is typed, bold or italic text across lines is shown inside lists and quotes, images are found in the vault as Obsidian finds them, code blocks are highlighted in more languages (also TypeScript), and callouts, quotes, headings and footnotes look as in Obsidian. A high-contrast option makes the theme brighter; the file name as title is now off by default.</p>
+      </description>
+    </release>
+    <release version="1.1.0" date="2026-12-14">
+      <description>
+        <p>The Markdown preview now looks like Obsidian's live preview with the Obsidianite theme: tables drawn as a grid, code blocks with highlighting and a copy button, front matter as a Properties panel, callouts, highlights, wikilinks, tags, inline HTML and CSS, local images and LaTeX math typeset with the bundled KaTeX fonts. The rendered Markdown can use its own font. Obsidianite is now chosen like any other color scheme. A new install.sh installs, upgrades and uninstalls.</p>
+      </description>
+    </release>
+    <release version="1.0.1" date="2026-12-13">
+      <description>
+        <p>The Markdown preview is now rendered live in the editor itself: formatting is shown on every line except the ones with the cursor or the selection, which show the Markdown source. A Source button switches to the plain source. View → Theme switches between Obsidianite and the native light, dark or system colors.</p>
+      </description>
+    </release>
+    <release version="1.0.0" date="2026-12-12">
+      <description><p>First release, based on gedit 51.1.</p></description>
+    </release>
+  </releases>
+</component>

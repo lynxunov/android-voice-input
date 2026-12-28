@@ -1,0 +1,92 @@
+0:
+35: gtksourceview:context-classes:comment p0
+50:
+51: gtksourceview:context-classes:comment p0
+73:
+139: gtksourceview:context-classes:string p1
+159: gtksourceview:context-classes:string p1 p2
+161: gtksourceview:context-classes:string p1
+167: gtksourceview:context-classes:string p1 p2
+169: gtksourceview:context-classes:string p1
+174: gtksourceview:context-classes:string p1 p2
+176: gtksourceview:context-classes:string p1
+177:
+213: gtksourceview:context-classes:string p1
+218:
+229: gtksourceview:context-classes:string p1
+238:
+239: p3
+242:
+243: p4
+247:
+259: p5
+265:
+270: p5
+275:
+276: p6
+278:
+279: p6
+283:
+289: p6
+292:
+293: p6
+298:
+299: p6
+301:
+302: p6
+308:
+309: p6
+314:
+315: p6
+323:
+324: p6
+330:
+331: p6
+335:
+336: p6
+343:
+363: p6
+369:
+370: p6
+374:
+375: p6
+380:
+442: p7
+448:
+449: p7
+454:
+549: p8
+552:
+553: p8
+558:
+559: p8
+565:
+566: p8
+570:
+571: p8
+575:
+583: p8
+587:
+588: p8
+592:
+593: p8
+598:
+599: p8
+607:
+608: p9
+617: gtksourceview:context-classes:path p10 p9
+626:
+627: p9
+653:
+664: gtksourceview:context-classes:string p1
+671:
+678: gtksourceview:context-classes:string p11
+681:
+865: p2
+867:
+971: p3
+972:
+974: p3
+975:
+1005: p3
+1006:

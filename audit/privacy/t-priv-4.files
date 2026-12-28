@@ -1,0 +1,8 @@
+644 root $DOCS/notes.md
+644 root $DOCS/plain.txt
+644 root $HOME/.config/enchant/en_US.dic
+644 root $HOME/.config/enchant/en_US.exc
+600 root $HOME/.config/gedit-obsidianite/accels
+600 root $HOME/.local/share/gedit-obsidianite/gedit-metadata.xml
+600 root $HOME/.local/share/recently-used.xbel
+# files created or modified during the session

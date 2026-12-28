@@ -1,0 +1,422 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist gettext-domain="ledit">
+  <enum id="org.example.GeditObsidianite.WrapMode">
+    <value nick="none" value="0"/>
+    <value nick="char" value="1"/>
+    <value nick="word" value="2"/>
+    <value nick="word-char" value="3"/>
+  </enum>
+
+  <enum id="org.example.GeditObsidianite.SmartHomeEnd">
+    <value nick="disabled" value="0"/>
+    <value nick="before" value="1"/>
+    <value nick="after" value="2"/>
+    <value nick="always" value="3"/>
+  </enum>
+
+  <enum id="org.example.GeditObsidianite.ThemeVariant">
+    <value nick="system" value="0"/>
+    <value nick="light" value="1"/>
+    <value nick="dark" value="2"/>
+  </enum>
+
+  <enum id="org.example.GeditObsidianite.UiTheme">
+    <value nick="system" value="0"/>
+    <value nick="obsidianite" value="1"/>
+  </enum>
+
+  <schema id="org.example.GeditObsidianite" path="/org/example/GeditObsidianite/">
+    <child name="preferences" schema="org.example.GeditObsidianite.preferences"/>
+    <child name="state" schema="org.example.GeditObsidianite.state"/>
+    <child name="plugins" schema="org.example.GeditObsidianite.plugins"/>
+  </schema>
+  <schema id="org.example.GeditObsidianite.preferences" path="/org/example/GeditObsidianite/preferences/">
+    <child name="editor" schema="org.example.GeditObsidianite.preferences.editor"/>
+    <child name="ui" schema="org.example.GeditObsidianite.preferences.ui"/>
+    <child name="print" schema="org.example.GeditObsidianite.preferences.print"/>
+    <child name="encodings" schema="org.example.GeditObsidianite.preferences.encodings"/>
+    <child name="obsidianite" schema="org.example.GeditObsidianite.preferences.obsidianite"/>
+  </schema>
+  <schema id="org.example.GeditObsidianite.preferences.editor" path="/org/example/GeditObsidianite/preferences/editor/">
+    <key name="use-default-font" type="b">
+      <default>true</default>
+      <summary>Use Default Font</summary>
+      <description>Whether to use the system’s default fixed width font for editing text instead of a font specific to gedit. If this option is turned off, then the font named in the “Editor Font” option will be used instead of the system font.</description>
+    </key>
+    <key name="editor-font" type="s">
+      <!-- Translators: This is a GSettings default value. Do NOT change or localize the quotation marks! -->
+      <default l10n="messages">'Monospace 12'</default>
+      <summary>Editor Font</summary>
+      <description>A custom font that will be used for the editing area. This will only take effect if the “Use Default Font” option is turned off.</description>
+    </key>
+    <key name="style-scheme-for-light-theme-variant" type="s">
+      <default>'@OBS_DEFAULT_SCHEME_LIGHT@'</default>
+      <summary>Style Scheme for Light Theme Variant</summary>
+      <description>The ID of a libgedit-gtksourceview style scheme used to color the main text area when the application has a light theme applied.</description>
+    </key>
+    <key name="style-scheme-for-dark-theme-variant" type="s">
+      <default>'@OBS_DEFAULT_SCHEME_DARK@'</default>
+      <summary>Style Scheme for Dark Theme Variant</summary>
+      <description>The ID of a libgedit-gtksourceview style scheme used to color the main text area when the application has a dark theme applied.</description>
+    </key>
+    <key name="create-backup-copy" type="b">
+      <default>false</default>
+      <summary>Create Backup Copies</summary>
+      <description>Whether gedit should create backup copies for the files it saves.</description>
+    </key>
+    <key name="auto-save" type="b">
+      <default>false</default>
+      <summary>Autosave</summary>
+      <description>Whether gedit should automatically save modified files after a time interval. You can set the time interval with the “Autosave Interval” option.</description>
+    </key>
+    <key name="auto-save-interval" type="u">
+      <range min="1" max="100"/>
+      <default>10</default>
+      <summary>Autosave Interval</summary>
+      <description>Number of minutes after which gedit will automatically save modified files. This will only take effect if the “Autosave” option is turned on.</description>
+    </key>
+    <key name="max-undo-actions" type="i">
+      <default>2000</default>
+      <summary>Maximum Number of Undo Actions</summary>
+      <description>Maximum number of actions that gedit will be able to undo or redo. Use “-1” for unlimited number of actions.</description>
+    </key>
+    <key name="wrap-mode" enum="org.example.GeditObsidianite.WrapMode">
+      <aliases>
+        <alias value='GTK_WRAP_NONE' target='none'/>
+        <alias value='GTK_WRAP_WORD' target='word'/>
+        <alias value='GTK_WRAP_CHAR' target='char'/>
+      </aliases>
+      <default>'word'</default>
+      <summary>Line Wrapping Mode</summary>
+      <description>Specifies how to wrap long lines in the editing area. Use “none” for no wrapping, “word” for wrapping at word boundaries, and “char” for wrapping at individual character boundaries. Note that the values are case-sensitive, so make sure they appear exactly as mentioned here.</description>
+    </key>
+    <key name="wrap-last-split-mode" enum="org.example.GeditObsidianite.WrapMode">
+      <aliases>
+        <alias value='GTK_WRAP_WORD' target='word'/>
+        <alias value='GTK_WRAP_CHAR' target='char'/>
+      </aliases>
+      <default>'word'</default>
+      <summary>Last split mode choice for line wrapping mode</summary>
+      <description>Specifies the last split mode used with line wrapping mode, so that when wrapping mode is off we still remember the split mode choice. Use “word” for wrapping at word boundaries, and “char” for wrapping at individual character boundaries.</description>
+    </key>
+    <key name="tabs-size" type="u">
+      <range min="1" max="24"/>
+      <default>8</default>
+      <summary>Tab Size</summary>
+      <description>Specifies the number of spaces that should be displayed instead of Tab characters.</description>
+    </key>
+    <key name="insert-spaces" type="b">
+      <default>false</default>
+      <summary>Insert spaces</summary>
+      <description>Whether gedit should insert spaces instead of tabs.</description>
+    </key>
+    <key name="auto-indent" type="b">
+      <default>true</default>
+      <summary>Automatic indent</summary>
+      <description>Whether gedit should enable automatic indentation.</description>
+    </key>
+    <key name="display-line-numbers" type="b">
+      <default>true</default>
+      <summary>Display Line Numbers</summary>
+      <description>Whether gedit should display line numbers in the editing area.</description>
+    </key>
+    <key name="highlight-current-line" type="b">
+      <default>true</default>
+      <summary>Highlight Current Line</summary>
+      <description>Whether gedit should highlight the current line.</description>
+    </key>
+    <key name="bracket-matching" type="b">
+      <default>true</default>
+      <summary>Highlight Matching Brackets</summary>
+      <description>Whether gedit should highlight matching brackets.</description>
+    </key>
+    <key name="display-right-margin" type="b">
+      <default>false</default>
+      <summary>Display Right Margin</summary>
+      <description>Whether gedit should display the right margin in the editing area.</description>
+    </key>
+    <key name="right-margin-position" type="u">
+      <default>80</default>
+      <summary>Right Margin Position</summary>
+      <description>Specifies the position of the right margin.</description>
+    </key>
+    <key name="smart-home-end" enum="org.example.GeditObsidianite.SmartHomeEnd">
+      <aliases>
+        <alias value='DISABLED' target='disabled'/>
+        <alias value='BEFORE' target='before'/>
+        <alias value='AFTER' target='after'/>
+        <alias value='ALWAYS' target='always'/>
+      </aliases>
+      <default>'after'</default>
+      <summary>Smart Home End</summary>
+      <description>Specifies how the cursor moves when the HOME and END keys are pressed. Use “disabled” to always move at the start/end of the line, “after” to move to the start/end of the line the first time the keys are pressed and to the start/end of the text ignoring whitespaces the second time the keys are pressed, “before” to move to the start/end of the text before moving to the start/end of the line and “always” to always move to the start/end of the text instead of the start/end of the line.</description>
+    </key>
+    <key name="restore-cursor-position" type="b">
+      <default>true</default>
+      <summary>Restore Previous Cursor Position</summary>
+      <description>Whether gedit should restore the previous cursor position when a file is loaded.</description>
+    </key>
+    <key name="syntax-highlighting" type="b">
+      <default>true</default>
+      <summary>Enable Syntax Highlighting</summary>
+      <description>Whether gedit should enable syntax highlighting.</description>
+    </key>
+    <key name="search-highlighting" type="b">
+      <default>true</default>
+      <summary>Enable Search Highlighting</summary>
+      <description>Whether gedit should highlight all the occurrences of the searched text.</description>
+    </key>
+    <key name="ensure-trailing-newline" type="b">
+      <default>true</default>
+      <summary>Ensure Trailing Newline</summary>
+      <description>Whether gedit will ensure that documents always end with a trailing newline.</description>
+    </key>
+    <key name="max-file-size" type="t">
+      <default>80000000</default>
+      <summary>Maximum File Size</summary>
+      <description>The limit on the number of bytes to read when loading a document.</description>
+    </key>
+  </schema>
+  <schema id="org.example.GeditObsidianite.preferences.ui" path="/org/example/GeditObsidianite/preferences/ui/">
+    <key name="show-tabs-mode" enum="org.example.GeditObsidianite.GeditNotebookShowTabsModeType">
+      <default>'auto'</default>
+      <summary>Notebook Show Tabs Mode</summary>
+      <description>Specifies when to show the notebook tabs. Use “never” to never show the tabs, “always” to always show the tabs, and “auto” to show the tabs only when there is more than one tab. Note that the values are case-sensitive, so make sure they appear exactly as mentioned here.</description>
+    </key>
+    <key name="statusbar-visible" type="b">
+      <default>true</default>
+      <summary>Status Bar is Visible</summary>
+      <description>Whether the status bar at the bottom of editing windows should be visible.</description>
+    </key>
+    <key name="side-panel-visible" type="b">
+      <default>false</default>
+      <summary>Side panel is Visible</summary>
+      <description>Whether the side panel at the left of editing windows should be visible.</description>
+    </key>
+    <key name="bottom-panel-visible" type="b">
+      <default>false</default>
+    </key>
+    <key name="theme-variant" enum="org.example.GeditObsidianite.ThemeVariant">
+      <default>'system'</default>
+      <summary>Which theme variant to use</summary>
+    </key>
+  </schema>
+  <schema id="org.example.GeditObsidianite.preferences.print" path="/org/example/GeditObsidianite/preferences/print/">
+    <key name="print-syntax-highlighting" type="b">
+      <default>true</default>
+      <summary>Print Syntax Highlighting</summary>
+      <description>Whether gedit should print syntax highlighting when printing documents.</description>
+    </key>
+    <key name="print-header" type="b">
+      <default>true</default>
+      <summary>Print Header</summary>
+      <description>Whether gedit should include a document header when printing documents.</description>
+    </key>
+    <key name="print-wrap-mode" enum="org.example.GeditObsidianite.WrapMode">
+      <aliases>
+        <alias value='GTK_WRAP_NONE' target='none'/>
+        <alias value='GTK_WRAP_WORD' target='word'/>
+        <alias value='GTK_WRAP_CHAR' target='char'/>
+      </aliases>
+      <default>'word'</default>
+      <summary>Printing Line Wrapping Mode</summary>
+      <description>Specifies how to wrap long lines for printing. Use “none” for no wrapping, “word” for wrapping at word boundaries, and “char” for wrapping at individual character boundaries. Note that the values are case-sensitive, so make sure they appear exactly as mentioned here.</description>
+    </key>
+    <key name="print-line-numbers" type="u">
+      <default>0</default>
+      <summary>Print Line Numbers</summary>
+      <description>If this value is 0, then no line numbers will be inserted when printing a document. Otherwise, gedit will print line numbers every such number of lines.</description>
+    </key>
+    <key name="print-font-body-pango" type="s">
+      <!-- Translators: This is a GSettings default value. Do NOT change or localize the quotation marks! -->
+      <default l10n="messages">'Monospace 9'</default>
+      <summary>Body Font for Printing</summary>
+      <description>Specifies the font to use for a document’s body when printing documents.</description>
+    </key>
+    <key name="print-font-header-pango" type="s">
+      <!-- Translators: This is a GSettings default value. Do NOT change or localize the quotation marks! -->
+      <default l10n="messages">'Sans 11'</default>
+      <summary>Header Font for Printing</summary>
+      <description>Specifies the font to use for page headers when printing a document. This will only take effect if the “Print Header” option is turned on.</description>
+    </key>
+    <key name="print-font-numbers-pango" type="s">
+      <!-- Translators: This is a GSettings default value. Do NOT change or localize the quotation marks! -->
+      <default l10n="messages">'Sans 8'</default>
+      <summary>Line Number Font for Printing</summary>
+      <description>Specifies the font to use for line numbers when printing. This will only take effect if the “Print Line Numbers” option is non-zero.</description>
+    </key>
+    <key name="margin-left" type="d">
+      <default>25</default>
+      <summary>Margin Left</summary>
+      <description>The left margin, in millimeters.</description>
+    </key>
+    <key name="margin-top" type="d">
+      <default>15</default>
+      <summary>Margin Top</summary>
+      <description>The top margin, in millimeters.</description>
+    </key>
+    <key name="margin-right" type="d">
+      <default>25</default>
+      <summary>Margin Right</summary>
+      <description>The right margin, in millimeters.</description>
+    </key>
+    <key name="margin-bottom" type="d">
+      <default>25</default>
+      <summary>Margin Bottom</summary>
+      <description>The bottom margin, in millimeters.</description>
+    </key>
+  </schema>
+  <schema id="org.example.GeditObsidianite.preferences.encodings" path="/org/example/GeditObsidianite/preferences/encodings/">
+    <key name="candidate-encodings" type="as">
+      <default>['']</default>
+      <summary>Candidate Encodings</summary>
+      <description>List of candidate encodings shown in the Character Encoding menu in the open/save file chooser.
+      “CURRENT” represents the current locale encoding. Only recognized encodings are used.
+      The default value is the empty list, in which case gedit will choose good defaults depending on the country and language.</description>
+    </key>
+  </schema>
+  <schema id="org.example.GeditObsidianite.state" path="/org/example/GeditObsidianite/state/">
+    <child name="window" schema="org.example.GeditObsidianite.state.window"/>
+    <child name="file-chooser" schema="org.example.GeditObsidianite.state.file-chooser"/>
+    <child name="history-entry" schema="org.example.GeditObsidianite.state.history-entry"/>
+  </schema>
+  <schema id="org.example.GeditObsidianite.state.window" path="/org/example/GeditObsidianite/state/window/">
+    <key name="maximized" type="b">
+      <default>false</default>
+      <summary>Maximized</summary>
+      <description>Whether the main window should start maximized.</description>
+    </key>
+    <key name="width" type="i">
+      <default>900</default>
+      <summary>Width</summary>
+      <description>The width of the main window.</description>
+    </key>
+    <key name="height" type="i">
+      <default>700</default>
+      <summary>Height</summary>
+      <description>The height of the main window.</description>
+    </key>
+    <key name="side-panel-size" type="i">
+      <default>200</default>
+    </key>
+    <key name="side-panel-active-page" type="s">
+      <default>''</default>
+    </key>
+    <key name="bottom-panel-size" type="i">
+      <default>140</default>
+    </key>
+    <key name="bottom-panel-active-page" type="s">
+      <default>''</default>
+    </key>
+  </schema>
+  <schema id="org.example.GeditObsidianite.state.file-chooser" path="/org/example/GeditObsidianite/state/file-chooser/">
+    <key name="filter-id" type="i">
+      <default>0</default>
+    </key>
+    <key name="open-recent" type="b">
+      <default>true</default>
+    </key>
+  </schema>
+  <schema id="org.example.GeditObsidianite.state.history-entry" path="/org/example/GeditObsidianite/state/history-entry/">
+    <key name="search-for-entry" type="as">
+      <default>['']</default>
+    </key>
+    <key name="replace-with-entry" type="as">
+      <default>['']</default>
+    </key>
+  </schema>
+  <schema id="org.example.GeditObsidianite.plugins" path="/org/example/GeditObsidianite/plugins/">
+    <key name="active-plugins" type="as">
+      <default>[@ACTIVE_PLUGINS@]</default>
+      <summary>Active plugins</summary>
+      <description>List of active plugins.</description>
+    </key>
+  </schema>
+  <schema id="org.example.GeditObsidianite.preferences.obsidianite" path="/org/example/GeditObsidianite/preferences/obsidianite/">
+    <key name="ui-theme" enum="org.example.GeditObsidianite.UiTheme">
+      <default>'@OBS_DEFAULT_UI_THEME@'</default>
+      <summary>Interface theme</summary>
+      <description>“system” uses the system theme and the configured style scheme. “obsidianite” applies the Obsidianite theme to the window, the text and the Markdown preview.</description>
+    </key>
+    <key name="obsidianite-variant" type="s">
+      <choices>
+        <choice value="obsidianite"/>
+        <choice value="midnight"/>
+        <choice value="oled"/>
+      </choices>
+      <default>'obsidianite'</default>
+      <summary>Variant of the Obsidianite theme</summary>
+      <description>“obsidianite”: the original colors; “midnight”: very dark; “oled”: true black (#000000) for OLED screens. Chosen with the style schemes “Obsidianite”, “Obsidianite Midnight” and “Obsidianite OLED Black”.</description>
+    </key>
+    <key name="recent-files-enabled" type="b">
+      <default>false</default>
+      <summary>Remember recently used files</summary>
+      <description>Whether opened and saved local files are added to the recently used list. Remote locations are never added.</description>
+    </key>
+    <key name="new-document-language" type="s">
+      <default>''</default>
+      <summary>Type of new documents</summary>
+      <description>The language (GtkSourceView id, e.g. "markdown") new untitled documents start with. Empty: plain text. Opened and saved files take the type of their name and content.</description>
+    </key>
+    <key name="large-doc-threshold-bytes" type="t">
+      <default>16777216</default>
+      <summary>Large document threshold (bytes)</summary>
+      <description>Local files of at least this size open in the read-only large-document view. 0 disables the size criterion.</description>
+    </key>
+    <key name="large-doc-threshold-lines" type="t">
+      <default>250000</default>
+      <summary>Large document threshold (lines)</summary>
+      <description>Local files with at least this many lines open in the read-only large-document view. 0 disables the line criterion.</description>
+    </key>
+    <key name="large-doc-max-size" type="t">
+      <default>0</default>
+      <summary>Maximum size of a large document</summary>
+      <description>Refuse to open larger files in the large-document view. 0 means no limit (a warning is shown above 4 GiB).</description>
+    </key>
+    <key name="markdown-preview-max-bytes" type="t">
+      <default>8388608</default>
+      <summary>Markdown preview size limit</summary>
+      <description>Documents larger than this many bytes are not rendered in the live preview.</description>
+    </key>
+    <key name="markdown-source-mode" type="b">
+      <default>false</default>
+      <summary>Markdown source mode</summary>
+      <description>Show Markdown documents as plain source instead of the live preview, in which the formatting of all lines except the current and selected ones is rendered.</description>
+    </key>
+    <key name="markdown-font-custom" type="b">
+      <default>true</default>
+      <summary>Use a font of its own for the Markdown preview</summary>
+      <description>Whether the rendered Markdown uses the font of “markdown-font”. The source (and the source mode) always uses the editor font. When off, the preview uses the editor font too.</description>
+    </key>
+    <key name="markdown-font" type="s">
+      <default>'Rubik 13.5'</default>
+      <summary>Markdown preview font</summary>
+      <description>The font of the rendered Markdown, as a Pango font description (family and size). Rubik is installed with the application.</description>
+    </key>
+    <key name="markdown-inline-title" type="b">
+      <default>false</default>
+      <summary>Show the file name as title</summary>
+      <description>Whether the live preview shows the name of the file as a title above the first line, as Obsidian’s inline title.</description>
+    </key>
+    <key name="markdown-images" type="b">
+      <default>true</default>
+      <summary>Show local images</summary>
+      <description>Whether the live preview shows images that are local files, found as Obsidian finds them: next to the note, from the vault root, in the vault's attachment folder or by their name anywhere in the vault. An image that is not found keeps its Markdown source. Remote images are never downloaded.</description>
+    </key>
+    <key name="high-contrast" type="b">
+      <default>false</default>
+      <summary>High contrast</summary>
+      <description>Whether the Obsidianite theme uses brighter text, markup, line numbers and borders than Obsidian's colors.</description>
+    </key>
+    <key name="native-style-scheme-light" type="s">
+      <default>'tango'</default>
+      <summary>Style scheme of the native light colors</summary>
+      <description>The color scheme for light themes that was chosen before the Obsidianite theme; restored when another scheme is chosen. Kept by the application.</description>
+    </key>
+    <key name="native-style-scheme-dark" type="s">
+      <default>'solarized-dark'</default>
+      <summary>Style scheme of the native dark colors</summary>
+      <description>The color scheme for dark themes that was chosen before the Obsidianite theme; restored when another scheme is chosen. Kept by the application.</description>
+    </key>
+  </schema>
+</schemalist>

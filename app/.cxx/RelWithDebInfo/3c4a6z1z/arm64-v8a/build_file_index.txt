@@ -1,0 +1,11 @@
+/home/lysandre/Documents/GitHub/android-voice-input/app/src/main/cpp/CMakeLists.txt
+/home/lysandre/Documents/GitHub/android-voice-input/app/src/main/cpp/lynx_fd_files.cmake
+/home/lysandre/Documents/GitHub/android-voice-input/app/src/main/cpp/transcribe.cpp/CMakeLists.txt
+/home/lysandre/Documents/GitHub/android-voice-input/app/src/main/cpp/transcribe.cpp/cmake/python-wheel-install.cmake
+/home/lysandre/Documents/GitHub/android-voice-input/app/src/main/cpp/transcribe.cpp/cmake/transcribe-backend-kinds.cmake
+/home/lysandre/Documents/GitHub/android-voice-input/app/src/main/cpp/transcribe.cpp/ggml/CMakeLists.txt
+/home/lysandre/Documents/GitHub/android-voice-input/app/src/main/cpp/transcribe.cpp/ggml/cmake/common.cmake
+/home/lysandre/Documents/GitHub/android-voice-input/app/src/main/cpp/transcribe.cpp/ggml/cmake/ggml-config.cmake.in
+/home/lysandre/Documents/GitHub/android-voice-input/app/src/main/cpp/transcribe.cpp/ggml/src/CMakeLists.txt
+/home/lysandre/Documents/GitHub/android-voice-input/app/src/main/cpp/transcribe.cpp/ggml/src/ggml-cpu/CMakeLists.txt
+/home/lysandre/Documents/GitHub/android-voice-input/app/src/main/cpp/transcribe.cpp/src/CMakeLists.txt

@@ -1,0 +1,11 @@
+Benchmark 1: gedit-51.1-md
+  Time (mean ± σ):     429.6 ms ±  27.6 ms    [User: 349.0 ms, System: 37.7 ms]
+  Range (min … max):   400.4 ms … 492.4 ms    10 runs
+ 
+Benchmark 2: gedit-obsidianite-md
+  Time (mean ± σ):     460.7 ms ±  33.0 ms    [User: 409.5 ms, System: 33.1 ms]
+  Range (min … max):   416.0 ms … 519.8 ms    10 runs
+ 
+Summary
+  gedit-51.1-md ran
+    1.07 ± 0.10 times faster than gedit-obsidianite-md

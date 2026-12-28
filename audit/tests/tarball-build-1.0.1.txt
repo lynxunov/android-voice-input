@@ -1,0 +1,9 @@
+# 1.0.1 source tarball, extracted to an empty directory, built against the
+# pinned deps prefix with the release flags (-Dwerror=true -Dwarning_level=3,
+# hardening flags from ci/toolchain-flags.sh):
+#   -Dintrospection=false -Duser_documentation=false only because this
+#   machine's system g-ir-scanner and itstool fail under its Python 3.13
+#   (distutils / escape warnings), unrelated to the tree.
+build: OK, 0 warnings
+non-GUI (without the 4-minute large-core suite): 9/9 OK
+GUI: gui-md-live, gui-theme, gui-large-view OK

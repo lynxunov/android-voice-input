@@ -109,6 +109,8 @@ All call sites (unpaid notices, update checks, billing, dev settings, "what's ne
 - `shared/.../types/ModelData.kt` (1.15.0): `ModelCapabilities.reportsLanguage`, `ModelDownloadable.downloadUrl`; `Models.kt`: `parakeet-ultra`, `canary-180m-flash`.
 - `voiceinput.cpp` (1.15.0): word times and gap filling for `parakeet`, `lastWordsNative`; `MultiModelRunner.kt`: grouped branches (`groupPhrases`).
 - `AudioRecognizer.kt`/`RecognizerView.kt` (1.15.0): `noResult`/`retry`, view `NoResult`; `ModelManager.releaseAll`.
+- `voiceinput.cpp` (1.16.0): `setMinAudioContextNative` (Whisper `audio_ctx` at least 500 with several languages, upstream 160), `lastConfidenceNative`; `whisper/LanguageCheck.kt`: language of short phrases (pure logic, tested); `MultiModelRunner.kt`: `languageOf`, `runOnly`, context of the same language only.
+- `VoiceLevel.kt` (1.16.0): `backgroundNotice` (what the window shows) apart from `background` (what the level uses).
 - `models/ModelUriStore.kt` (1.14.0): `hasPersistedReadAccess` also accepts a document inside a folder the app holds a
   persisted permission for (`isInsideTree`) – restored model files live in such a folder.
 - `app/.../theme/Theme.kt`: `withThemeSurfaces()` fills Material 3's surface-container roles for the fixed themes (1.12.0, fixes upstream's theme bug).
@@ -210,6 +212,60 @@ git submodule update --init --recursive
 - New: Dictionary page (Models → Dictionary): words per language / all languages with per-language exclusions, linked spellings across languages, and blocklist (words/phrases, case-insensitive, whole-word). Old plain-text dictionary is imported once. Stored as JSON in `lynx_dictionary_v2`.
 - Workaround: compose view invalidated when recording starts (first keyboard open looked frozen until touched; cause unconfirmed).
 - Not yet: language-ID model, same-language merging, spoken punctuation.
+
+## 1.16.0-lynx – several languages in one recording, background notice only for real background sound
+
+**"This is a test. … Dies ist ein Test. … Je m'appelle …" came out wrong almost every time.** Reproduced with 12 synthetic recordings
+of exactly this: the first two sentences and "Je m'appelle" were right in 2 of 12 (Whisper 74), 8 of 12 (Whisper 244), 5 of 12 (Ultra).
+Causes, in the order of their weight:
+1. *Whisper leans towards English.* Practically every misjudged phrase was taken for English, hardly ever the other way round
+   ("Dies ist ein Test." → English → "These are scientists."). `LanguageCheck.kt`: German, French, … is believed; "English" for a phrase
+   under 4 s is checked by also writing it in the most likely other language; the version the engine is more certain of wins
+   (`lastConfidence`, mean log probability). If the other version is English all the same, it was English.
+2. *Too short an audio window.* The encoder got only the length of the phrase, 3.2 s at least. With 10 s at least, it reads and
+   recognises short phrases better (`audio_ctx` 500 instead of 160). Audio longer than 9 s: no change. One enabled language: no
+   change either (measured: no gain there, only slower).
+3. *Text in another language as context* pulled the next phrase towards that language (translated or invented words). Only text of the
+   same language is passed on now.
+4. *A short sentence in another language was overruled* if the sentences around it were in one language. Not any more when it is certain.
+5. *Short phrases stuck together*: a chunk needed 0.8 s of speech, so "Bis morgen." and the next phrase became one, in one language.
+   After a pause of 0.7 s, 0.3 s of speech are enough (if the speech check agrees).
+6. *Parakeet* mixed or left out short sentences next to another language ("Dies ist a test"). With several languages enabled, sentences
+   separated by 0.7 s are now also written one by one; if the languages differ, those texts count, else the whole group as before.
+Also: a recording of one short phrase gets the same check (before: engine's guess); no missing full stop between two languages.
+
+Word errors in % (lower is better), same path and models as in 1.15.0, before → now:
+| Test (recordings) | Whisper 74 | Whisper 244 | Parakeet Ultra |
+|---|---|---|---|
+| three languages, short sentences (33) | 27.8 → **12.4** | 11.5 → **7.9** | 11.0 → **5.9** |
+| the same with a strong accent (11) | 72.5 → **55.0** | 45.8 → 47.5 | 50.0 → **42.5** |
+| two languages taking turns, short sentences (30) | 21.7 → **9.1** | 21.1 → **6.0** | 4.3 → 3.1 |
+| three languages, real callers (30) | 48.6 → **34.0** | 20.0 → 18.9 | 12.2 → **9.3** |
+| one short sentence, language not known (48) | 14.0 → **9.9** | 9.4 → **3.5** | – |
+| German/English mixed, longer sentences (20) | 22.5 → **17.2** | 10.6 → **8.6** | 5.2 → 5.4 |
+| one sentence with two thinking pauses (28) | 19.9 → 19.4 | 11.6 → 12.2 | 8.3 → 8.3 |
+| background voices / music (40) | – | 22.0 → 23.7 | – |
+| one enabled language | unchanged | unchanged | unchanged |
+Differences of about one point are chance. Background: a scrap of a background voice after the sentence now sometimes becomes a sentence of its own
+(leaving out what the engine is unsure of was tried and dropped: it also swallowed real, strongly accented speech). Whisper 43 (tiny), three languages with and without accent (44): 33.4 → 27.1.
+"Three languages" = short everyday sentences, pauses of 1–3 s, synthetic voices; "strong accent" = the German voice reading English and
+French, partly unintelligible. "Real callers" = MInDS-14 telephone recordings strung together. All languages of the three-language
+recordings right: Whisper 74 16 → 31 of 33, Whisper 244 27 → 31 of 33. Names keep being spelled as the model likes (Lukas/Lucas): put them
+in the dictionary. Data: `tools/lynx-tests/e2e/data_short.py`.
+Cost: a short phrase takes one or two encoder passes of 10 s instead of 3 s; most of it happens while you are still talking.
+
+**"Background sound detected" in a silent room.** The notice used the check of the pause logic, which only asks whether the level varies;
+when nobody speaks it never does. Now the sound must be audible: above -46 dBFS, less than 20 dB below the voice (before anybody
+has spoken: above -38 dBFS), for 1.5 s; it also takes 1.5 s to go away. Share of the time the notice was shown, before → now: silent room (noise up to -40 dBFS)
+90 → 0 %; speech in a quiet room 21–43 → 0 %; speech over music 75–83 → 54–66 %; songs 79 → 61 %. The pause logic is unchanged.
+
+**Release or debug APK?** The release APK lacks `androidx.activity.ComponentActivity` and `androidx.compose.ui.tooling.PreviewActivity`. That is
+right: both come from `debugImplementation` libraries (Compose preview, test manifest), the app never opens them, and a debug
+APK is also `debuggable`. Prefer the release APK. Without a `keystore.properties` it is signed with the local Android debug key.
+
+Version 1.16.0-lynx (versionCode 52). Checks: JVM (203 text, 84 numbers, 49 language/groups, 23 kept audio + speed plan, 41 segmenter, 22 voice level,
+11 CPU threads, 31 glossary, 105 backup), Android type-check, native checks, fd-load host test, full Gradle `assembleFDroidDebug` + lint (0 errors),
+screenshot tests, end-to-end runs above. Not verifiable here: your voice, microphone and phone speed.
 
 ## 1.15.0-lynx – Parakeet Ultra, whole sentences, quiet speech, retry, speed test, numbers
 

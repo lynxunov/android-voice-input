@@ -1,0 +1,551 @@
+{
+	"artifacts" : 
+	[
+		{
+			"path" : "/home/lysandre/Documents/GitHub/android-voice-input/app/build/intermediates/cxx/Debug/74v224i2/obj/armeabi-v7a/libggml.so"
+		}
+	],
+	"backtrace" : 1,
+	"backtraceGraph" : 
+	{
+		"commands" : 
+		[
+			"add_library",
+			"install",
+			"include",
+			"target_link_options",
+			"target_link_libraries",
+			"ggml_add_backend_library",
+			"ggml_add_cpu_backend_variant_impl",
+			"add_compile_options",
+			"target_compile_definitions",
+			"add_compile_definitions",
+			"ggml_add_backend",
+			"target_include_directories",
+			"target_compile_features"
+		],
+		"files" : 
+		[
+			"transcribe.cpp/ggml/src/CMakeLists.txt",
+			"transcribe.cpp/ggml/CMakeLists.txt",
+			"transcribe.cpp/cmake/python-wheel-install.cmake",
+			"transcribe.cpp/CMakeLists.txt",
+			"lynx_fd_files.cmake",
+			"CMakeLists.txt",
+			"transcribe.cpp/ggml/src/ggml-cpu/CMakeLists.txt"
+		],
+		"nodes" : 
+		[
+			{
+				"file" : 0
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 242,
+				"parent" : 0
+			},
+			{
+				"file" : 1
+			},
+			{
+				"command" : 1,
+				"file" : 1,
+				"line" : 347,
+				"parent" : 2
+			},
+			{
+				"file" : 3
+			},
+			{
+				"command" : 2,
+				"file" : 3,
+				"line" : 461,
+				"parent" : 4
+			},
+			{
+				"file" : 2,
+				"parent" : 5
+			},
+			{
+				"command" : 1,
+				"file" : 2,
+				"line" : 40,
+				"parent" : 6
+			},
+			{
+				"file" : 5
+			},
+			{
+				"command" : 2,
+				"file" : 5,
+				"line" : 28,
+				"parent" : 8
+			},
+			{
+				"file" : 4,
+				"parent" : 9
+			},
+			{
+				"command" : 3,
+				"file" : 4,
+				"line" : 17,
+				"parent" : 10
+			},
+			{
+				"command" : 6,
+				"file" : 0,
+				"line" : 470,
+				"parent" : 0
+			},
+			{
+				"command" : 5,
+				"file" : 6,
+				"line" : 27,
+				"parent" : 12
+			},
+			{
+				"command" : 4,
+				"file" : 0,
+				"line" : 279,
+				"parent" : 13
+			},
+			{
+				"command" : 4,
+				"file" : 0,
+				"line" : 259,
+				"parent" : 0
+			},
+			{
+				"command" : 7,
+				"file" : 0,
+				"line" : 49,
+				"parent" : 0
+			},
+			{
+				"command" : 8,
+				"file" : 0,
+				"line" : 514,
+				"parent" : 0
+			},
+			{
+				"command" : 9,
+				"file" : 0,
+				"line" : 4,
+				"parent" : 0
+			},
+			{
+				"command" : 8,
+				"file" : 0,
+				"line" : 515,
+				"parent" : 0
+			},
+			{
+				"command" : 10,
+				"file" : 0,
+				"line" : 369,
+				"parent" : 0
+			},
+			{
+				"command" : 8,
+				"file" : 0,
+				"line" : 320,
+				"parent" : 20
+			},
+			{
+				"command" : 9,
+				"file" : 0,
+				"line" : 154,
+				"parent" : 0
+			},
+			{
+				"command" : 9,
+				"file" : 0,
+				"line" : 148,
+				"parent" : 0
+			},
+			{
+				"command" : 11,
+				"file" : 0,
+				"line" : 491,
+				"parent" : 0
+			},
+			{
+				"command" : 12,
+				"file" : 0,
+				"line" : 492,
+				"parent" : 0
+			}
+		]
+	},
+	"compileGroups" : 
+	[
+		{
+			"compileCommandFragments" : 
+			[
+				{
+					"fragment" : "-g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O3 -mfpu=neon-fp16 -mfloat-abi=softfp -O3 -DNDEBUG  -fPIC -fvisibility=hidden -fvisibility-inlines-hidden"
+				},
+				{
+					"backtrace" : 16,
+					"fragment" : "-Wmissing-declarations"
+				},
+				{
+					"backtrace" : 16,
+					"fragment" : "-Wmissing-noreturn"
+				},
+				{
+					"backtrace" : 16,
+					"fragment" : "-Wall"
+				},
+				{
+					"backtrace" : 16,
+					"fragment" : "-Wextra"
+				},
+				{
+					"backtrace" : 16,
+					"fragment" : "-Wpedantic"
+				},
+				{
+					"backtrace" : 16,
+					"fragment" : "-Wcast-qual"
+				},
+				{
+					"backtrace" : 16,
+					"fragment" : "-Wno-unused-function"
+				},
+				{
+					"backtrace" : 16,
+					"fragment" : "-Wunreachable-code-break"
+				},
+				{
+					"backtrace" : 16,
+					"fragment" : "-Wunreachable-code-return"
+				},
+				{
+					"backtrace" : 16,
+					"fragment" : "-Wmissing-prototypes"
+				},
+				{
+					"backtrace" : 16,
+					"fragment" : "-Wextra-semi"
+				},
+				{
+					"fragment" : "-std=c++17"
+				}
+			],
+			"defines" : 
+			[
+				{
+					"backtrace" : 14,
+					"define" : "GGML_BACKEND_SHARED"
+				},
+				{
+					"backtrace" : 17,
+					"define" : "GGML_BUILD"
+				},
+				{
+					"backtrace" : 18,
+					"define" : "GGML_SCHED_MAX_COPIES=4"
+				},
+				{
+					"backtrace" : 19,
+					"define" : "GGML_SHARED"
+				},
+				{
+					"backtrace" : 21,
+					"define" : "GGML_USE_CPU"
+				},
+				{
+					"backtrace" : 22,
+					"define" : "_GNU_SOURCE"
+				},
+				{
+					"backtrace" : 23,
+					"define" : "_XOPEN_SOURCE=600"
+				},
+				{
+					"define" : "ggml_EXPORTS"
+				}
+			],
+			"includes" : 
+			[
+				{
+					"backtrace" : 24,
+					"path" : "/home/lysandre/Documents/GitHub/android-voice-input/app/src/main/cpp/transcribe.cpp/ggml/src/../include"
+				}
+			],
+			"language" : "CXX",
+			"languageStandard" : 
+			{
+				"backtraces" : 
+				[
+					25
+				],
+				"standard" : "17"
+			},
+			"sourceIndexes" : 
+			[
+				0,
+				1
+			],
+			"sysroot" : 
+			{
+				"path" : "/home/lysandre/Android/Sdk/ndk/30.0.16248370/toolchains/llvm/prebuilt/linux-x86_64/sysroot"
+			}
+		},
+		{
+			"compileCommandFragments" : 
+			[
+				{
+					"fragment" : "-g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O3 -DNDEBUG  -fPIC -fvisibility=hidden"
+				},
+				{
+					"backtrace" : 16,
+					"fragment" : "-Wshadow"
+				},
+				{
+					"backtrace" : 16,
+					"fragment" : "-Wstrict-prototypes"
+				},
+				{
+					"backtrace" : 16,
+					"fragment" : "-Wpointer-arith"
+				},
+				{
+					"backtrace" : 16,
+					"fragment" : "-Wmissing-prototypes"
+				},
+				{
+					"backtrace" : 16,
+					"fragment" : "-Werror=implicit-int"
+				},
+				{
+					"backtrace" : 16,
+					"fragment" : "-Werror=implicit-function-declaration"
+				},
+				{
+					"backtrace" : 16,
+					"fragment" : "-Wall"
+				},
+				{
+					"backtrace" : 16,
+					"fragment" : "-Wextra"
+				},
+				{
+					"backtrace" : 16,
+					"fragment" : "-Wpedantic"
+				},
+				{
+					"backtrace" : 16,
+					"fragment" : "-Wcast-qual"
+				},
+				{
+					"backtrace" : 16,
+					"fragment" : "-Wno-unused-function"
+				},
+				{
+					"backtrace" : 16,
+					"fragment" : "-Wunreachable-code-break"
+				},
+				{
+					"backtrace" : 16,
+					"fragment" : "-Wunreachable-code-return"
+				},
+				{
+					"backtrace" : 16,
+					"fragment" : "-Wdouble-promotion"
+				},
+				{
+					"fragment" : "-std=gnu11"
+				}
+			],
+			"defines" : 
+			[
+				{
+					"backtrace" : 14,
+					"define" : "GGML_BACKEND_SHARED"
+				},
+				{
+					"backtrace" : 17,
+					"define" : "GGML_BUILD"
+				},
+				{
+					"backtrace" : 18,
+					"define" : "GGML_SCHED_MAX_COPIES=4"
+				},
+				{
+					"backtrace" : 19,
+					"define" : "GGML_SHARED"
+				},
+				{
+					"backtrace" : 21,
+					"define" : "GGML_USE_CPU"
+				},
+				{
+					"backtrace" : 22,
+					"define" : "_GNU_SOURCE"
+				},
+				{
+					"backtrace" : 23,
+					"define" : "_XOPEN_SOURCE=600"
+				},
+				{
+					"define" : "ggml_EXPORTS"
+				}
+			],
+			"includes" : 
+			[
+				{
+					"backtrace" : 24,
+					"path" : "/home/lysandre/Documents/GitHub/android-voice-input/app/src/main/cpp/transcribe.cpp/ggml/src/../include"
+				}
+			],
+			"language" : "C",
+			"languageStandard" : 
+			{
+				"backtraces" : 
+				[
+					25
+				],
+				"standard" : "11"
+			},
+			"sourceIndexes" : 
+			[
+				2
+			],
+			"sysroot" : 
+			{
+				"path" : "/home/lysandre/Android/Sdk/ndk/30.0.16248370/toolchains/llvm/prebuilt/linux-x86_64/sysroot"
+			}
+		}
+	],
+	"dependencies" : 
+	[
+		{
+			"backtrace" : 15,
+			"id" : "ggml-base::@d2d9a086ce7449619332"
+		},
+		{
+			"backtrace" : 14,
+			"id" : "ggml-cpu::@d2d9a086ce7449619332"
+		}
+	],
+	"id" : "ggml::@d2d9a086ce7449619332",
+	"install" : 
+	{
+		"destinations" : 
+		[
+			{
+				"backtrace" : 3,
+				"path" : "lib"
+			},
+			{
+				"backtrace" : 3,
+				"path" : "lib"
+			},
+			{
+				"backtrace" : 7,
+				"path" : "_native"
+			},
+			{
+				"backtrace" : 7,
+				"path" : "_native"
+			}
+		],
+		"prefix" : 
+		{
+			"path" : "/usr/local"
+		}
+	},
+	"link" : 
+	{
+		"commandFragments" : 
+		[
+			{
+				"fragment" : "-static-libstdc++ -Wl,--build-id=sha1 -Wl,--no-rosegment -Wl,--no-undefined-version -Wl,--fatal-warnings -Wl,--no-undefined -Qunused-arguments  -Wl,--gc-sections",
+				"role" : "flags"
+			},
+			{
+				"backtrace" : 11,
+				"fragment" : "-Xlinker",
+				"role" : "flags"
+			},
+			{
+				"backtrace" : 11,
+				"fragment" : "--wrap=fopen",
+				"role" : "flags"
+			},
+			{
+				"backtrace" : 11,
+				"fragment" : "-Xlinker",
+				"role" : "flags"
+			},
+			{
+				"backtrace" : 11,
+				"fragment" : "--wrap=stat",
+				"role" : "flags"
+			},
+			{
+				"backtrace" : 14,
+				"fragment" : "/home/lysandre/Documents/GitHub/android-voice-input/app/build/intermediates/cxx/Debug/74v224i2/obj/armeabi-v7a/libggml-cpu.so",
+				"role" : "libraries"
+			},
+			{
+				"backtrace" : 15,
+				"fragment" : "/home/lysandre/Documents/GitHub/android-voice-input/app/build/intermediates/cxx/Debug/74v224i2/obj/armeabi-v7a/libggml-base.so",
+				"role" : "libraries"
+			},
+			{
+				"fragment" : "-latomic -lm",
+				"role" : "libraries"
+			}
+		],
+		"language" : "CXX",
+		"sysroot" : 
+		{
+			"path" : "/home/lysandre/Android/Sdk/ndk/30.0.16248370/toolchains/llvm/prebuilt/linux-x86_64/sysroot"
+		}
+	},
+	"name" : "ggml",
+	"nameOnDisk" : "libggml.so",
+	"paths" : 
+	{
+		"build" : "transcribe.cpp/ggml/src",
+		"source" : "transcribe.cpp/ggml/src"
+	},
+	"sourceGroups" : 
+	[
+		{
+			"name" : "Source Files",
+			"sourceIndexes" : 
+			[
+				0,
+				1,
+				2
+			]
+		}
+	],
+	"sources" : 
+	[
+		{
+			"backtrace" : 1,
+			"compileGroupIndex" : 0,
+			"path" : "transcribe.cpp/ggml/src/ggml-backend-dl.cpp",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 1,
+			"compileGroupIndex" : 0,
+			"path" : "transcribe.cpp/ggml/src/ggml-backend-reg.cpp",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 0,
+			"compileGroupIndex" : 1,
+			"path" : "lynx_fd_files.c",
+			"sourceGroupIndex" : 0
+		}
+	],
+	"type" : "SHARED_LIBRARY"
+}

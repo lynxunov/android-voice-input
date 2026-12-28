@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-2.0-or-later -->
+<gresources>
+  <gresource prefix="/org/example/GeditObsidianite/obsidianite">
+    <file>obsidianite.css</file>
+    <file>obsidianite-hc.css</file>
+    <file>obsidianite-midnight.css</file>
+    <file>obsidianite-midnight-hc.css</file>
+    <file>obsidianite-oled.css</file>
+    <file>obsidianite-oled-hc.css</file>
+  </gresource>
+</gresources>

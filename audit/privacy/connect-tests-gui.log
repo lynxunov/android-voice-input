@@ -1,0 +1,127 @@
+2322  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2323, si_uid=0, si_status=1, si_utime=0, si_stime=0} ---
+2322  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2324, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+2321  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2322, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+2321  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2325, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+2321  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2326, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+2321  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2327, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+2321  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2328, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+2321  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2329, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+2321  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2330, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+2332  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2333, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+2331  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2332, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+2321  --- SIGUSR1 {si_signo=SIGUSR1, si_code=SI_USER, si_pid=2331, si_uid=0} ---
+2335  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2336, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+2334  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2335, si_uid=0, si_status=0, si_utime=1 /* 0.01 s */, si_stime=0} ---
+2337  connect(3, {sa_family=AF_UNIX, sun_path=@"/tmp/.X11-unix/X99"}, 21) = 0
+2342  connect(3, {sa_family=AF_UNIX, sun_path=@"/tmp/.X11-unix/X99"}, 21) = 0
+2342  connect(4, {sa_family=AF_UNIX, sun_path="/var/run/nscd/socket"}, 110) = -1 ENOENT (No such file or directory)
+2342  connect(4, {sa_family=AF_UNIX, sun_path="/var/run/nscd/socket"}, 110) = -1 ENOENT (No such file or directory)
+2344  connect(4, {sa_family=AF_UNIX, sun_path="/var/run/nscd/socket"}, 110) = -1 ENOENT (No such file or directory)
+2344  connect(4, {sa_family=AF_UNIX, sun_path="/var/run/nscd/socket"}, 110) = -1 ENOENT (No such file or directory)
+2344  connect(4, {sa_family=AF_UNIX, sun_path="/var/run/nscd/socket"}, 110) = -1 ENOENT (No such file or directory)
+2344  connect(4, {sa_family=AF_UNIX, sun_path="/var/run/nscd/socket"}, 110) = -1 ENOENT (No such file or directory)
+2343  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2344, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+2346  connect(5, {sa_family=AF_UNIX, sun_path="/dev/log"}, 110) = -1 ENOENT (No such file or directory)
+2342  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2343, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+2345  connect(4, {sa_family=AF_UNIX, sun_path=@"/tmp/.X11-unix/X99"}, 21) = 0
+2337  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2342, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+2337  connect(7, {sa_family=AF_UNIX, sun_path="/tmp/dbus-LE3tf050ko"}, 110) = 0
+2337  sendmsg(7, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base="\0", iov_len=1}], msg_iovlen=1, msg_control=[{cmsg_len=28, cmsg_level=SOL_SOCKET, cmsg_type=SCM_CREDENTIALS, cmsg_data={pid=2337, uid=0, gid=0}}], msg_controllen=32, msg_flags=0}, MSG_NOSIGNAL) = 1
+2337  sendto(7, "AUTH\r\n", 6, MSG_NOSIGNAL, NULL, 0) = 6
+2346  sendto(9, "REJECTED EXTERNAL\r\n", 19, MSG_NOSIGNAL, NULL, 0) = 19
+2337  sendto(7, "AUTH EXTERNAL\r\n", 15, MSG_NOSIGNAL, NULL, 0) = 15
+2346  sendto(9, "DATA\r\n", 6, MSG_NOSIGNAL, NULL, 0) = 6
+2337  sendto(7, "DATA\r\n", 6, MSG_NOSIGNAL, NULL, 0) = 6
+2346  sendto(9, "OK 494a47011a94714f209e55626b1e3"..., 37, MSG_NOSIGNAL, NULL, 0) = 37
+2337  sendto(7, "NEGOTIATE_UNIX_FD\r\n", 19, MSG_NOSIGNAL, NULL, 0) = 19
+2346  sendto(9, "AGREE_UNIX_FD\r\n", 15, MSG_NOSIGNAL, NULL, 0) = 15
+2337  sendto(7, "BEGIN\r\n", 7, MSG_NOSIGNAL, NULL, 0) = 7
+2347  sendmsg(7, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base="l\1\0\1\0\0\0\0\1\0\0\0n\0\0\0\1\1o\0\25\0\0\0/org/fre"..., iov_len=128}], msg_iovlen=1, msg_controllen=0, msg_flags=0}, MSG_NOSIGNAL) = 128
+2346  sendmsg(9, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base="l\2\1\1\t\0\0\0\1\0\0\0=\0\0\0\6\1s\0\4\0\0\0:1.0\0\0\0\0"..., iov_len=80}, {iov_base="\4\0\0\0:1.0\0", iov_len=9}], msg_iovlen=2, msg_controllen=0, msg_flags=0}, MSG_NOSIGNAL) = 89
+2346  sendmsg(9, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base="l\4\1\1\t\0\0\0\2\0\0\0\215\0\0\0\1\1o\0\25\0\0\0/org/fre"..., iov_len=160}, {iov_base="\4\0\0\0:1.0\0", iov_len=9}], msg_iovlen=2, msg_controllen=0, msg_flags=0}, MSG_NOSIGNAL) = 169
+2347  sendmsg(7, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base="l\1\0\1\256\0\0\0\2\0\0\0y\0\0\0\1\1o\0\25\0\0\0/org/fre"..., iov_len=318}], msg_iovlen=1, msg_controllen=0, msg_flags=0}, MSG_NOSIGNAL) = 318
+2346  sendmsg(9, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base="l\2\1\1\0\0\0\0\3\0\0\0005\0\0\0\6\1s\0\4\0\0\0:1.0\0\0\0\0"..., iov_len=72}, {iov_base="", iov_len=0}], msg_iovlen=2, msg_controllen=0, msg_flags=0}, MSG_NOSIGNAL <unfinished ...>
+2347  sendmsg(7, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base="l\1\0\1#\0\0\0\3\0\0\0}\0\0\0\1\1o\0\25\0\0\0/org/fre"..., iov_len=179}], msg_iovlen=1, msg_controllen=0, msg_flags=0}, MSG_NOSIGNAL) = 179
+2346  <... sendmsg resumed>)            = 72
+2346  sendmsg(9, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base="l\3\1\1O\0\0\0\4\0\0\0u\0\0\0\6\1s\0\4\0\0\0:1.0\0\0\0\0"..., iov_len=136}, {iov_base="J\0\0\0Could not get owner of name "..., iov_len=79}], msg_iovlen=2, msg_controllen=0, msg_flags=0}, MSG_NOSIGNAL <unfinished ...>
+2347  sendmsg(7, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base="l\1\0\1\317\0\0\0\4\0\0\0y\0\0\0\1\1o\0\25\0\0\0/org/fre"..., iov_len=351}], msg_iovlen=1, msg_controllen=0, msg_flags=0}, MSG_NOSIGNAL <unfinished ...>
+2346  <... sendmsg resumed>)            = 215
+2347  <... sendmsg resumed>)            = 351
+2346  sendmsg(9, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base="l\2\1\1\0\0\0\0\5\0\0\0005\0\0\0\6\1s\0\4\0\0\0:1.0\0\0\0\0"..., iov_len=72}, {iov_base="", iov_len=0}], msg_iovlen=2, msg_controllen=0, msg_flags=0}, MSG_NOSIGNAL) = 72
+2347  sendmsg(7, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base="l\1\0\1\215\0\0\0\5\0\0\0y\0\0\0\1\1o\0\25\0\0\0/org/fre"..., iov_len=285}], msg_iovlen=1, msg_controllen=0, msg_flags=0}, MSG_NOSIGNAL) = 285
+2347  sendmsg(7, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base="l\1\0\1(\0\0\0\6\0\0\0\203\0\0\0\1\1o\0\25\0\0\0/org/fre"..., iov_len=192}], msg_iovlen=1, msg_controllen=0, msg_flags=0}, MSG_NOSIGNAL <unfinished ...>
+2346  sendmsg(9, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base="l\2\1\1\0\0\0\0\6\0\0\0005\0\0\0\6\1s\0\4\0\0\0:1.0\0\0\0\0"..., iov_len=72}, {iov_base="", iov_len=0}], msg_iovlen=2, msg_controllen=0, msg_flags=0}, MSG_NOSIGNAL <unfinished ...>
+2347  <... sendmsg resumed>)            = 192
+2346  <... sendmsg resumed>)            = 72
+2346  sendmsg(9, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base="l\3\1\1S\0\0\0\7\0\0\0u\0\0\0\6\1s\0\4\0\0\0:1.0\0\0\0\0"..., iov_len=136}, {iov_base="N\0\0\0The name org.freedesktop.por"..., iov_len=83}], msg_iovlen=2, msg_controllen=0, msg_flags=0}, MSG_NOSIGNAL) = 219
+2347  sendmsg(7, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base="l\1\0\1#\0\0\0\7\0\0\0}\0\0\0\1\1o\0\25\0\0\0/org/fre"..., iov_len=179}], msg_iovlen=1, msg_controllen=0, msg_flags=0}, MSG_NOSIGNAL) = 179
+2346  sendmsg(9, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base="l\3\1\1O\0\0\0\10\0\0\0u\0\0\0\6\1s\0\4\0\0\0:1.0\0\0\0\0"..., iov_len=136}, {iov_base="J\0\0\0Could not get owner of name "..., iov_len=79}], msg_iovlen=2, msg_controllen=0, msg_flags=0}, MSG_NOSIGNAL) = 215
+2347  sendmsg(7, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base="l\1\0\0011\0\0\0\10\0\0\0\215\0\0\0\1\1o\0\37\0\0\0/org/fre"..., iov_len=209}], msg_iovlen=1, msg_controllen=0, msg_flags=0}, MSG_NOSIGNAL) = 209
+2346  sendmsg(9, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base="l\3\1\1S\0\0\0\t\0\0\0u\0\0\0\6\1s\0\4\0\0\0:1.0\0\0\0\0"..., iov_len=136}, {iov_base="N\0\0\0The name org.freedesktop.por"..., iov_len=83}], msg_iovlen=2, msg_controllen=0, msg_flags=0}, MSG_NOSIGNAL) = 219
+2347  sendmsg(7, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base="l\1\0\0011\0\0\0\t\0\0\0\215\0\0\0\1\1o\0\37\0\0\0/org/fre"..., iov_len=209}], msg_iovlen=1, msg_controllen=0, msg_flags=0}, MSG_NOSIGNAL) = 209
+2346  sendmsg(9, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base="l\3\1\1S\0\0\0\n\0\0\0u\0\0\0\6\1s\0\4\0\0\0:1.0\0\0\0\0"..., iov_len=136}, {iov_base="N\0\0\0The name org.freedesktop.por"..., iov_len=83}], msg_iovlen=2, msg_controllen=0, msg_flags=0}, MSG_NOSIGNAL) = 219
+2347  sendmsg(7, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base="l\1\0\1-\0\0\0\n\0\0\0\215\0\0\0\1\1o\0\37\0\0\0/org/fre"..., iov_len=205}], msg_iovlen=1, msg_controllen=0, msg_flags=0}, MSG_NOSIGNAL) = 205
+2346  sendmsg(9, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base="l\3\1\1S\0\0\0\v\0\0\0u\0\0\0\6\1s\0\4\0\0\0:1.0\0\0\0\0"..., iov_len=136}, {iov_base="N\0\0\0The name org.freedesktop.por"..., iov_len=83}], msg_iovlen=2, msg_controllen=0, msg_flags=0}, MSG_NOSIGNAL) = 219
+2347  sendmsg(7, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base="l\1\0\1:\0\0\0\v\0\0\0\215\0\0\0\1\1o\0\37\0\0\0/org/fre"..., iov_len=218}], msg_iovlen=1, msg_controllen=0, msg_flags=0}, MSG_NOSIGNAL) = 218
+2346  sendmsg(9, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base="l\3\1\1S\0\0\0\f\0\0\0u\0\0\0\6\1s\0\4\0\0\0:1.0\0\0\0\0"..., iov_len=136}, {iov_base="N\0\0\0The name org.freedesktop.por"..., iov_len=83}], msg_iovlen=2, msg_controllen=0, msg_flags=0}, MSG_NOSIGNAL) = 219
+2331  --- SIGALRM {si_signo=SIGALRM, si_code=SI_KERNEL} ---
+2334  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2337, si_uid=0, si_status=0, si_utime=168 /* 1.68 s */, si_stime=19 /* 0.19 s */} ---
+2334  sendto(7, "\0", 1, 0, NULL, 0)    = 1
+2348  connect(3, {sa_family=AF_UNIX, sun_path=@"/tmp/.X11-unix/X99"}, 21) = 0
+2351  connect(3, {sa_family=AF_UNIX, sun_path=@"/tmp/.X11-unix/X99"}, 21) = 0
+2351  connect(4, {sa_family=AF_UNIX, sun_path="/var/run/nscd/socket"}, 110) = -1 ENOENT (No such file or directory)
+2351  connect(4, {sa_family=AF_UNIX, sun_path="/var/run/nscd/socket"}, 110) = -1 ENOENT (No such file or directory)
+2348  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2351, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+2348  connect(6, {sa_family=AF_UNIX, sun_path="/tmp/dbus-LE3tf050ko"}, 110) = 0
+2348  sendmsg(6, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base="\0", iov_len=1}], msg_iovlen=1, msg_control=[{cmsg_len=28, cmsg_level=SOL_SOCKET, cmsg_type=SCM_CREDENTIALS, cmsg_data={pid=2348, uid=0, gid=0}}], msg_controllen=32, msg_flags=0}, MSG_NOSIGNAL) = 1
+2348  sendto(6, "AUTH\r\n", 6, MSG_NOSIGNAL, NULL, 0) = 6
+2346  sendto(9, "REJECTED EXTERNAL\r\n", 19, MSG_NOSIGNAL, NULL, 0) = 19
+2348  sendto(6, "AUTH EXTERNAL\r\n", 15, MSG_NOSIGNAL, NULL, 0) = 15
+2346  sendto(9, "DATA\r\n", 6, MSG_NOSIGNAL, NULL, 0) = 6
+2348  sendto(6, "DATA\r\n", 6, MSG_NOSIGNAL, NULL, 0) = 6
+2346  sendto(9, "OK 494a47011a94714f209e55626b1e3"..., 37, MSG_NOSIGNAL, NULL, 0) = 37
+2348  sendto(6, "NEGOTIATE_UNIX_FD\r\n", 19, MSG_NOSIGNAL, NULL, 0) = 19
+2346  sendto(9, "AGREE_UNIX_FD\r\n", 15, MSG_NOSIGNAL, NULL, 0) = 15
+2348  sendto(6, "BEGIN\r\n", 7, MSG_NOSIGNAL, NULL, 0) = 7
+2352  sendmsg(6, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base="l\1\0\1\0\0\0\0\1\0\0\0n\0\0\0\1\1o\0\25\0\0\0/org/fre"..., iov_len=128}], msg_iovlen=1, msg_controllen=0, msg_flags=0}, MSG_NOSIGNAL) = 128
+2346  sendmsg(9, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base="l\2\1\1\t\0\0\0\1\0\0\0=\0\0\0\6\1s\0\4\0\0\0:1.1\0\0\0\0"..., iov_len=80}, {iov_base="\4\0\0\0:1.1\0", iov_len=9}], msg_iovlen=2, msg_controllen=0, msg_flags=0}, MSG_NOSIGNAL) = 89
+2346  sendmsg(9, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base="l\4\1\1\t\0\0\0\2\0\0\0\215\0\0\0\1\1o\0\25\0\0\0/org/fre"..., iov_len=160}, {iov_base="\4\0\0\0:1.1\0", iov_len=9}], msg_iovlen=2, msg_controllen=0, msg_flags=0}, MSG_NOSIGNAL) = 169
+2352  sendmsg(6, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base="l\1\0\1\256\0\0\0\2\0\0\0y\0\0\0\1\1o\0\25\0\0\0/org/fre"..., iov_len=318}], msg_iovlen=1, msg_controllen=0, msg_flags=0}, MSG_NOSIGNAL) = 318
+2346  sendmsg(9, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base="l\2\1\1\0\0\0\0\3\0\0\0005\0\0\0\6\1s\0\4\0\0\0:1.1\0\0\0\0"..., iov_len=72}, {iov_base="", iov_len=0}], msg_iovlen=2, msg_controllen=0, msg_flags=0}, MSG_NOSIGNAL <unfinished ...>
+2352  sendmsg(6, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base="l\1\0\1#\0\0\0\3\0\0\0}\0\0\0\1\1o\0\25\0\0\0/org/fre"..., iov_len=179}], msg_iovlen=1, msg_controllen=0, msg_flags=0}, MSG_NOSIGNAL <unfinished ...>
+2346  <... sendmsg resumed>)            = 72
+2352  <... sendmsg resumed>)            = 179
+2346  sendmsg(9, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base="l\3\1\1O\0\0\0\4\0\0\0u\0\0\0\6\1s\0\4\0\0\0:1.1\0\0\0\0"..., iov_len=136}, {iov_base="J\0\0\0Could not get owner of name "..., iov_len=79}], msg_iovlen=2, msg_controllen=0, msg_flags=0}, MSG_NOSIGNAL) = 215
+2352  sendmsg(6, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base="l\1\0\1\317\0\0\0\4\0\0\0y\0\0\0\1\1o\0\25\0\0\0/org/fre"..., iov_len=351}], msg_iovlen=1, msg_controllen=0, msg_flags=0}, MSG_NOSIGNAL) = 351
+2346  sendmsg(9, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base="l\2\1\1\0\0\0\0\5\0\0\0005\0\0\0\6\1s\0\4\0\0\0:1.1\0\0\0\0"..., iov_len=72}, {iov_base="", iov_len=0}], msg_iovlen=2, msg_controllen=0, msg_flags=0}, MSG_NOSIGNAL) = 72
+2352  sendmsg(6, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base="l\1\0\1\215\0\0\0\5\0\0\0y\0\0\0\1\1o\0\25\0\0\0/org/fre"..., iov_len=285}], msg_iovlen=1, msg_controllen=0, msg_flags=0}, MSG_NOSIGNAL) = 285
+2346  sendmsg(9, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base="l\2\1\1\0\0\0\0\6\0\0\0005\0\0\0\6\1s\0\4\0\0\0:1.1\0\0\0\0"..., iov_len=72}, {iov_base="", iov_len=0}], msg_iovlen=2, msg_controllen=0, msg_flags=0}, MSG_NOSIGNAL <unfinished ...>
+2352  sendmsg(6, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base="l\1\0\1(\0\0\0\6\0\0\0\203\0\0\0\1\1o\0\25\0\0\0/org/fre"..., iov_len=192}], msg_iovlen=1, msg_controllen=0, msg_flags=0}, MSG_NOSIGNAL <unfinished ...>
+2346  <... sendmsg resumed>)            = 72
+2352  <... sendmsg resumed>)            = 192
+2346  sendmsg(9, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base="l\3\1\1S\0\0\0\7\0\0\0u\0\0\0\6\1s\0\4\0\0\0:1.1\0\0\0\0"..., iov_len=136}, {iov_base="N\0\0\0The name org.freedesktop.por"..., iov_len=83}], msg_iovlen=2, msg_controllen=0, msg_flags=0}, MSG_NOSIGNAL) = 219
+2352  sendmsg(6, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base="l\1\0\1#\0\0\0\7\0\0\0}\0\0\0\1\1o\0\25\0\0\0/org/fre"..., iov_len=179}], msg_iovlen=1, msg_controllen=0, msg_flags=0}, MSG_NOSIGNAL) = 179
+2346  sendmsg(9, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base="l\3\1\1O\0\0\0\10\0\0\0u\0\0\0\6\1s\0\4\0\0\0:1.1\0\0\0\0"..., iov_len=136}, {iov_base="J\0\0\0Could not get owner of name "..., iov_len=79}], msg_iovlen=2, msg_controllen=0, msg_flags=0}, MSG_NOSIGNAL) = 215
+2352  sendmsg(6, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base="l\1\0\0011\0\0\0\10\0\0\0\215\0\0\0\1\1o\0\37\0\0\0/org/fre"..., iov_len=209}], msg_iovlen=1, msg_controllen=0, msg_flags=0}, MSG_NOSIGNAL) = 209
+2346  sendmsg(9, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base="l\3\1\1S\0\0\0\t\0\0\0u\0\0\0\6\1s\0\4\0\0\0:1.1\0\0\0\0"..., iov_len=136}, {iov_base="N\0\0\0The name org.freedesktop.por"..., iov_len=83}], msg_iovlen=2, msg_controllen=0, msg_flags=0}, MSG_NOSIGNAL) = 219
+2352  sendmsg(6, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base="l\1\0\0011\0\0\0\t\0\0\0\215\0\0\0\1\1o\0\37\0\0\0/org/fre"..., iov_len=209}], msg_iovlen=1, msg_controllen=0, msg_flags=0}, MSG_NOSIGNAL) = 209
+2346  sendmsg(9, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base="l\3\1\1S\0\0\0\n\0\0\0u\0\0\0\6\1s\0\4\0\0\0:1.1\0\0\0\0"..., iov_len=136}, {iov_base="N\0\0\0The name org.freedesktop.por"..., iov_len=83}], msg_iovlen=2, msg_controllen=0, msg_flags=0}, MSG_NOSIGNAL) = 219
+2352  sendmsg(6, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base="l\1\0\1-\0\0\0\n\0\0\0\215\0\0\0\1\1o\0\37\0\0\0/org/fre"..., iov_len=205}], msg_iovlen=1, msg_controllen=0, msg_flags=0}, MSG_NOSIGNAL) = 205
+2346  sendmsg(9, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base="l\3\1\1S\0\0\0\v\0\0\0u\0\0\0\6\1s\0\4\0\0\0:1.1\0\0\0\0"..., iov_len=136}, {iov_base="N\0\0\0The name org.freedesktop.por"..., iov_len=83}], msg_iovlen=2, msg_controllen=0, msg_flags=0}, MSG_NOSIGNAL) = 219
+2352  sendmsg(6, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base="l\1\0\1:\0\0\0\v\0\0\0\215\0\0\0\1\1o\0\37\0\0\0/org/fre"..., iov_len=218}], msg_iovlen=1, msg_controllen=0, msg_flags=0}, MSG_NOSIGNAL) = 218
+2346  sendmsg(9, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base="l\3\1\1S\0\0\0\f\0\0\0u\0\0\0\6\1s\0\4\0\0\0:1.1\0\0\0\0"..., iov_len=136}, {iov_base="N\0\0\0The name org.freedesktop.por"..., iov_len=83}], msg_iovlen=2, msg_controllen=0, msg_flags=0}, MSG_NOSIGNAL) = 219
+2334  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2348, si_uid=0, si_status=0, si_utime=94 /* 0.94 s */, si_stime=1 /* 0.01 s */} ---
+2334  sendto(7, "\0", 1, 0, NULL, 0)    = 1
+2353  connect(3, {sa_family=AF_UNIX, sun_path=@"/tmp/.X11-unix/X99"}, 21) = 0
+2362  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2363, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+2361  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2362, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+2354  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2361, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+2334  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2353, si_uid=0, si_status=0, si_utime=8 /* 0.08 s */, si_stime=5 /* 0.05 s */} ---
+2334  sendto(7, "\0", 1, 0, NULL, 0)    = 1
+2321  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2334, si_uid=0, si_status=0, si_utime=21 /* 0.21 s */, si_stime=4 /* 0.04 s */} ---
+2321  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2364, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+2365  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2366, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+2321  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2365, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+2331  --- SIGTERM {si_signo=SIGTERM, si_code=SI_USER, si_pid=2321, si_uid=0} ---
+2346  --- SIGTERM {si_signo=SIGTERM, si_code=SI_USER, si_pid=2345, si_uid=0} ---
+2346  sendto(8, "q", 1, MSG_NOSIGNAL, NULL, 0) = 1

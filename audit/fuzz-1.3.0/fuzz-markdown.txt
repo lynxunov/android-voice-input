@@ -1,0 +1,15 @@
+#72778	REDUCE cov: 15023 ft: 81370 corp: 8509/2225Kb lim: 741 exec/s: 1212 rss: 606Mb L: 262/741 MS: 4 CrossOver-CMP-ChangeByte-EraseBytes- DE: "\001\000\000\000\000\000\000)"-
+#72781	NEW    cov: 15023 ft: 81371 corp: 8510/2225Kb lim: 741 exec/s: 1213 rss: 606Mb L: 486/741 MS: 3 ChangeASCIIInt-ShuffleBytes-ShuffleBytes-
+#72790	REDUCE cov: 15023 ft: 81371 corp: 8510/2225Kb lim: 741 exec/s: 1213 rss: 606Mb L: 258/741 MS: 4 PersAutoDict-InsertRepeatedBytes-ChangeBinInt-EraseBytes- DE: "\000\000\000\000\000\000\000'"-
+#72891	REDUCE cov: 15023 ft: 81371 corp: 8510/2225Kb lim: 741 exec/s: 1214 rss: 606Mb L: 44/741 MS: 1 EraseBytes-
+#72945	REDUCE cov: 15023 ft: 81371 corp: 8510/2225Kb lim: 741 exec/s: 1215 rss: 606Mb L: 353/741 MS: 4 CMP-PersAutoDict-ChangeByte-EraseBytes- DE: "\377/"-"pl000@000000000.0iptt"-
+#73029	REDUCE cov: 15023 ft: 81371 corp: 8510/2225Kb lim: 741 exec/s: 1217 rss: 606Mb L: 45/741 MS: 4 InsertByte-ChangeByte-CMP-EraseBytes- DE: "\000\000\000\000\000\000\0005"-
+#73054	DONE   cov: 15023 ft: 81371 corp: 8510/2225Kb lim: 741 exec/s: 1197 rss: 606Mb
+###### Recommended dictionary. ######
+###### End of recommended dictionary. ######
+Done 73054 runs in 61 second(s)
+stat::number_of_executed_units: 73054
+stat::average_exec_per_sec:     1197
+stat::new_units_added:          903
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              606

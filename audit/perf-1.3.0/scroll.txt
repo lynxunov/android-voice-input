@@ -1,0 +1,10 @@
+# gedit-obsidianite 1.3.0 — scrolling (tests/perf/scroll-probe.c, Xvfb 1300x1100, window 1200x1000)
+# paint = layout..after-paint per frame, 400 wheel steps of 60 px + 60 jumps
+code file 8.6 MB C (big8.c), editor:   fork mean 6.4–7.8 ms (3 runs)   gedit 51.1 mean 6.3–8.2 ms
+code file 1.4 MB C (55k lines):        fork mean 8.8–10.1 ms          gedit 51.1 mean 8.6–8.7 ms
+40 MB C file, large view:              fork mean 4.9–5.5 ms           (gedit 51.1 editor 7.6–7.8 ms)
+Markdown note 8 080 lines (preview):   fork mean 10.7–11.3 ms         gedit 51.1 (raw) 8.4–8.7 ms
+# callgrind, scroll phase only (120 wheel steps + 5 seeded jumps), instructions:
+Markdown note, 1.2.1 code path (caches off): 3 535 M   1.3.0: 670–920 M   gedit 51.1 (raw text): 2 360 M
+# frame interval p50 16.7 ms everywhere (60 Hz kept); Xvfb wall time includes GDK's per-frame
+# _NET_SUPPORTING_WM_CHECK round trip without a window manager (same in gedit 51.1).

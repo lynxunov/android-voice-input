@@ -1,0 +1,37 @@
+[
+{
+  "directory": "/home/lysandre/Documents/GitHub/android-voice-input/app/.cxx/Debug/h70zl2t5/x86",
+  "command": "/home/lysandre/Android/Sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=i686-none-linux-android24 --sysroot=/home/lysandre/Android/Sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dvoiceinput_EXPORTS -O3 -Wall -Wextra -g3 -fno-limit-debug-info  -fPIC -o CMakeFiles/voiceinput.dir/voiceinput.cpp.o -c /home/lysandre/Documents/GitHub/android-voice-input/app/src/main/cpp/voiceinput.cpp",
+  "file": "/home/lysandre/Documents/GitHub/android-voice-input/app/src/main/cpp/voiceinput.cpp"
+},
+{
+  "directory": "/home/lysandre/Documents/GitHub/android-voice-input/app/.cxx/Debug/h70zl2t5/x86",
+  "command": "/home/lysandre/Android/Sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=i686-none-linux-android24 --sysroot=/home/lysandre/Android/Sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dvoiceinput_EXPORTS -O3 -Wall -Wextra -g3 -fno-limit-debug-info  -fPIC -o CMakeFiles/voiceinput.dir/ggml/whisper.cpp.o -c /home/lysandre/Documents/GitHub/android-voice-input/app/src/main/cpp/ggml/whisper.cpp",
+  "file": "/home/lysandre/Documents/GitHub/android-voice-input/app/src/main/cpp/ggml/whisper.cpp"
+},
+{
+  "directory": "/home/lysandre/Documents/GitHub/android-voice-input/app/.cxx/Debug/h70zl2t5/x86",
+  "command": "/home/lysandre/Android/Sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/clang --target=i686-none-linux-android24 --sysroot=/home/lysandre/Android/Sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dvoiceinput_EXPORTS -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -fno-limit-debug-info  -fPIC -o CMakeFiles/voiceinput.dir/ggml/ggml.c.o -c /home/lysandre/Documents/GitHub/android-voice-input/app/src/main/cpp/ggml/ggml.c",
+  "file": "/home/lysandre/Documents/GitHub/android-voice-input/app/src/main/cpp/ggml/ggml.c"
+},
+{
+  "directory": "/home/lysandre/Documents/GitHub/android-voice-input/app/.cxx/Debug/h70zl2t5/x86",
+  "command": "/home/lysandre/Android/Sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/clang --target=i686-none-linux-android24 --sysroot=/home/lysandre/Android/Sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dvoiceinput_EXPORTS -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -fno-limit-debug-info  -fPIC -o CMakeFiles/voiceinput.dir/ggml/ggml-alloc.c.o -c /home/lysandre/Documents/GitHub/android-voice-input/app/src/main/cpp/ggml/ggml-alloc.c",
+  "file": "/home/lysandre/Documents/GitHub/android-voice-input/app/src/main/cpp/ggml/ggml-alloc.c"
+},
+{
+  "directory": "/home/lysandre/Documents/GitHub/android-voice-input/app/.cxx/Debug/h70zl2t5/x86",
+  "command": "/home/lysandre/Android/Sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/clang --target=i686-none-linux-android24 --sysroot=/home/lysandre/Android/Sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dvoiceinput_EXPORTS -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -fno-limit-debug-info  -fPIC -o CMakeFiles/voiceinput.dir/ggml/ggml-backend.c.o -c /home/lysandre/Documents/GitHub/android-voice-input/app/src/main/cpp/ggml/ggml-backend.c",
+  "file": "/home/lysandre/Documents/GitHub/android-voice-input/app/src/main/cpp/ggml/ggml-backend.c"
+},
+{
+  "directory": "/home/lysandre/Documents/GitHub/android-voice-input/app/.cxx/Debug/h70zl2t5/x86",
+  "command": "/home/lysandre/Android/Sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/clang --target=i686-none-linux-android24 --sysroot=/home/lysandre/Android/Sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dvoiceinput_EXPORTS -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -fno-limit-debug-info  -fPIC -o CMakeFiles/voiceinput.dir/ggml/ggml-quants.c.o -c /home/lysandre/Documents/GitHub/android-voice-input/app/src/main/cpp/ggml/ggml-quants.c",
+  "file": "/home/lysandre/Documents/GitHub/android-voice-input/app/src/main/cpp/ggml/ggml-quants.c"
+},
+{
+  "directory": "/home/lysandre/Documents/GitHub/android-voice-input/app/.cxx/Debug/h70zl2t5/x86",
+  "command": "/home/lysandre/Android/Sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=i686-none-linux-android24 --sysroot=/home/lysandre/Android/Sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dvoiceinput_EXPORTS -O3 -Wall -Wextra -g3 -fno-limit-debug-info  -fPIC -o CMakeFiles/voiceinput.dir/jni_common.cpp.o -c /home/lysandre/Documents/GitHub/android-voice-input/app/src/main/cpp/jni_common.cpp",
+  "file": "/home/lysandre/Documents/GitHub/android-voice-input/app/src/main/cpp/jni_common.cpp"
+}
+]

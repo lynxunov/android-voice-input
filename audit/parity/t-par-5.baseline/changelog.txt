@@ -1,0 +1,9 @@
+0:
+640: gtksourceview:context-classes:no-spell-check p0
+643:
+645: gtksourceview:context-classes:no-spell-check p0
+648:
+763: gtksourceview:context-classes:no-spell-check p0
+768:
+1068: gtksourceview:context-classes:no-spell-check p0
+1073:

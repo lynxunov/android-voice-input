@@ -1,0 +1,16 @@
+SPDX-License-Identifier: BSD-2-Clause
+autolink: keep the backward offset signed (UBSan pointer-overflow found by
+tests/fuzz/fuzz-markdown; see DECISIONS.md D-DEP-4).
+
+--- a/extensions/autolink.c
++++ b/extensions/autolink.c
+@@ -312,7 +312,8 @@
+     return true;
+   }
+ 
+-  char prev_char = data[-((ptrdiff_t)rewind) - len - 1];
++  /* gedit-obsidianite: keep the whole offset signed (UBSan pointer-overflow). */
++  char prev_char = data[-(ptrdiff_t)(rewind + len + 1)];
+ 
+   // Make sure the character before the protocol is non-alphanumeric
+   return !cmark_isalnum(prev_char);

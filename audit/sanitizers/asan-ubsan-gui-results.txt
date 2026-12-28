@@ -1,0 +1,5 @@
+T-MD-2 debounce renders_after_burst=1 max_gap_ms=86.0 gaps_over_debounce=0
+T-MD-2 latency max_ms=209.5 (limit 250)
+T-MD-2 scroll-sync max_block_diff=0 (limit 1)
+T-MD-2 PASS
+T-THM-1 PASS

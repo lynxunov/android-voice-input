@@ -1,0 +1,21 @@
+ledit
+=====
+
+ledit is an unofficial fork of gedit 51.1. It is not affiliated
+with or endorsed by the gedit project or the GNOME Foundation.
+
+Upstream: gedit (https://gedit-text-editor.org/), Copyright 1998-2026 the
+gedit team. Main upstream authors: Sébastien Wilmet, Paolo Borelli, Ignacio
+Casal Quinteiro, Jesse van den Kieboom, Paolo Maggi, and many other
+contributors; see the upstream git history, gedit.doap, CHANGELOG.md and the About
+dialog. The upstream code keeps its original copyright notices.
+
+Fork additions (gedit/obsidianite/, theme/, tests/obsidianite/, tests/fuzz/,
+tests/parity/, tests/lazy/, tests/privacy/, tests/ux/, tests/corpus/, ci/,
+deps/): Copyright 2026 the ledit contributors.
+
+Application icon (data/icons/, gedit/resources/icons/): supplied by the
+ledit project owner (redrawn as vector logos in 1.4.0).
+
+License: GPL-2.0-or-later (see COPYING). Dependencies keep their own licenses
+(see audit/sbom.cdx.json).

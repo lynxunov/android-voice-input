@@ -1,0 +1,143 @@
+{
+	"backtraceGraph" : 
+	{
+		"commands" : 
+		[
+			"install",
+			"include"
+		],
+		"files" : 
+		[
+			"transcribe.cpp/cmake/python-wheel-install.cmake",
+			"transcribe.cpp/CMakeLists.txt"
+		],
+		"nodes" : 
+		[
+			{
+				"file" : 1
+			},
+			{
+				"command" : 1,
+				"file" : 1,
+				"line" : 461,
+				"parent" : 0
+			},
+			{
+				"file" : 0,
+				"parent" : 1
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 40,
+				"parent" : 2
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 40,
+				"parent" : 2
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 40,
+				"parent" : 2
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 40,
+				"parent" : 2
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 78,
+				"parent" : 2
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 101,
+				"parent" : 2
+			}
+		]
+	},
+	"installers" : 
+	[
+		{
+			"backtrace" : 3,
+			"component" : "wheel",
+			"destination" : "_native",
+			"paths" : 
+			[
+				"/home/lysandre/Documents/GitHub/android-voice-input/app/build/intermediates/cxx/Debug/74v224i2/obj/armeabi-v7a/libtranscribe.so"
+			],
+			"targetId" : "transcribe::@f36cfc4483107a608458",
+			"targetIndex" : 3,
+			"type" : "target"
+		},
+		{
+			"backtrace" : 4,
+			"component" : "wheel",
+			"destination" : "_native",
+			"paths" : 
+			[
+				"/home/lysandre/Documents/GitHub/android-voice-input/app/build/intermediates/cxx/Debug/74v224i2/obj/armeabi-v7a/libggml.so"
+			],
+			"targetId" : "ggml::@d2d9a086ce7449619332",
+			"targetIndex" : 0,
+			"type" : "target"
+		},
+		{
+			"backtrace" : 5,
+			"component" : "wheel",
+			"destination" : "_native",
+			"paths" : 
+			[
+				"/home/lysandre/Documents/GitHub/android-voice-input/app/build/intermediates/cxx/Debug/74v224i2/obj/armeabi-v7a/libggml-base.so"
+			],
+			"targetId" : "ggml-base::@d2d9a086ce7449619332",
+			"targetIndex" : 1,
+			"type" : "target"
+		},
+		{
+			"backtrace" : 6,
+			"component" : "wheel",
+			"destination" : "_native",
+			"paths" : 
+			[
+				"/home/lysandre/Documents/GitHub/android-voice-input/app/build/intermediates/cxx/Debug/74v224i2/obj/armeabi-v7a/libggml-cpu.so"
+			],
+			"targetId" : "ggml-cpu::@d2d9a086ce7449619332",
+			"targetIndex" : 2,
+			"type" : "target"
+		},
+		{
+			"backtrace" : 7,
+			"component" : "wheel",
+			"destination" : ".",
+			"paths" : 
+			[
+				"/home/lysandre/Documents/GitHub/android-voice-input/app/.cxx/Debug/74v224i2/armeabi-v7a/transcribe.cpp/python-wheel/_contract.py"
+			],
+			"type" : "file"
+		},
+		{
+			"backtrace" : 8,
+			"component" : "wheel",
+			"destination" : "_native",
+			"paths" : 
+			[
+				"/home/lysandre/Documents/GitHub/android-voice-input/app/.cxx/Debug/74v224i2/armeabi-v7a/transcribe.cpp/python-wheel/contract.json"
+			],
+			"type" : "file"
+		}
+	],
+	"paths" : 
+	{
+		"build" : "transcribe.cpp",
+		"source" : "transcribe.cpp"
+	}
+}

@@ -1,0 +1,175 @@
+[1/9] Processing file /home/claude/gedit-obsidianite/gedit/obsidianite/gedit-obs-large-view.c.
+77 warnings generated.
+[2/9] Processing file /home/claude/gedit-obsidianite/gedit/obsidianite/gedit-obs-md-live.c.
+218 warnings generated.
+[3/9] Processing file /home/claude/gedit-obsidianite/gedit/obsidianite/gedit-obs-privacy.c.
+295 warnings generated.
+[4/9] Processing file /home/claude/gedit-obsidianite/gedit/obsidianite/gedit-obs-theme.c.
+372 warnings generated.
+[5/9] Processing file /home/claude/gedit-obsidianite/gedit/obsidianite/obs-large-core.c.
+445 warnings generated.
+[6/9] Processing file /home/claude/gedit-obsidianite/gedit/obsidianite/obs-math.c.
+510 warnings generated.
+[7/9] Processing file /home/claude/gedit-obsidianite/gedit/obsidianite/obs-md-html.c.
+545 warnings generated.
+[8/9] Processing file /home/claude/gedit-obsidianite/gedit/obsidianite/obs-md-live.c.
+579 warnings generated.
+[9/9] Processing file /home/claude/gedit-obsidianite/gedit/obsidianite/obs-uri-policy.c.
+613 warnings generated.
+../gedit-obsidianite/gedit/obsidianite/gedit-obs-md-live.c:2056:23: warning: result of multiplication in type 'guint' (aka 'unsigned int') is used as a pointer offset after an implicit widening conversion to type 'size_t' [bugprone-implicit-widening-of-multiplication-result]
+ 2056 |                         const gchar *key = g_ptr_array_index (b->cells, 2 * r);
+      |                                            ^
+/usr/include/glib-2.0/glib/garray.h:149:44: note: expanded from macro 'g_ptr_array_index'
+  149 | #define    g_ptr_array_index(array,index_) ((array)->pdata)[index_]
+      |                                            ^
+../gedit-obsidianite/gedit/obsidianite/gedit-obs-md-live.c:2056:52: note: make conversion explicit to silence this warning
+ 2056 |                         const gchar *key = g_ptr_array_index (b->cells, 2 * r);
+      |                                                                         ^
+      |                                                                         (size_t)(
+/usr/include/glib-2.0/glib/garray.h:149:61: note: expanded from macro 'g_ptr_array_index'
+  149 | #define    g_ptr_array_index(array,index_) ((array)->pdata)[index_]
+      |                                                             ^~~~~~
+../gedit-obsidianite/gedit/obsidianite/gedit-obs-md-live.c:2056:52: note: perform multiplication in a wider type
+ 2056 |                         const gchar *key = g_ptr_array_index (b->cells, 2 * r);
+      |                                                                         ^
+      |                                                                         (size_t)
+/usr/include/glib-2.0/glib/garray.h:149:61: note: expanded from macro 'g_ptr_array_index'
+  149 | #define    g_ptr_array_index(array,index_) ((array)->pdata)[index_]
+      |                                                             ^~~~~~
+../gedit-obsidianite/gedit/obsidianite/gedit-obs-md-live.c:2216:65: warning: performing an implicit widening conversion to type '__off_t' (aka 'long') of a multiplication performed in type 'int' [bugprone-implicit-widening-of-multiplication-result]
+ 2216 |                         if (path != NULL && g_stat (path, &st) == 0 && st.st_size <= IMAGE_MAX_BYTES &&
+      |                                                                                      ^
+../gedit-obsidianite/gedit/obsidianite/gedit-obs-md-live.c:47:28: note: expanded from macro 'IMAGE_MAX_BYTES'
+   47 | #define IMAGE_MAX_BYTES   (64 * 1024 * 1024)
+      |                            ^
+../gedit-obsidianite/gedit/obsidianite/gedit-obs-md-live.c:2216:65: note: make conversion explicit to silence this warning
+ 2216 |                         if (path != NULL && g_stat (path, &st) == 0 && st.st_size <= IMAGE_MAX_BYTES &&
+      |                                                                                      ^
+../gedit-obsidianite/gedit/obsidianite/gedit-obs-md-live.c:47:28: note: expanded from macro 'IMAGE_MAX_BYTES'
+   47 | #define IMAGE_MAX_BYTES   (64 * 1024 * 1024)
+      |                            ^~~~~~~~~~~~~~~~
+../gedit-obsidianite/gedit/obsidianite/gedit-obs-md-live.c:2216:65: note: perform multiplication in a wider type
+ 2216 |                         if (path != NULL && g_stat (path, &st) == 0 && st.st_size <= IMAGE_MAX_BYTES &&
+      |                                                                                      ^
+../gedit-obsidianite/gedit/obsidianite/gedit-obs-md-live.c:47:28: note: expanded from macro 'IMAGE_MAX_BYTES'
+   47 | #define IMAGE_MAX_BYTES   (64 * 1024 * 1024)
+      |                            ^~~~~~~~~
+../gedit-obsidianite/gedit/obsidianite/gedit-obs-md-live.c:2218:48: warning: performing an implicit widening conversion to type 'gint64' (aka 'long') of a multiplication performed in type 'int' [bugprone-implicit-widening-of-multiplication-result]
+ 2218 |                             iw > 0 && ih > 0 && (gint64) iw * ih <= IMAGE_MAX_PIXELS)
+      |                                                                     ^
+../gedit-obsidianite/gedit/obsidianite/gedit-obs-md-live.c:48:28: note: expanded from macro 'IMAGE_MAX_PIXELS'
+   48 | #define IMAGE_MAX_PIXELS  (64 * 1024 * 1024)
+      |                            ^
+../gedit-obsidianite/gedit/obsidianite/gedit-obs-md-live.c:2218:48: note: make conversion explicit to silence this warning
+ 2218 |                             iw > 0 && ih > 0 && (gint64) iw * ih <= IMAGE_MAX_PIXELS)
+      |                                                                     ^
+../gedit-obsidianite/gedit/obsidianite/gedit-obs-md-live.c:48:28: note: expanded from macro 'IMAGE_MAX_PIXELS'
+   48 | #define IMAGE_MAX_PIXELS  (64 * 1024 * 1024)
+      |                            ^~~~~~~~~~~~~~~~
+../gedit-obsidianite/gedit/obsidianite/gedit-obs-md-live.c:2218:48: note: perform multiplication in a wider type
+ 2218 |                             iw > 0 && ih > 0 && (gint64) iw * ih <= IMAGE_MAX_PIXELS)
+      |                                                                     ^
+../gedit-obsidianite/gedit/obsidianite/gedit-obs-md-live.c:48:28: note: expanded from macro 'IMAGE_MAX_PIXELS'
+   48 | #define IMAGE_MAX_PIXELS  (64 * 1024 * 1024)
+      |                            ^~~~~~~~~
+../gedit-obsidianite/gedit/obsidianite/gedit-obs-md-live.c:2672:6: warning: result of multiplication in type 'guint' (aka 'unsigned int') is used as a pointer offset after an implicit widening conversion to type 'size_t' [bugprone-implicit-widening-of-multiplication-result]
+ 2672 |                                         self->reserved[2 * k] = pb;
+      |                                         ^
+../gedit-obsidianite/gedit/obsidianite/gedit-obs-md-live.c:2672:21: note: make conversion explicit to silence this warning
+   25 |                                         self->reserved[2 * k] = pb;
+      |                                                        ^~~~~
+      |                                                        (size_t)( )
+../gedit-obsidianite/gedit/obsidianite/gedit-obs-md-live.c:2672:21: note: perform multiplication in a wider type
+ 2672 |                                         self->reserved[2 * k] = pb;
+      |                                                        ^
+      |                                                        (size_t)
+../gedit-obsidianite/gedit/obsidianite/gedit-obs-md-live.c:2684:9: warning: result of multiplication in type 'guint' (aka 'unsigned int') is used as a pointer offset after an implicit widening conversion to type 'size_t' [bugprone-implicit-widening-of-multiplication-result]
+ 2684 |                                 if (self->reserved[2 * k] != NULL)
+      |                                     ^
+../gedit-obsidianite/gedit/obsidianite/gedit-obs-md-live.c:2684:24: note: make conversion explicit to silence this warning
+ 2684 |                                 if (self->reserved[2 * k] != NULL)
+      |                                                    ^~~~~
+      |                                                    (size_t)( )
+../gedit-obsidianite/gedit/obsidianite/gedit-obs-md-live.c:2684:24: note: perform multiplication in a wider type
+ 2684 |                                 if (self->reserved[2 * k] != NULL)
+      |                                                    ^
+      |                                                    (size_t)
+../gedit-obsidianite/gedit/obsidianite/gedit-obs-md-live.c:2686:48: warning: result of multiplication in type 'guint' (aka 'unsigned int') is used as a pointer offset after an implicit widening conversion to type 'size_t' [bugprone-implicit-widening-of-multiplication-result]
+ 2686 |                                         gtk_text_buffer_remove_tag (self->buffer, self->reserved[2 * k], &ls0, &l1);
+      |                                                                                   ^
+../gedit-obsidianite/gedit/obsidianite/gedit-obs-md-live.c:2686:63: note: make conversion explicit to silence this warning
+ 2686 |                                         gtk_text_buffer_remove_tag (self->buffer, self->reserved[2 * k], &ls0, &l1);
+      |                                                                                                  ^~~~~
+      |                                                                                                  (size_t)( )
+../gedit-obsidianite/gedit/obsidianite/gedit-obs-md-live.c:2686:63: note: perform multiplication in a wider type
+ 2686 |                                         gtk_text_buffer_remove_tag (self->buffer, self->reserved[2 * k], &ls0, &l1);
+      |                                                                                                  ^
+      |                                                                                                  (size_t)
+../gedit-obsidianite/gedit/obsidianite/gedit-obs-md-live.c:2692:5: warning: result of multiplication in type 'guint' (aka 'unsigned int') is used as a pointer offset after an implicit widening conversion to type 'size_t' [bugprone-implicit-widening-of-multiplication-result]
+ 2692 |                                 self->reserved[2 * k] = NULL;
+      |                                 ^
+../gedit-obsidianite/gedit/obsidianite/gedit-obs-md-live.c:2692:20: note: make conversion explicit to silence this warning
+ 2692 |                                 self->reserved[2 * k] = NULL;
+      |                                                ^~~~~
+      |                                                (size_t)( )
+../gedit-obsidianite/gedit/obsidianite/gedit-obs-md-live.c:2692:20: note: perform multiplication in a wider type
+ 2692 |                                 self->reserved[2 * k] = NULL;
+      |                                                ^
+      |                                                (size_t)
+../gedit-obsidianite/gedit/obsidianite/gedit-obs-md-live.c:2790:13: warning: result of multiplication in type 'guint' (aka 'unsigned int') is used as a pointer offset after an implicit widening conversion to type 'size_t' [bugprone-implicit-widening-of-multiplication-result]
+ 2790 |                 if (pb != self->reserved[2 * k] || ls != self->reserved[2 * k + 1])
+      |                           ^
+../gedit-obsidianite/gedit/obsidianite/gedit-obs-md-live.c:2790:28: note: make conversion explicit to silence this warning
+ 2790 |                 if (pb != self->reserved[2 * k] || ls != self->reserved[2 * k + 1])
+      |                                          ^~~~~
+      |                                          (size_t)( )
+../gedit-obsidianite/gedit/obsidianite/gedit-obs-md-live.c:2790:28: note: perform multiplication in a wider type
+ 2790 |                 if (pb != self->reserved[2 * k] || ls != self->reserved[2 * k + 1])
+      |                                          ^
+      |                                          (size_t)
+../gedit-obsidianite/gedit/obsidianite/gedit-obs-md-live.c:3515:42: warning: result of multiplication in type 'guint' (aka 'unsigned int') is used as a pointer offset after an implicit widening conversion to type 'size_t' [bugprone-implicit-widening-of-multiplication-result]
+ 3515 |                                 g_hash_table_insert (old_index, sp, &old_reserved[2 * i]);
+      |                                                                      ^
+../gedit-obsidianite/gedit/obsidianite/gedit-obs-md-live.c:3515:55: note: make conversion explicit to silence this warning
+ 3515 |                                 g_hash_table_insert (old_index, sp, &old_reserved[2 * i]);
+      |                                                                                   ^~~~~
+      |                                                                                   (size_t)( )
+../gedit-obsidianite/gedit/obsidianite/gedit-obs-md-live.c:3515:55: note: perform multiplication in a wider type
+ 3515 |                                 g_hash_table_insert (old_index, sp, &old_reserved[2 * i]);
+      |                                                                                   ^
+      |                                                                                   (size_t)
+../gedit-obsidianite/gedit/obsidianite/gedit-obs-md-live.c:3664:4: warning: result of multiplication in type 'guint' (aka 'unsigned int') is used as a pointer offset after an implicit widening conversion to type 'size_t' [bugprone-implicit-widening-of-multiplication-result]
+ 3664 |                         self->reserved[2 * i] = prev[0];
+      |                         ^
+../gedit-obsidianite/gedit/obsidianite/gedit-obs-md-live.c:3664:19: note: make conversion explicit to silence this warning
+ 3664 |                         self->reserved[2 * i] = prev[0];
+      |                                        ^~~~~
+      |                                        (size_t)( )
+../gedit-obsidianite/gedit/obsidianite/gedit-obs-md-live.c:3664:19: note: perform multiplication in a wider type
+ 3664 |                         self->reserved[2 * i] = prev[0];
+      |                                        ^
+      |                                        (size_t)
+../gedit-obsidianite/gedit/obsidianite/gedit-obs-md-live.c:5286:64: warning: result of integer division used in a floating point context; possible loss of precision [bugprone-integer-division]
+ 5286 |                                                 cairo_move_to (cr, r.x + s + self->body_px * 0.45, r.y + (r.height - log.height) / 2);
+      |                                                                                                          ^
+../gedit-obsidianite/gedit/obsidianite/obs-math.c:2170:6: warning: 'signed char' to 'gint' (aka 'int') conversion; consider casting to 'unsigned char' first. [bugprone-signed-char-misuse,cert-str34-c]
+ 2170 |         v = space_table[a][b];
+      |             ^
+../gedit-obsidianite/gedit/obsidianite/obs-md-html.c:950:40: warning: performing an implicit widening conversion to type 'gsize' (aka 'unsigned long') of a multiplication performed in type 'int' [bugprone-implicit-widening-of-multiplication-result]
+  950 |         if (css == NULL || css->bytes + len > MAX_CSS_BYTES)
+      |                                               ^
+../gedit-obsidianite/gedit/obsidianite/obs-md-html.c:14:25: note: expanded from macro 'MAX_CSS_BYTES'
+   14 | #define MAX_CSS_BYTES  (256 * 1024)
+      |                         ^
+../gedit-obsidianite/gedit/obsidianite/obs-md-html.c:950:40: note: make conversion explicit to silence this warning
+  950 |         if (css == NULL || css->bytes + len > MAX_CSS_BYTES)
+      |                                               ^
+../gedit-obsidianite/gedit/obsidianite/obs-md-html.c:14:25: note: expanded from macro 'MAX_CSS_BYTES'
+   14 | #define MAX_CSS_BYTES  (256 * 1024)
+      |                         ^~~~~~~~~~
+../gedit-obsidianite/gedit/obsidianite/obs-md-html.c:950:40: note: perform multiplication in a wider type
+  950 |         if (css == NULL || css->bytes + len > MAX_CSS_BYTES)
+      |                                               ^
+../gedit-obsidianite/gedit/obsidianite/obs-md-html.c:14:25: note: expanded from macro 'MAX_CSS_BYTES'
+   14 | #define MAX_CSS_BYTES  (256 * 1024)
+      |                         ^~~

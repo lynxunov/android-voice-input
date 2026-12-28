@@ -1,0 +1,40 @@
+# 1.3.0, three runs (the first had one case over its 5 s limit; an A/B of startup on that input, 5+5 runs each, showed 1.3.0 = 1.2.1: 12.5 s vs 12.8 s mean, see DECISIONS D-PERF-6/CHANGELOG): run 1
+PASS md-nesting-quote-10k window_responsive_after_s=0.30 answer_s=0.02 after_action_s=0.01 action=markdown-source-mode peak_rss_mib=109 cap_mib=512
+PASS md-nesting-list-10k window_responsive_after_s=0.62 answer_s=0.01 after_action_s=0.19 action=markdown-source-mode peak_rss_mib=64 cap_mib=512
+PASS md-nesting-inline-10k window_responsive_after_s=0.70 answer_s=0.01 after_action_s=0.01 action=markdown-source-mode peak_rss_mib=63 cap_mib=512
+PASS md-math-1.1 window_responsive_after_s=0.42 answer_s=0.01 after_action_s=0.01 action=markdown-source-mode peak_rss_mib=68 cap_mib=512
+PASS md-table-1.1 window_responsive_after_s=1.42 answer_s=0.01 after_action_s=0.01 action=markdown-source-mode peak_rss_mib=338 cap_mib=512
+PASS md-css-1.1 window_responsive_after_s=0.64 answer_s=0.07 after_action_s=0.03 action=markdown-source-mode peak_rss_mib=94 cap_mib=512
+PASS md-callout-1.1 window_responsive_after_s=0.58 answer_s=0.01 after_action_s=0.01 action=markdown-source-mode peak_rss_mib=70 cap_mib=512
+PASS md-links-1.2 window_responsive_after_s=2.05 answer_s=1.00 after_action_s=0.01 action=markdown-source-mode peak_rss_mib=145 cap_mib=512
+PASS md-lazy-1.2 window_responsive_after_s=3.32 answer_s=0.01 after_action_s=0.01 action=markdown-source-mode peak_rss_mib=173 cap_mib=512
+PASS md-images-1.2 window_responsive_after_s=0.34 answer_s=0.01 after_action_s=0.01 action=markdown-source-mode peak_rss_mib=74 cap_mib=512
+FAIL md-long-line-1.2 window_responsive_after_s=5.13 answer_s=1.00 after_action_s=0.01 action=markdown-source-mode peak_rss_mib=115 cap_mib=512
+T-SEC-5 FAIL
+# run 2
+PASS md-nesting-quote-10k window_responsive_after_s=0.43 answer_s=0.01 after_action_s=0.01 action=markdown-source-mode peak_rss_mib=108 cap_mib=512
+PASS md-nesting-list-10k window_responsive_after_s=0.62 answer_s=0.01 after_action_s=0.01 action=markdown-source-mode peak_rss_mib=63 cap_mib=512
+PASS md-nesting-inline-10k window_responsive_after_s=0.72 answer_s=0.01 after_action_s=0.01 action=markdown-source-mode peak_rss_mib=61 cap_mib=512
+PASS md-math-1.1 window_responsive_after_s=0.40 answer_s=0.01 after_action_s=0.01 action=markdown-source-mode peak_rss_mib=68 cap_mib=512
+PASS md-table-1.1 window_responsive_after_s=1.18 answer_s=0.01 after_action_s=0.01 action=markdown-source-mode peak_rss_mib=338 cap_mib=512
+PASS md-css-1.1 window_responsive_after_s=0.71 answer_s=0.04 after_action_s=0.03 action=markdown-source-mode peak_rss_mib=94 cap_mib=512
+PASS md-callout-1.1 window_responsive_after_s=0.57 answer_s=0.01 after_action_s=0.01 action=markdown-source-mode peak_rss_mib=70 cap_mib=512
+PASS md-links-1.2 window_responsive_after_s=2.73 answer_s=0.99 after_action_s=0.02 action=markdown-source-mode peak_rss_mib=144 cap_mib=512
+PASS md-lazy-1.2 window_responsive_after_s=3.21 answer_s=0.01 after_action_s=0.01 action=markdown-source-mode peak_rss_mib=172 cap_mib=512
+PASS md-images-1.2 window_responsive_after_s=0.63 answer_s=0.01 after_action_s=0.01 action=markdown-source-mode peak_rss_mib=74 cap_mib=512
+PASS md-long-line-1.2 window_responsive_after_s=3.82 answer_s=0.99 after_action_s=0.01 action=markdown-source-mode peak_rss_mib=115 cap_mib=512
+T-SEC-5 PASS
+# run 3
+PASS md-nesting-quote-10k window_responsive_after_s=0.43 answer_s=0.01 after_action_s=0.01 action=markdown-source-mode peak_rss_mib=108 cap_mib=512
+PASS md-nesting-list-10k window_responsive_after_s=0.53 answer_s=0.02 after_action_s=0.01 action=markdown-source-mode peak_rss_mib=63 cap_mib=512
+PASS md-nesting-inline-10k window_responsive_after_s=0.70 answer_s=0.01 after_action_s=0.01 action=markdown-source-mode peak_rss_mib=61 cap_mib=512
+PASS md-math-1.1 window_responsive_after_s=0.45 answer_s=0.01 after_action_s=0.01 action=markdown-source-mode peak_rss_mib=68 cap_mib=512
+PASS md-table-1.1 window_responsive_after_s=1.14 answer_s=0.01 after_action_s=0.01 action=markdown-source-mode peak_rss_mib=338 cap_mib=512
+PASS md-css-1.1 window_responsive_after_s=0.61 answer_s=0.06 after_action_s=0.02 action=markdown-source-mode peak_rss_mib=90 cap_mib=512
+PASS md-callout-1.1 window_responsive_after_s=0.55 answer_s=0.01 after_action_s=0.01 action=markdown-source-mode peak_rss_mib=71 cap_mib=512
+PASS md-links-1.2 window_responsive_after_s=2.34 answer_s=0.99 after_action_s=0.02 action=markdown-source-mode peak_rss_mib=144 cap_mib=512
+PASS md-lazy-1.2 window_responsive_after_s=4.01 answer_s=0.02 after_action_s=0.01 action=markdown-source-mode peak_rss_mib=172 cap_mib=512
+PASS md-images-1.2 window_responsive_after_s=0.77 answer_s=0.01 after_action_s=0.01 action=markdown-source-mode peak_rss_mib=75 cap_mib=512
+PASS md-long-line-1.2 window_responsive_after_s=4.11 answer_s=1.00 after_action_s=0.01 action=markdown-source-mode peak_rss_mib=115 cap_mib=512
+T-SEC-5 PASS
+# 1.2.1 build, same machine, same time, md-long-line: 3.22 s, 3.27 s

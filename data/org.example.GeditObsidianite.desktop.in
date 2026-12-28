@@ -1,0 +1,25 @@
+[Desktop Entry]
+Name=ledit
+GenericName=Text Editor
+Comment=Edit text files
+Exec=ledit %U
+Terminal=false
+Type=Application
+StartupNotify=true
+StartupWMClass=ledit
+MimeType=text/plain;text/markdown;application/x-zerosize;
+Icon=org.example.GeditObsidianite
+Categories=GTK;Utility;TextEditor;
+Actions=new-window;new-document;
+# Translators: Do NOT translate or localize the semicolons. The list MUST also
+# end with a semicolon. It contains search terms to find this application.
+Keywords=Text;Editor;Plaintext;Write;Markdown;ledit;Obsidianite;
+DBusActivatable=true
+
+[Desktop Action new-window]
+Name=New Window
+Exec=ledit --new-window
+
+[Desktop Action new-document]
+Name=New Document
+Exec=ledit --new-document

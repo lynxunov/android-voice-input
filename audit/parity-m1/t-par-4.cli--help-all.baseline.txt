@@ -1,0 +1,27 @@
+Usage:
+  PROG [OPTION?] [FILE?] [+LINE[:COLUMN]]
+
+Help Options:
+  -h, --help                      Show help options
+  --help-all                      Show all help options
+  --help-gapplication             Show GApplication options
+  --help-gtk                      Show GTK+ Options
+
+GApplication Options:
+  --gapplication-service          Enter GApplication service mode (use from D-Bus service files)
+
+GTK+ Options
+  --class=CLASS                   Program class as used by the window manager
+  --name=NAME                     Program name as used by the window manager
+  --gtk-module=MODULES            Load additional GTK+ modules
+  --g-fatal-warnings              Make all warnings fatal
+
+Application Options:
+  -V, --version                   Show the application?s version
+  --list-encodings                Display list of possible values for the encoding option
+  --encoding=ENCODING             Set the character encoding to be used to open the files listed on the command line
+  --new-window                    Create a new top-level window in an existing instance of PROG
+  --new-document                  Create a new document in an existing instance of PROG
+  -w, --wait                      Open files and block process until files are closed
+  -s, --standalone                Run PROG in standalone mode
+  --display=DISPLAY               X display to use

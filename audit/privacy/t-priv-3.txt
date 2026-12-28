@@ -1,0 +1,7 @@
+T-PRIV-3 socket trace (strace -f connect,sendto,sendmsg)
+syscalls traced: 85
+address families:
+      6 sa_family=AF_UNIX
+AF_INET/AF_INET6 calls: 0
+session-bus messages naming a remote URI (GVFS): 0
+T-PRIV-3 PASS

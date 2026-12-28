@@ -1,0 +1,2 @@
+e5d6c62df5675eacc9b179468582546605fc37b5529fd4e4ad7448616c0ccceb  ledit_1.5.0-1_amd64.deb
+1a8a7b2f4c971a570fdf511df78fd22b2d645ce2a7b0f7bfefd1a307caeafa57  ledit-1.5.0-1.x86_64.rpm

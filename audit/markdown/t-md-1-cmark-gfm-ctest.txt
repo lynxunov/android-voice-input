@@ -1,0 +1,29 @@
+Test project /home/claude/build-deps/cmark-gfm
+    Start 1: api_test
+1/9 Test #1: api_test ...............................   Passed    0.19 sec
+    Start 2: html_normalization
+2/9 Test #2: html_normalization .....................   Passed    0.14 sec
+    Start 3: spectest_executable
+3/9 Test #3: spectest_executable ....................   Passed    3.32 sec
+    Start 4: smartpuncttest_executable
+4/9 Test #4: smartpuncttest_executable ..............   Passed    0.22 sec
+    Start 5: extensions_executable
+5/9 Test #5: extensions_executable ..................   Passed    0.25 sec
+    Start 6: roundtrip_extensions_executable
+6/9 Test #6: roundtrip_extensions_executable ........   Passed    0.43 sec
+    Start 7: option_table_prefer_style_attributes
+7/9 Test #7: option_table_prefer_style_attributes ...   Passed    0.12 sec
+    Start 8: option_full_info_string
+8/9 Test #8: option_full_info_string ................   Passed    0.15 sec
+    Start 9: regressiontest_executable
+9/9 Test #9: regressiontest_executable ..............   Passed    0.24 sec
+
+100% tests passed, 0 tests failed out of 9
+
+Total Test time (real) =   5.07 sec
+3: 670 passed, 0 failed, 0 errored, 0 skipped
+5: 30 passed, 0 failed, 0 errored, 0 skipped
+6: 30 passed, 0 failed, 0 errored, 0 skipped
+9: 26 passed, 0 failed, 0 errored, 0 skipped
+The following tests passed:
+100% tests passed, 0 tests failed out of 4

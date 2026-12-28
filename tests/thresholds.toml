@@ -1,0 +1,55 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# T-PERF thresholds (plan §7.7), calibrated in M3 and locked for 1.0.0.
+#
+# Calibration baseline: gedit 51.1 built from the same dependency set
+# (audit/perf/calib-64MiB.*): it cannot open the 1 GiB corpus file at all
+# (refused by max-file-size, 80 MB) and needs 20.5 s and 249 MiB peak RSS for
+# a 64 MiB file, the largest corpus size it still opens. The fork opens the
+# same 64 MiB file in 0.26 s with 103 MiB.
+#
+# Reference machine: 2 vCPU x86_64 cloud VM, 7.8 GiB RAM, Xvfb 1600x1000,
+# warm page cache. Rule: lock = proposed target, tightened to about twice the
+# worst measured value when that is lower. Measured values below are from
+# audit/perf/ (tests/perf/run-perf.sh, release build, 2026-12-13).
+
+[t-perf-1]
+description = "1 GiB file (mixed-1GiB.txt): exec to document on screen, application level"
+proposed_ms = 1000
+measured_ms = 221          # hyperfine mean, 10 runs (t-perf-1-app.json); view-only first paint 16-66 ms
+locked_ms = 500
+
+[t-perf-2]
+description = "1 GiB file: peak RSS (VmHWM)"
+proposed_mib = 200
+measured_mib = 135         # harness, after indexing and 400 navigation steps; application at first paint: 103
+locked_mib = 200           # 2 x measured exceeds the proposal: keep the proposal
+
+[t-perf-3]
+description = "1 GiB file: key handling + synchronous viewport redraw, p99 (D-TEST-3)"
+proposed_ms = 16
+measured_ms = 8.8          # worst corpus file: 11.8
+locked_ms = 16
+# informative: key -> next frame through the GTK frame clock (60 Hz pacing under Xvfb): p50 16.9, p99 20.3
+
+[t-perf-4]
+description = "1 GiB file: draw time per frame while scrolling, p95"
+proposed_ms = 16.7
+measured_ms = 8.1          # worst corpus file: 9.2
+locked_ms = 16.7
+
+[t-perf-5]
+description = "Ordinary file (gedit-window.c): exec to document on screen and peak RSS vs gedit 51.1, default settings"
+max_startup_regression_pct = 5.0
+max_rss_regression_pct = 5.0
+measured_startup_regression_pct = 1.0   # mean 297.0 ms vs 294.2 ms, 30 runs each, sd about 14 ms (D-PERF-3/4)
+measured_rss_regression_pct = 0.5       # median VmHWM
+
+[t-perf-6]
+description = "Corpus files open (large view) and save (large-document core) correctly"
+files = ["mixed-100MiB.txt", "mixed-1GiB.txt", "mixed-5GiB.txt", "lines-10M.txt", "single-line-1GiB.txt",
+         "crlf-256MiB.txt", "utf16le-256MiB.txt", "invalid-utf8-256MiB.txt"]
+required = "all open; unmodified save keeps sha256; edited save matches the expected content"
+
+[informative]
+index_5GiB_s = 2.7          # background line index of mixed-5GiB.txt
+save_5GiB_s = 10.2          # unmodified atomic save of mixed-5GiB.txt

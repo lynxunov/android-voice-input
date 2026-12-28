@@ -1,70 +1,27 @@
-# Lynx Voice Input 1.15.0-lynx (versionCode 51). Extract over the repository root; paths are relative to it. Nothing here touches git.
-# Base: your master c062203 (= 1.14.0). Only files changed or added since then; every file is complete.
+# Lynx Voice Input 1.16.0-lynx (versionCode 52). Extract over the repository root; paths are relative to it. Nothing here touches git.
+# Base: your master b1ca1d0 (= 1.15.0). Only files changed or added since then; every file is complete.
 
 REPLACE FORK.md
 REPLACE app/build.gradle
-REPLACE app/src/main/assets/license-list.html
 REPLACE app/src/main/cpp/voiceinput.cpp
-REPLACE app/src/main/java/org/futo/voiceinput/Util.kt
-REPLACE app/src/main/java/org/futo/voiceinput/models/ModelPickerActivity.kt
-REPLACE app/src/main/java/org/futo/voiceinput/settings/Settings.kt
-REPLACE app/src/main/java/org/futo/voiceinput/settings/SettingsUtils.kt
-REPLACE app/src/main/java/org/futo/voiceinput/settings/pages/Advanced.kt
-REPLACE app/src/main/java/org/futo/voiceinput/settings/pages/Backup.kt
-REPLACE app/src/main/java/org/futo/voiceinput/settings/pages/Credits.kt
-REPLACE app/src/main/res/values/strings-lynx.xml
 REPLACE shared/src/main/java/org/futo/voiceinput/shared/AudioRecognizer.kt
-REPLACE shared/src/main/java/org/futo/voiceinput/shared/Models.kt
-REPLACE shared/src/main/java/org/futo/voiceinput/shared/RecognizerView.kt
+REPLACE shared/src/main/java/org/futo/voiceinput/shared/VoiceLevel.kt
 REPLACE shared/src/main/java/org/futo/voiceinput/shared/ggml/WhisperGGML.kt
-REPLACE shared/src/main/java/org/futo/voiceinput/shared/types/AudioRecognizerListener.kt
-REPLACE shared/src/main/java/org/futo/voiceinput/shared/types/ModelData.kt
-REPLACE shared/src/main/java/org/futo/voiceinput/shared/ui/RecognizeViews.kt
-REPLACE shared/src/main/java/org/futo/voiceinput/shared/whisper/ModelManager.kt
 REPLACE shared/src/main/java/org/futo/voiceinput/shared/whisper/MultiModelRunner.kt
 REPLACE shared/src/main/java/org/futo/voiceinput/shared/whisper/PauseSegmenter.kt
-REPLACE shared/src/main/java/org/futo/voiceinput/shared/whisper/SpeechCheck.kt
+REPLACE shared/src/main/java/org/futo/voiceinput/shared/whisper/PhraseGroup.kt
+REPLACE shared/src/main/java/org/futo/voiceinput/shared/whisper/TextLanguage.kt
 REPLACE shared/src/main/java/org/futo/voiceinput/shared/whisper/TextPolish.kt
-REPLACE shared/src/main/res/values/strings-voiceinput.xml
 REPLACE tools/lynx-tests/README.md
-REPLACE tools/lynx-tests/android/run_android_typecheck.sh
+REPLACE tools/lynx-tests/e2e/E2EMain.kt
 REPLACE tools/lynx-tests/jvm/SegmenterTest.kt
+REPLACE tools/lynx-tests/jvm/TextLanguageTest.kt
+REPLACE tools/lynx-tests/jvm/TextPolishTest.kt
+REPLACE tools/lynx-tests/jvm/VoiceLevelTest.kt
 REPLACE tools/lynx-tests/jvm/run_jvm_tests.sh
-REPLACE tools/lynx-tests/native/run_native_tests.sh
-REPLACE tools/lynx-tests/screenshots/src/org/futo/voiceinput/screenshots/RecognizeScreenshots.kt
-ADD     app/src/main/assets/speedtest_de.pcm
-ADD     app/src/main/assets/speedtest_en.pcm
-ADD     app/src/main/cpp/lynx_gaps.h
-ADD     app/src/main/java/org/futo/voiceinput/settings/pages/SpeedTest.kt
-ADD     app/src/main/java/org/futo/voiceinput/speed/SpeedPlan.kt
-ADD     app/src/main/java/org/futo/voiceinput/speed/SpeedTest.kt
-ADD     shared/src/main/java/org/futo/voiceinput/shared/KeptAudio.kt
-ADD     shared/src/main/java/org/futo/voiceinput/shared/whisper/PhraseGroup.kt
-ADD     shared/src/main/java/org/futo/voiceinput/shared/whisper/SpokenNumbers.kt
-ADD     shared/src/main/java/org/futo/voiceinput/shared/whisper/TextLanguage.kt
-ADD     tools/lynx-tests/e2e/CMakeLists.txt
-ADD     tools/lynx-tests/e2e/E2EMain.kt
-ADD     tools/lynx-tests/e2e/VadHost.kt
-ADD     tools/lynx-tests/e2e/VadHost2.kt
-ADD     tools/lynx-tests/e2e/build_e2e.sh
-ADD     tools/lynx-tests/e2e/data_long.py
-ADD     tools/lynx-tests/e2e/data_mixed.py
-ADD     tools/lynx-tests/e2e/data_pauses.py
-ADD     tools/lynx-tests/e2e/data_single.py
-ADD     tools/lynx-tests/e2e/diff.py
-ADD     tools/lynx-tests/e2e/score.py
-ADD     tools/lynx-tests/e2e/shim/bits/sysconf.h
-ADD     tools/lynx-tests/e2e/vad_jni.c
-ADD     tools/lynx-tests/jvm/KeptAudioTest.kt
-ADD     tools/lynx-tests/jvm/SpokenNumbersTest.kt
-ADD     tools/lynx-tests/jvm/TextLanguageTest.kt
-ADD     tools/lynx-tests/native/gaps_test.cpp
-ADD     tools/lynx-tests/screenshots/src/org/futo/voiceinput/screenshots/SpeedScreenshots.kt
+ADD     shared/src/main/java/org/futo/voiceinput/shared/whisper/LanguageCheck.kt
+ADD     tools/lynx-tests/e2e/data_short.py
 REMOVE  app/src/main/java/org/futo/voiceinput/models/StorageAccess.kt   (unused since 1.13.0, still in your repo)
 REMOVE  tools/lynx-tests/android/StorageAccessTest.kt   (unused since 1.13.0, still in your repo)
-REMOVE  MANIFEST.txt   (optional: from an earlier delivery)
 
-# Native code changed (voiceinput.cpp, new lynx_gaps.h): a normal build recompiles it. The transcribe.cpp submodule stays as it is.
-# New models are chosen in the app (Model Manager -> Download opens the browser):
-#   Parakeet Ultra  https://huggingface.co/handy-computer/parakeet-ultra-gguf        parakeet-ultra-Q8_0.gguf (740 MB)
-#   Canary Flash    https://huggingface.co/handy-computer/canary-180m-flash-gguf     canary-180m-flash-Q8_0.gguf (218 MB)
+# Native code changed (voiceinput.cpp): a normal build recompiles it. The transcribe.cpp submodule stays as it is.

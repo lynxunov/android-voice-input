@@ -41,12 +41,18 @@ internal class PhraseGroup(first: TimedChunk) {
         return out.map { it.toString() }
     }
 
+    /** 1.16.0: the group cut where the speaker clearly stopped, as ranges [from, to): only there does one change the language. */
+    fun blocks(): List<IntRange> {
+        val out = ArrayList<IntRange>()
+        var start = 0
+        for (i in 1 until phrases.size) if (phrases[i].gapBeforeMs >= SENTENCE_GAP_MS) { out.add(start until i); start = i }
+        out.add(start until phrases.size)
+        return out
+    }
+
     /** Neighbouring phrases of the same language as ranges [from, to); an undecided phrase goes with the one before it. */
     fun languageRuns(texts: List<String>, candidates: Collection<String>): List<IntRange> {
-        val langs = texts.map { t ->
-            val e = TextLanguage.evidence(t, candidates).entries.filter { it.value > 0 }.sortedByDescending { it.value }
-            if (e.isEmpty() || e.size > 1 && e[0].value == e[1].value) null else e[0].key
-        }
+        val langs = texts.map { TextLanguage.lean(it, candidates) }
         val runs = ArrayList<IntRange>()
         var start = 0
         var current = langs[0]
@@ -77,6 +83,7 @@ internal class PhraseGroup(first: TimedChunk) {
 /**
  * Fork 1.15.0: collects phrases of one language (Whisper reports it per phrase). A short phrase that differs from the
  * phrases before *and* after it was almost certainly misjudged (one or two words are hard to tell apart) and goes along.
+ * 1.16.0: not if [LanguageCheck] is sure of it: then somebody did say one sentence in the other language.
  */
 internal class LanguageGrouper {
     private var group: PhraseGroup? = null
@@ -84,7 +91,7 @@ internal class LanguageGrouper {
     private var odd: Pair<TimedChunk, String?>? = null
 
     /** Adds a phrase; returns the groups that are complete now. */
-    fun add(chunk: TimedChunk, language: String?): List<Pair<PhraseGroup, String?>> {
+    fun add(chunk: TimedChunk, language: String?, sure: Boolean = false): List<Pair<PhraseGroup, String?>> {
         val g = group
         if (g == null) { start(chunk, language); return emptyList() }
         val done = ArrayList<Pair<PhraseGroup, String?>>()
@@ -95,12 +102,12 @@ internal class LanguageGrouper {
             if (language == lang && fits) { g.add(o.first); g.add(chunk); return done }
             done.add(g to lang)
             start(o.first, o.second)
-            return done + add(chunk, language)
+            return done + add(chunk, language, sure)
         }
         when {
             g.endsBefore(chunk) -> { done.add(g to lang); start(chunk, language) }
             language == lang -> g.add(chunk)
-            chunk.samples.size < SHORT_SAMPLES -> odd = chunk to language
+            !sure && chunk.samples.size < SHORT_SAMPLES -> odd = chunk to language
             else -> { done.add(g to lang); start(chunk, language) }
         }
         return done

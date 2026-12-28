@@ -1,0 +1,16 @@
+0: gtksourceview:context-classes:comment p0
+19:
+20: gtksourceview:context-classes:comment p0
+34:
+608: gtksourceview:context-classes:comment p0
+626:
+627: gtksourceview:context-classes:comment p0
+653:
+769: p1
+772:
+797: p2
+801:
+842: gtksourceview:context-classes:comment p0
+864:
+1034: gtksourceview:context-classes:comment p0
+1043:

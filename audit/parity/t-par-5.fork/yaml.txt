@@ -1,0 +1,94 @@
+0: gtksourceview:context-classes:no-spell-check p0
+19: gtksourceview:context-classes:no-spell-check
+20: gtksourceview:context-classes:no-spell-check p0
+34: gtksourceview:context-classes:no-spell-check
+35: p1
+50: gtksourceview:context-classes:no-spell-check
+51: p1
+59: gtksourceview:context-classes:no-spell-check
+63: p1
+73: gtksourceview:context-classes:no-spell-check
+77: p1
+88: gtksourceview:context-classes:no-spell-check
+89: p1
+103: gtksourceview:context-classes:no-spell-check
+106: p1
+117: gtksourceview:context-classes:no-spell-check
+118: p1
+138: gtksourceview:context-classes:no-spell-check
+139: p1
+159: p1 p2
+161: p1
+167: p1 p2
+169: p1
+174: p1 p2
+176: p1
+177: gtksourceview:context-classes:no-spell-check
+178: p1
+193: gtksourceview:context-classes:no-spell-check
+194: p1
+211: gtksourceview:context-classes:no-spell-check
+212: p1
+238: gtksourceview:context-classes:no-spell-check
+239: p1
+275: gtksourceview:context-classes:no-spell-check
+276: p1
+343: gtksourceview:context-classes:no-spell-check
+344: p1
+416: gtksourceview:context-classes:no-spell-check
+417: p1
+487: gtksourceview:context-classes:no-spell-check
+488: p1
+548: gtksourceview:context-classes:no-spell-check
+549: p1
+607: gtksourceview:context-classes:no-spell-check
+608: gtksourceview:context-classes:no-spell-check p0
+626: gtksourceview:context-classes:no-spell-check
+627: gtksourceview:context-classes:no-spell-check p0
+653: gtksourceview:context-classes:no-spell-check
+654: p1
+705: gtksourceview:context-classes:no-spell-check
+706: p1
+768: gtksourceview:context-classes:no-spell-check
+769: gtksourceview:context-classes:no-spell-check p3
+772: gtksourceview:context-classes:no-spell-check
+774: p1
+779: gtksourceview:context-classes:no-spell-check
+782: p1
+786: gtksourceview:context-classes:no-spell-check
+788: p1
+795: gtksourceview:context-classes:no-spell-check
+797: p1
+809: gtksourceview:context-classes:no-spell-check
+811: p1
+820: gtksourceview:context-classes:no-spell-check
+821: gtksourceview:context-classes:no-spell-check p3
+853: gtksourceview:context-classes:no-spell-check
+855: gtksourceview:context-classes:no-spell-check p0
+864: gtksourceview:context-classes:no-spell-check
+865: p1
+915: gtksourceview:context-classes:no-spell-check
+916: p1
+926: gtksourceview:context-classes:no-spell-check
+927: p1
+931: gtksourceview:context-classes:no-spell-check
+932: p1
+950: gtksourceview:context-classes:no-spell-check
+951: p1
+957: gtksourceview:context-classes:no-spell-check
+959: p1
+966: gtksourceview:context-classes:no-spell-check
+971: p1
+978: gtksourceview:context-classes:no-spell-check
+979: p1
+1007: gtksourceview:context-classes:no-spell-check
+1012: p1
+1025: gtksourceview:context-classes:no-spell-check
+1027: p1
+1033: gtksourceview:context-classes:no-spell-check
+1034: gtksourceview:context-classes:no-spell-check p0
+1043: gtksourceview:context-classes:no-spell-check
+1045: p1
+1073: gtksourceview:context-classes:no-spell-check
+1074: p1
+1077:

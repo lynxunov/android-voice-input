@@ -484,7 +484,7 @@ class AudioRecognizer(
                 MagnitudeState.NOT_TALKED_YET
             }
 
-            val background = voiceLevel.background
+            val background = voiceLevel.backgroundNotice
             val backgroundChanged = background != shownBackground
             shownBackground = background
 

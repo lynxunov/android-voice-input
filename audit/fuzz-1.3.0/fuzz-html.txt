@@ -1,0 +1,15 @@
+#207826	REDUCE cov: 1302 ft: 9577 corp: 1329/369Kb lim: 4096 exec/s: 3463 rss: 530Mb L: 785/3993 MS: 1 EraseBytes-
+#209347	REDUCE cov: 1302 ft: 9577 corp: 1329/369Kb lim: 4096 exec/s: 3489 rss: 530Mb L: 207/3993 MS: 1 EraseBytes-
+#209899	REDUCE cov: 1302 ft: 9577 corp: 1329/369Kb lim: 4096 exec/s: 3498 rss: 530Mb L: 24/3993 MS: 2 ChangeASCIIInt-EraseBytes-
+#209985	REDUCE cov: 1302 ft: 9577 corp: 1329/369Kb lim: 4096 exec/s: 3499 rss: 530Mb L: 50/3993 MS: 1 EraseBytes-
+#210043	REDUCE cov: 1302 ft: 9577 corp: 1329/369Kb lim: 4096 exec/s: 3500 rss: 530Mb L: 571/3993 MS: 3 ChangeByte-ChangeBinInt-EraseBytes-
+#210084	REDUCE cov: 1302 ft: 9577 corp: 1329/369Kb lim: 4096 exec/s: 3501 rss: 530Mb L: 85/3993 MS: 1 EraseBytes-
+#210354	DONE   cov: 1302 ft: 9577 corp: 1329/369Kb lim: 4096 exec/s: 3448 rss: 530Mb
+###### Recommended dictionary. ######
+###### End of recommended dictionary. ######
+Done 210354 runs in 61 second(s)
+stat::number_of_executed_units: 210354
+stat::average_exec_per_sec:     3448
+stat::new_units_added:          322
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              530

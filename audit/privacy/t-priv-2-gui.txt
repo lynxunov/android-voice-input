@@ -1,0 +1,12 @@
+1/3 gedit-obsidianite:gui / gui-md-preview OK              10.58s
+2/3 gedit-obsidianite:gui / gui-theme      OK               1.21s
+3/3 gedit-obsidianite:gui / gui-large-view OK               0.21s
+
+Ok:                 3   
+Expected Fail:      0   
+Fail:               0   
+Unexpected Pass:    0   
+Skipped:            0   
+Timeout:            0   
+
+Full log written to /home/claude/build-release/meson-logs/testlog.txt

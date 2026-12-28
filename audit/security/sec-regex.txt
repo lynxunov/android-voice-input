@@ -1,0 +1,6 @@
+pattern=a+!$           line_len=65536 lines=50 found=1 error=none seconds=0.023
+pattern=(a+)+$         line_len=65536 lines=50 found=0 error=none seconds=0.027
+pattern=(a|aa)+$       line_len=65536 lines=50 found=0 error=none seconds=0.121
+pattern=(a|a?)+$       line_len=65536 lines=50 found=0 error=none seconds=0.134
+pattern=(.*a){20}$     line_len=65536 lines=50 found=0 error=none seconds=0.046
+pattern=^(\w+\s?)*$    line_len=65536 lines=50 found=0 error=none seconds=0.031

@@ -1,0 +1,12 @@
+== /opt/gedit-obsidianite/bin/gedit-obsidianite
+      Properties: x86 feature: IBT, SHSTK
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RW  0x10
+  GNU_RELRO      0x002cc8 0x0000000000003cc8 0x0000000000003cc8 0x000338 0x000338 R   0x1
+ 0x000000000000001e (FLAGS)              BIND_NOW
+ 0x000000006ffffffb (FLAGS_1)            Flags: NOW PIE
+== /opt/gedit-obsidianite/lib/x86_64-linux-gnu/gedit-obsidianite/libgedit-51.so
+      Properties: x86 feature: IBT, SHSTK
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RW  0x10
+  GNU_RELRO      0x0ec100 0x00000000000ec100 0x00000000000ec100 0x00bf00 0x00bf00 R   0x1
+ 0x000000000000001e (FLAGS)              BIND_NOW
+ 0x000000006ffffffb (FLAGS_1)            Flags: NOW

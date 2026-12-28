@@ -53,7 +53,7 @@ fun main(a: Array<String>) {
                 spokenNumbers = on("num", false), groupPhrases = on("group", true),
                 cleanupLevel = when (kv["polish"]) { null -> CleanupLevel.SMART; else -> CleanupLevel.valueOf(kv["polish"]!!) },
             )
-            val seen = linkedSetOf<String>()
+            val seen = arrayListOf<String>()
             val cb = object : ModelInferenceCallback {
                 override fun updateStatus(state: InferenceState) {}
                 override fun languageDetected(language: Language) { seen.add(language.toWhisperString()) }

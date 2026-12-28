@@ -1,0 +1,7 @@
+{"file":"md-100k.md","bytes":100054,"lang":"markdown","preview":true,"load_ms":140.5,"first_ms":512.0,"edit_p50":5.9,"edit_p95":7.2,"edit_max":7.2,"scroll_p50":5.89,"scroll_p95":6.50,"scroll_max":6.57,"rss_mb":95.0}
+{"file":"md-1m.md","bytes":1000313,"lang":"markdown","preview":true,"load_ms":148.1,"first_ms":3584.0,"edit_p50":70.7,"edit_p95":74.9,"edit_max":74.9,"scroll_p50":6.78,"scroll_p95":8.32,"scroll_max":8.73,"rss_mb":168.2}
+{"file":"md-4m.md","bytes":4000613,"lang":"markdown","preview":true,"load_ms":191.3,"first_ms":15954.6,"edit_p50":414.4,"edit_p95":460.6,"edit_max":460.6,"scroll_p50":8.87,"scroll_p95":11.12,"scroll_max":11.14,"rss_mb":407.6}
+{"file":"md-8m.md","bytes":8000478,"lang":"markdown","preview":true,"load_ms":268.3,"first_ms":33643.7,"edit_p50":960.0,"edit_p95":1191.8,"edit_max":1191.8,"scroll_p50":10.89,"scroll_p95":13.31,"scroll_max":13.89,"rss_mb":732.8}
+{"file":"code-2m.c","bytes":2000088,"lang":"c","preview":false,"load_ms":36.0,"first_ms":2466.7,"scroll_p50":3.40,"scroll_p95":4.84,"scroll_max":4.95,"rss_mb":123.2}
+{"file":"code-12m.c","bytes":12000109,"lang":"c","preview":false,"load_ms":210.9,"first_ms":14775.2,"scroll_p50":3.39,"scroll_p95":4.88,"scroll_max":4.91,"rss_mb":326.4}
+{"file":"text-24m.txt","bytes":24000020,"lang":"none","preview":false,"load_ms":324.3,"first_ms":13358.1,"scroll_p50":4.08,"scroll_p95":4.42,"scroll_max":5.41,"rss_mb":201.6}

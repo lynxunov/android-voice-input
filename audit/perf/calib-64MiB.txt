@@ -1,0 +1,18 @@
+Benchmark 1: gedit-51.1-64MiB
+  Time (mean ± σ):     20.581 s ±  0.502 s    [User: 19.963 s, System: 0.361 s]
+  Range (min … max):   19.788 s … 21.076 s    5 runs
+ 
+Benchmark 2: gedit-obsidianite-64MiB
+  Time (mean ± σ):     248.7 ms ±   7.0 ms    [User: 176.7 ms, System: 43.6 ms]
+  Range (min … max):   240.0 ms … 259.5 ms    5 runs
+ 
+  Warning: Statistical outliers were detected. Consider re-running this benchmark on a quiet system without any interferences from other programs. It might help to use the '--warmup' or '--prepare' options.
+ 
+Benchmark 3: gedit-51.1-1GiB-refused
+  Time (mean ± σ):     223.9 ms ±  12.1 ms    [User: 163.1 ms, System: 30.0 ms]
+  Range (min … max):   203.8 ms … 236.1 ms    5 runs
+ 
+Summary
+  gedit-51.1-1GiB-refused ran
+    1.11 ± 0.07 times faster than gedit-obsidianite-64MiB
+   91.91 ± 5.44 times faster than gedit-51.1-64MiB

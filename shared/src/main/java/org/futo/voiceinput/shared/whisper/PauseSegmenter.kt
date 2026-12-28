@@ -28,6 +28,10 @@ private const val SAMPLE_RATE = 16000
 private const val FRAME = 480                          // 30 ms, the detector's frame size
 private const val DEFAULT_GAP_MS = 350
 private const val MIN_SPEECH_FRAMES = 27               // a chunk needs >= 0.8 s of speech, else it merges forward
+// 1.16.0: after a long pause a phrase stands on its own even if it is shorter than that ("Bis morgen." is 0.6 s): merged with
+// the next one, which may be in another language, both were written in one language
+private const val SHORT_PHRASE_FRAMES = 9              // 0.27 s of speech
+private const val LONG_PAUSE_MS = 700
 private const val TAIL_SAMPLES = SAMPLE_RATE / 10      // 100 ms of silence kept after speech
 private const val HEAD_SAMPLES = SAMPLE_RATE * 3 / 20  // 150 ms of silence kept before the next chunk
 private const val MAX_CHUNK_SAMPLES = SAMPLE_RATE * 25
@@ -102,6 +106,7 @@ fun Flow<FloatArray>.segmentByPausesTimed(
     val gapFrames = max(2, (gapMs + frameMs - 1) / frameMs)
     // 1.11.0 automatic pause length: under background sound (same check as the level gate) a shorter pause splits
     val bgGapFrames = if (backgroundGapMs > 0) minOf(gapFrames, max(2, (backgroundGapMs + frameMs - 1) / frameMs)) else gapFrames
+    val longPauseFrames = max(gapFrames, LONG_PAUSE_MS / frameMs)
     val trackLevels = levelGateDb > 0f || bgGapFrames < gapFrames
     val levelGateAfterSamples = levelGateAfterMs.toLong() * SAMPLE_RATE / 1000
     return flow {
@@ -124,6 +129,7 @@ fun Flow<FloatArray>.segmentByPausesTimed(
         var firstSpeechAbs = -1L      // absolute start of the first speech frame of the current chunk
         var prevSpeechEndAbs = -1L    // absolute end of the speech of the last emitted chunk
         var afterPauseButton = false
+        var shortRefused = 0          // speech frames of a short phrase [accept] refused: it stays with what follows
         var emitted = 0
         var vetoed: TimedChunk? = null
 
@@ -145,7 +151,7 @@ fun Flow<FloatArray>.segmentByPausesTimed(
             }
         }
 
-        fun resetChunk() { speechFrames = 0; silentRun = 0; lastSpeechEnd = 0; firstSpeechAbs = -1L; gatedSilentRun = 0; gatedSpeechEnd = 0 }
+        fun resetChunk() { shortRefused = 0; speechFrames = 0; silentRun = 0; lastSpeechEnd = 0; firstSpeechAbs = -1L; gatedSilentRun = 0; gatedSpeechEnd = 0 }
 
         fun frameLevelDb(from: Int): Float {
             var sum = 0.0
@@ -157,6 +163,13 @@ fun Flow<FloatArray>.segmentByPausesTimed(
         fun sortRecentLevels() {
             levels.copyInto(sorted, 0, 0, levelCount)
             java.util.Arrays.sort(sorted, 0, levelCount)
+        }
+
+        fun standsAlone(): Boolean {
+            if (speechFrames < SHORT_PHRASE_FRAMES || silentRun < longPauseFrames || speechFrames == shortRefused) return false
+            if (accept == null || accept(buf.copy(0, minOf(buf.size, lastSpeechEnd + TAIL_SAMPLES)))) return true
+            shortRefused = speechFrames
+            return false
         }
 
         try {
@@ -219,7 +232,7 @@ fun Flow<FloatArray>.segmentByPausesTimed(
                         absBase += cut
                         scanned -= cut
                         resetChunk()
-                    } else if (speechFrames >= MIN_SPEECH_FRAMES && silentRun >= curGap) {
+                    } else if (silentRun >= curGap && (speechFrames >= MIN_SPEECH_FRAMES || standsAlone())) {
                         val cut = minOf(buf.size, lastSpeechEnd + TAIL_SAMPLES)
                         val speechEndAbs = absBase + lastSpeechEnd
                         offer(buf.copy(0, cut), speechEndAbs)

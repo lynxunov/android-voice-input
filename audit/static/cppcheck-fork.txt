@@ -1,0 +1,8 @@
+gedit/gedit-app-win32.c:warning:ignoredReturnValue:Return value of function freopen() is not used.
+gedit/gedit-app-win32.c:warning:ignoredReturnValue:Return value of function freopen() is not used.
+gedit/gedit-message-bus.c:warning:invalidPrintfArgType_sint:%d in format string (no. 1) requires 'int' but the argument type is 'unsigned int'.
+gedit/gedit-tab.c:error:unknownMacro:There is an unknown macro here somewhere. Configuration is required. If G_GOFFSET_FORMAT is a macro then please configure it.
+gedit/gedit-window.c:style:duplicateExpression:Same expression 'num_tabs>0' found multiple times in chain of '&&' operators.
+plugins/bookmarks/gedit-bookmarks-plugin.c:warning:nullPointerRedundantCheck:Either the condition 'iter' is redundant or there is possible null pointer dereference: iter.
+plugins/filebrowser/gedit-file-browser-store.c:error:unknownMacro:There is an unknown macro here somewhere. Configuration is required. If G_FILE_ATTRIBUTE_STANDARD_IS_HIDDEN is a macro then please configure it.
+plugins/modelines/modeline-parser.c:error:unknownMacro:There is an unknown macro here somewhere. Configuration is required. If G_GSIZE_FORMAT is a macro then please configure it.

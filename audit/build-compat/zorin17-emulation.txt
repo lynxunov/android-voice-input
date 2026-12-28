@@ -1,0 +1,49 @@
+# Build on an Ubuntu 22.04 / Zorin OS 17-like toolchain (owner's report, 2026-12-13)
+# Emulated on Ubuntu 24.04: GCC 11.5 (CC=gcc-11), private GLib forced (OBS_BUILD_GLIB=yes),
+# non-root user, fresh release tarball, README steps 2-3 verbatim (plus a sandbox-only meson
+# native file pointing itstool at python3.12, D-BUILD-1). Distribution meson is never used.
+== step 2: ci/build-deps.sh
+build-deps: verified glib 2.80.0
+build-deps: verified meson 1.12.1
+build-deps: verified libgedit-amtk 5.11.0
+build-deps: verified libgedit-gfls 0.5.0
+build-deps: verified libgedit-gtksourceview 299.8.0
+build-deps: verified libgedit-tepl 6.15.0
+build-deps: verified cmark-gfm 0.29.0.gfm.13
+build-deps: compiler lacks: -ftrivial-auto-var-init=zero -D_FORTIFY_SOURCE=3(using 2) (using the rest)
+build-deps: meson 1.12.1 (/usr/bin/python3)
+build-deps: building GLib 2.80.0 (system GLib < 2.78); GIO modules from /usr/lib/x86_64-linux-gnu/gio/modules
+build-deps: deps installed in /home/zt/.local/obsidianite-deps (GLib built: yes, introspection: no)
+build-deps: next: . "/home/zt/.local/obsidianite-deps/obsidianite-env.sh"  (see README.md, Building)
+== step 3: README commands
+meson: /home/zt/.local/obsidianite-deps/bin/meson 1.12.1
+ninja rc=0 warnings=0
+Ok:                10  
+Fail:              0   
+Ok:                3   
+Fail:              0   
+install rc=0
+== werror check (CI flags) with GCC 11
+werror build rc=0
+ZT_FULL_DONE
+
+## installed program, empty environment (desktop launch)
+--- installed binary, empty environment
+	libgedit-51.so => /home/zt/.local/lib/x86_64-linux-gnu/gedit-obsidianite/libgedit-51.so (0x00007fa3c0281000)
+	libgio-2.0.so.0 => /home/zt/.local/obsidianite-deps/lib/libgio-2.0.so.0 (0x00007fa3c0090000)
+	libgedit-tepl-6.so.5 => /home/zt/.local/obsidianite-deps/lib/libgedit-tepl-6.so.5 (0x00007fa3bffdf000)
+	libglib-2.0.so.0 => /home/zt/.local/obsidianite-deps/lib/libglib-2.0.so.0 (0x00007fa3bfab4000)
+	libgedit-gtksourceview-300.so.6 => /home/zt/.local/obsidianite-deps/lib/libgedit-gtksourceview-300.so.6 (0x00007fa3bf9ea000)
+	libgedit-amtk-5.so.0 => /home/zt/.local/obsidianite-deps/lib/libgedit-amtk-5.so.0 (0x00007fa3bfe28000)
+	libgedit-gfls-1.so.0 => /home/zt/.local/obsidianite-deps/lib/libgedit-gfls-1.so.0 (0x00007fa3bfe14000)
+ 0x000000000000001d (RUNPATH)            Library runpath: [/home/zt/.local/lib/x86_64-linux-gnu/gedit-obsidianite:/home/zt/.local/obsidianite-deps/lib]
+ 0x000000000000001d (RUNPATH)            Library runpath: [/home/zt/.local/obsidianite-deps/lib]
+Obsidianite - Version 1.0.0
+--- GSettings/GIO as seen by the private GLib (desktop-like env)
+glib 2.80.0
+schema found: yes
+settings backend: DConfSettingsBackend
+vfs: GLocalVfs
+
+## preflight with libhandy-1-dev and libpcre2-dev missing
+build-deps: missing build requirements; on Debian/Ubuntu/Zorin: sudo apt install libhandy-1-dev libpcre2-dev

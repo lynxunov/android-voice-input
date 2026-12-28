@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Binary .rpm of ledit, written by ci/package-binary.sh from a tree that is
+# already built (D-PKG-7): no %build, %install copies the staged tree.
+%global debug_package %{nil}
+%global _build_id_links none
+%global __os_install_post %{nil}
+%global __brp_check_rpaths %{nil}
+%global _buildhost reproducible
+%global use_source_date_epoch_as_buildtime 1
+%global clamp_mtime_to_source_date_epoch 1
+%global _binary_payload w9.xzdio
+# Private copies in /usr/lib/ledit are neither offered to nor required from
+# the system.
+%global __provides_exclude_from ^/usr/lib/ledit/.*$
+%global __requires_exclude ^lib(gedit-51|gedit-amtk-5|gedit-gfls-1|gedit-gtksourceview-300|gedit-tepl-6|gspell-1|icuuc|icui18n|icudata|xml2)\\.so.*$
+
+Name:           ledit
+Version:        @VERSION@
+Release:        1
+Summary:        Text editor with live Markdown preview (fork of gedit)
+License:        GPL-2.0-or-later AND LGPL-2.1-or-later AND LGPL-3.0-or-later AND BSD-2-Clause AND MIT AND Unicode-DFS-2016 AND ICU AND OFL-1.1
+@URL_LINE@
+BuildArch:      x86_64
+Group:          Productivity/Text/Editors
+Requires:       hicolor-icon-theme
+Requires:       gsettings-desktop-schemas
+Recommends:     hunspell-en-US
+
+%description
+ledit ("Let's edit") is a fork of gedit 51.1 with the Obsidianite theme,
+a live Markdown preview, fast opening of very large files and an Obsidian
+style editing experience. It keeps gedit's plugins and keyboard shortcuts.
+
+Private copies of the libgedit libraries, ICU 70, libxml2 and gspell are in
+/usr/lib/ledit; a private GLib is used only on systems older than GLib 2.80.
+
+%install
+cp -a "@STAGE@/." %{buildroot}/
+# rpm-based systems expect shared libraries to be executable
+find %{buildroot} -type f -name '*.so*' -exec chmod 0755 {} +
+
+%files
+@FILES@
+
+%changelog
+@CHANGELOG@

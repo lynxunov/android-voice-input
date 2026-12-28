@@ -1,0 +1,5 @@
+T-PAR-1 PASS upstream_tests=8 baseline_rc=0 fork_rc=0
+T-PAR-2 PASS files=9 differing=0
+T-PAR-3 PASS cases=11
+T-PAR-4 scripted undo=ok cli=ok (manual items: audit/parity-checklist.md)
+T-PAR-5 PASS languages=133 identical_tag_ranges=133 upstream_library_aborts_in_both=1

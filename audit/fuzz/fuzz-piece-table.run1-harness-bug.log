@@ -1,0 +1,98 @@
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 840654509
+INFO: Loaded 1 modules   (2658 inline 8-bit counters): 2658 [0x55e62c373a20, 0x55e62c374482), 
+INFO: Loaded 1 PC tables (2658 PCs): 2658 [0x55e62c374488,0x55e62c37eaa8), 
+INFO:        2 files found in /home/claude/fuzz-work/corpus/fuzz-piece-table
+INFO: seed corpus: files: 2 min: 121b max: 123b total: 244b rss: 36Mb
+#3	INITED cov: 518 ft: 831 corp: 2/244b exec/s: 0 rss: 37Mb
+#4	NEW    cov: 518 ft: 850 corp: 3/365b lim: 123 exec/s: 0 rss: 37Mb L: 121/123 MS: 1 CrossOver-
+#5	NEW    cov: 518 ft: 864 corp: 4/487b lim: 123 exec/s: 0 rss: 37Mb L: 122/123 MS: 1 InsertByte-
+#7	NEW    cov: 529 ft: 907 corp: 5/610b lim: 123 exec/s: 0 rss: 37Mb L: 123/123 MS: 2 ChangeBinInt-CrossOver-
+#10	NEW    cov: 529 ft: 911 corp: 6/733b lim: 123 exec/s: 0 rss: 37Mb L: 123/123 MS: 3 ChangeBinInt-CrossOver-ChangeByte-
+#12	NEW    cov: 534 ft: 960 corp: 7/854b lim: 123 exec/s: 0 rss: 37Mb L: 121/123 MS: 2 CopyPart-ShuffleBytes-
+#13	NEW    cov: 534 ft: 1016 corp: 8/976b lim: 123 exec/s: 0 rss: 38Mb L: 122/123 MS: 1 CrossOver-
+#14	NEW    cov: 534 ft: 1017 corp: 9/1099b lim: 123 exec/s: 0 rss: 38Mb L: 123/123 MS: 1 ChangeBinInt-
+#16	NEW    cov: 535 ft: 1142 corp: 10/1219b lim: 123 exec/s: 0 rss: 38Mb L: 120/123 MS: 2 ChangeByte-EraseBytes-
+#17	NEW    cov: 535 ft: 1146 corp: 11/1340b lim: 123 exec/s: 0 rss: 38Mb L: 121/123 MS: 1 ChangeByte-
+#18	NEW    cov: 537 ft: 1199 corp: 12/1463b lim: 123 exec/s: 0 rss: 38Mb L: 123/123 MS: 1 CopyPart-
+#19	NEW    cov: 537 ft: 1410 corp: 13/1542b lim: 123 exec/s: 0 rss: 38Mb L: 79/123 MS: 1 CrossOver-
+#24	NEW    cov: 537 ft: 1427 corp: 14/1665b lim: 123 exec/s: 0 rss: 38Mb L: 123/123 MS: 5 ChangeASCIIInt-CrossOver-ChangeBit-ShuffleBytes-ChangeASCIIInt-
+#27	NEW    cov: 537 ft: 1428 corp: 15/1787b lim: 123 exec/s: 0 rss: 38Mb L: 122/123 MS: 3 ShuffleBytes-ChangeBinInt-CopyPart-
+#28	NEW    cov: 538 ft: 1435 corp: 16/1867b lim: 123 exec/s: 0 rss: 38Mb L: 80/123 MS: 1 CrossOver-
+#30	NEW    cov: 538 ft: 1436 corp: 17/1988b lim: 123 exec/s: 0 rss: 38Mb L: 121/123 MS: 2 ChangeByte-ChangeBit-
+#32	NEW    cov: 538 ft: 1446 corp: 18/2109b lim: 123 exec/s: 0 rss: 38Mb L: 121/123 MS: 2 ChangeBinInt-InsertByte-
+#33	NEW    cov: 538 ft: 1456 corp: 19/2231b lim: 123 exec/s: 0 rss: 38Mb L: 122/123 MS: 1 ChangeASCIIInt-
+#34	NEW    cov: 538 ft: 1466 corp: 20/2336b lim: 123 exec/s: 0 rss: 39Mb L: 105/123 MS: 1 CrossOver-
+#35	NEW    cov: 538 ft: 1489 corp: 21/2459b lim: 123 exec/s: 0 rss: 39Mb L: 123/123 MS: 1 ChangeByte-
+#37	NEW    cov: 538 ft: 1495 corp: 22/2581b lim: 123 exec/s: 0 rss: 39Mb L: 122/123 MS: 2 ShuffleBytes-ChangeBinInt-
+#40	NEW    cov: 538 ft: 1496 corp: 23/2698b lim: 123 exec/s: 0 rss: 39Mb L: 117/123 MS: 3 CMP-ShuffleBytes-CopyPart- DE: "\023\000"-
+#41	NEW    cov: 538 ft: 1509 corp: 24/2821b lim: 123 exec/s: 0 rss: 39Mb L: 123/123 MS: 1 ChangeASCIIInt-
+#47	NEW    cov: 538 ft: 1544 corp: 25/2895b lim: 123 exec/s: 0 rss: 39Mb L: 74/123 MS: 1 EraseBytes-
+#60	NEW    cov: 539 ft: 1545 corp: 26/3018b lim: 123 exec/s: 0 rss: 40Mb L: 123/123 MS: 3 CopyPart-PersAutoDict-ChangeBinInt- DE: "\023\000"-
+#61	NEW    cov: 539 ft: 1547 corp: 27/3141b lim: 123 exec/s: 0 rss: 40Mb L: 123/123 MS: 1 ShuffleBytes-
+#66	NEW    cov: 539 ft: 1552 corp: 28/3264b lim: 123 exec/s: 0 rss: 40Mb L: 123/123 MS: 5 ChangeASCIIInt-ChangeByte-ShuffleBytes-ChangeBinInt-ShuffleBytes-
+#68	NEW    cov: 539 ft: 1646 corp: 29/3335b lim: 123 exec/s: 0 rss: 40Mb L: 71/123 MS: 2 ChangeBinInt-CrossOver-
+#71	NEW    cov: 539 ft: 1772 corp: 30/3339b lim: 123 exec/s: 0 rss: 40Mb L: 4/123 MS: 3 PersAutoDict-CopyPart-CrossOver- DE: "\023\000"-
+../gedit-obsidianite/tests/fuzz/fuzz-piece-table.c:84:19: runtime error: null pointer passed as argument 2, which is declared to never be null
+/usr/include/string.h:65:33: note: nonnull attribute specified here
+    #0 0x55e62c2f2942 in LLVMFuzzerTestOneInput /home/claude/build-fuzz/../gedit-obsidianite/tests/fuzz/fuzz-piece-table.c:84:6
+    #1 0x55e62c1fd044 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) (/home/claude/build-fuzz/tests/fuzz/fuzz-piece-table+0x68044) (BuildId: 9fcb62a6ad590161e2d14d3333efe7ef1936090c)
+    #2 0x55e62c1fc739 in fuzzer::Fuzzer::RunOne(unsigned char const*, unsigned long, bool, fuzzer::InputInfo*, bool, bool*) (/home/claude/build-fuzz/tests/fuzz/fuzz-piece-table+0x67739) (BuildId: 9fcb62a6ad590161e2d14d3333efe7ef1936090c)
+    #3 0x55e62c1fdf25 in fuzzer::Fuzzer::MutateAndTestOne() (/home/claude/build-fuzz/tests/fuzz/fuzz-piece-table+0x68f25) (BuildId: 9fcb62a6ad590161e2d14d3333efe7ef1936090c)
+    #4 0x55e62c1fea85 in fuzzer::Fuzzer::Loop(std::vector<fuzzer::SizedFile, std::allocator<fuzzer::SizedFile>>&) (/home/claude/build-fuzz/tests/fuzz/fuzz-piece-table+0x69a85) (BuildId: 9fcb62a6ad590161e2d14d3333efe7ef1936090c)
+    #5 0x55e62c1ebd5f in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) (/home/claude/build-fuzz/tests/fuzz/fuzz-piece-table+0x56d5f) (BuildId: 9fcb62a6ad590161e2d14d3333efe7ef1936090c)
+    #6 0x55e62c2163e6 in main (/home/claude/build-fuzz/tests/fuzz/fuzz-piece-table+0x813e6) (BuildId: 9fcb62a6ad590161e2d14d3333efe7ef1936090c)
+    #7 0x7fe538a2a1c9 in __libc_start_call_main csu/../sysdeps/nptl/libc_start_call_main.h:58:16
+    #8 0x7fe538a2a28a in __libc_start_main csu/../csu/libc-start.c:360:3
+    #9 0x55e62c1e0d44 in _start (/home/claude/build-fuzz/tests/fuzz/fuzz-piece-table+0x4bd44) (BuildId: 9fcb62a6ad590161e2d14d3333efe7ef1936090c)
+
+SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior ../gedit-obsidianite/tests/fuzz/fuzz-piece-table.c:84:19 
+MS: 2 ChangeBit-EraseBytes-; base unit: f7e57f90b4e4378a37ef188a2b1940a7f44a8ee3
+0x0,0x0,0xa,
+\000\000\012
+artifact_prefix='/home/claude/fuzz-work/out/fuzz-piece-table-'; Test unit written to /home/claude/fuzz-work/out/fuzz-piece-table-crash-e4faefa4502eaf582fb184a2300122f40de097af
+Base64: AAAK
+stat::number_of_executed_units: 78
+stat::average_exec_per_sec:     0
+stat::new_units_added:          28
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              41
+==14427== ERROR: libFuzzer: deadly signal
+    #0 0x55e62c2bbed5 in __sanitizer_print_stack_trace (/home/claude/build-fuzz/tests/fuzz/fuzz-piece-table+0x126ed5) (BuildId: 9fcb62a6ad590161e2d14d3333efe7ef1936090c)
+    #1 0x55e62c2159ec in fuzzer::PrintStackTrace() (/home/claude/build-fuzz/tests/fuzz/fuzz-piece-table+0x809ec) (BuildId: 9fcb62a6ad590161e2d14d3333efe7ef1936090c)
+    #2 0x55e62c1fba77 in fuzzer::Fuzzer::CrashCallback() (/home/claude/build-fuzz/tests/fuzz/fuzz-piece-table+0x66a77) (BuildId: 9fcb62a6ad590161e2d14d3333efe7ef1936090c)
+    #3 0x7fe538a4532f  (/lib/x86_64-linux-gnu/libc.so.6+0x4532f) (BuildId: 36332baa6d9a6dea0fc8a69c4fabb902da2741ed)
+    #4 0x7fe538a9e8fb in __pthread_kill_implementation nptl/pthread_kill.c:43:17
+    #5 0x7fe538a9e8fb in __pthread_kill_internal nptl/pthread_kill.c:78:10
+    #6 0x7fe538a9e8fb in pthread_kill nptl/pthread_kill.c:89:10
+    #7 0x7fe538a4527d in raise signal/../sysdeps/posix/raise.c:26:13
+    #8 0x7fe538a288fe in abort stdlib/abort.c:79:7
+    #9 0x55e62c2d770a in __sanitizer::Abort() (/home/claude/build-fuzz/tests/fuzz/fuzz-piece-table+0x14270a) (BuildId: 9fcb62a6ad590161e2d14d3333efe7ef1936090c)
+    #10 0x55e62c2d5894 in __sanitizer::Die() (/home/claude/build-fuzz/tests/fuzz/fuzz-piece-table+0x140894) (BuildId: 9fcb62a6ad590161e2d14d3333efe7ef1936090c)
+    #11 0x55e62c2ea86b in __ubsan::ScopedReport::~ScopedReport() (/home/claude/build-fuzz/tests/fuzz/fuzz-piece-table+0x15586b) (BuildId: 9fcb62a6ad590161e2d14d3333efe7ef1936090c)
+    #12 0x55e62c2ee402 in handleNonNullArg(__ubsan::NonNullArgData*, __ubsan::ReportOptions, bool) ubsan_handlers.cpp.o
+    #13 0x55e62c2ee1e2 in __ubsan_handle_nonnull_arg (/home/claude/build-fuzz/tests/fuzz/fuzz-piece-table+0x1591e2) (BuildId: 9fcb62a6ad590161e2d14d3333efe7ef1936090c)
+    #14 0x55e62c2f2942 in LLVMFuzzerTestOneInput /home/claude/build-fuzz/../gedit-obsidianite/tests/fuzz/fuzz-piece-table.c:84:6
+    #15 0x55e62c1fd044 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) (/home/claude/build-fuzz/tests/fuzz/fuzz-piece-table+0x68044) (BuildId: 9fcb62a6ad590161e2d14d3333efe7ef1936090c)
+    #16 0x55e62c1fc739 in fuzzer::Fuzzer::RunOne(unsigned char const*, unsigned long, bool, fuzzer::InputInfo*, bool, bool*) (/home/claude/build-fuzz/tests/fuzz/fuzz-piece-table+0x67739) (BuildId: 9fcb62a6ad590161e2d14d3333efe7ef1936090c)
+    #17 0x55e62c1fdf25 in fuzzer::Fuzzer::MutateAndTestOne() (/home/claude/build-fuzz/tests/fuzz/fuzz-piece-table+0x68f25) (BuildId: 9fcb62a6ad590161e2d14d3333efe7ef1936090c)
+    #18 0x55e62c1fea85 in fuzzer::Fuzzer::Loop(std::vector<fuzzer::SizedFile, std::allocator<fuzzer::SizedFile>>&) (/home/claude/build-fuzz/tests/fuzz/fuzz-piece-table+0x69a85) (BuildId: 9fcb62a6ad590161e2d14d3333efe7ef1936090c)
+    #19 0x55e62c1ebd5f in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) (/home/claude/build-fuzz/tests/fuzz/fuzz-piece-table+0x56d5f) (BuildId: 9fcb62a6ad590161e2d14d3333efe7ef1936090c)
+    #20 0x55e62c2163e6 in main (/home/claude/build-fuzz/tests/fuzz/fuzz-piece-table+0x813e6) (BuildId: 9fcb62a6ad590161e2d14d3333efe7ef1936090c)
+    #21 0x7fe538a2a1c9 in __libc_start_call_main csu/../sysdeps/nptl/libc_start_call_main.h:58:16
+    #22 0x7fe538a2a28a in __libc_start_main csu/../csu/libc-start.c:360:3
+    #23 0x55e62c1e0d44 in _start (/home/claude/build-fuzz/tests/fuzz/fuzz-piece-table+0x4bd44) (BuildId: 9fcb62a6ad590161e2d14d3333efe7ef1936090c)
+
+NOTE: libFuzzer has rudimentary signal handlers.
+      Combine libFuzzer with AddressSanitizer or similar for better crash reports.
+SUMMARY: libFuzzer: deadly signal
+MS: 2 ChangeBit-EraseBytes-; base unit: f7e57f90b4e4378a37ef188a2b1940a7f44a8ee3
+0x0,0x0,0xa,
+\000\000\012
+artifact_prefix='/home/claude/fuzz-work/out/fuzz-piece-table-'; Test unit written to /home/claude/fuzz-work/out/fuzz-piece-table-crash-e4faefa4502eaf582fb184a2300122f40de097af
+Base64: AAAK
+stat::number_of_executed_units: 78
+stat::average_exec_per_sec:     0
+stat::new_units_added:          28
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              41

@@ -1,0 +1,25 @@
+1013  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=1014, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+1012  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=1013, si_uid=0, si_status=0, si_utime=1 /* 0.01 s */, si_stime=0} ---
+1012  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=1016, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+1012  sendto(7, "\0", 1, 0, NULL, 0)    = 1
+1012  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=1015, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+1012  sendto(7, "\0", 1, 0, NULL, 0)    = 1
+1012  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=1017, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+1012  sendto(7, "\0", 1, 0, NULL, 0)    = 1
+1012  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=1018, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+1012  sendto(7, "\0", 1, 0, NULL, 0)    = 1
+1012  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=1019, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+1012  sendto(7, "\0", 1, 0, NULL, 0)    = 1
+1012  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=1020, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+1012  sendto(7, "\0", 1, 0, NULL, 0)    = 1
+1012  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=1021, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+1012  sendto(7, "\0", 1, 0, NULL, 0)    = 1
+1012  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=1022, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+1012  sendto(7, "\0", 1, 0, NULL, 0)    = 1
+1071  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=1072, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+1070  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=1071, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+1023  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=1070, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+1012  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=1023, si_uid=0, si_status=0, si_utime=21802 /* 218.02 s */, si_stime=306 /* 3.06 s */} ---
+1012  sendto(7, "\0", 1, 0, NULL, 0)    = 1
+1012  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=1073, si_uid=0, si_status=0, si_utime=1 /* 0.01 s */, si_stime=0} ---
+1012  sendto(7, "\0", 1, 0, NULL, 0)    = 1

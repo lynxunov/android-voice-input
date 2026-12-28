@@ -1,0 +1,1 @@
+checksec v2.6.0, Brian Davis, github.com/slimm609/checksec.sh, Dec 2015

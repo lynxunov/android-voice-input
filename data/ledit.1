@@ -1,0 +1,96 @@
+.TH LEDIT 1 "12 December 2026"
+.SH NAME
+\fBledit\fP \- a general-purpose text editor (unofficial fork of gedit 51.1)
+
+.SH SYNOPSIS
+.br
+.B ledit
+[\fIOPTION\fR...] [\fIFILE\fR...] [+\fILINE\fR[:\fICOLUMN\fR]]
+.br
+.B ledit
+[\fIOPTION\fR...] -
+
+.SH DESCRIPTION
+.B ledit
+is a general-purpose text editor. It is an unofficial fork of gedit 51.1 that
+adds a Markdown live preview, a read-only mode for very large files and an
+optional theme. It contains no telemetry, update checks, crash upload or
+analytics.
+
+.LP
+.SH OPTIONS
+        
+.TP
+\fB\-\-encoding\fR
+Set the character encoding to be used for opening the files listed on the command line.
+.TP
+\fB\-\-list-encodings\fR
+Display list of possible values for the encoding option and exit.
+.TP
+\fB\-\-new\-window\fR
+Create a new toplevel window in an existing instance of
+.B ledit.
+.TP
+\fB\-\-new\-document\fR
+Create a new document in an existing instance of
+.B ledit.
+.TP
+\fB\-s, \-\-standalone\fR
+Run
+.B ledit
+in standalone mode.
+.TP
+\fB\-w, \-\-wait\fR
+Open files and block the
+.B ledit
+process.
+.TP
+\fB\-\-help\fR
+Prints the command line options.
+.TP
+\fB\-\-version\fR
+Output version information and exit.
+.TP
+\fBFILE\fR
+Specifies the file to open when
+.B ledit
+starts. If this is not specified,
+.B ledit
+will load a blank file with an "Unsaved Document" label. Multiple files can be loaded if they are
+separated by spaces.
+.B ledit
+also supports handling of remote files. For example, you can pass the location
+of a webpage to
+.B ledit
+, like "http://www.gnome.org", or load a file from a FTP server,
+like "ftp://ftp.gnome.org/robots.txt".
+.TP
+\fB-\fR
+.B ledit will read from stdin
+.TP
+\fB+LINE\fR
+For the first file, go to the line specified by LINE (do not insert a space between the "+" sign and the number).
+If LINE is missing, go to the last line.
+.TP
+\fBCOLUMN\fR
+For the first file, go to the column specified by COLUMN.
+If COLUMN is missing, go to the first column.
+
+.SH BUGS
+Report bugs of this fork to its maintainers, not to the upstream gedit project.
+.SH AUTHORS
+Upstream gedit authors:
+.br
+.\" Top 5 authors (to not have a too long list), by relative contribution
+.\" (number of commits at the time of writing).
+Sébastien Wilmet
+.br
+Paolo Borelli
+.br
+Ignacio Casal Quinteiro
+.br
+Jesse van den Kieboom
+.br
+Paolo Maggi
+.br
+and many others.

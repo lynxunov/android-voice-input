@@ -1,0 +1,5 @@
+[org.gnome.desktop.interface]
+monospace-font-name = 'Consolas Regular 12'
+
+[org.example.GeditObsidianite.preferences.editor]
+editor-font = 'Consolas Regular 12'

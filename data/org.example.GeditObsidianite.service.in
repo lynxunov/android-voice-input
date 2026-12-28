@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=org.example.GeditObsidianite
+Exec=@bindir@/ledit --gapplication-service

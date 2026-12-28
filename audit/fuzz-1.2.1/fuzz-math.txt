@@ -1,0 +1,840 @@
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 1259805434
+INFO: Loaded 1 modules   (8555 inline 8-bit counters): 8555 [0x558c7f1c2860, 0x558c7f1c49cb), 
+INFO: Loaded 1 PC tables (8555 PCs): 8555 [0x558c7f1c49d0,0x558c7f1e6080), 
+INFO:     3153 files found in /home/claude/fuzz110/c-fuzz-math2
+INFO: seed corpus: files: 3153 min: 1b max: 708b total: 229748b rss: 41Mb
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+   9460     366810 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+   9460     366810 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+   9704     383660 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+   9704     383660 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  10200     396636 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  10200     396636 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  10200     396636 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  10698     409647 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  10983     417350 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  10983     417350 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  11189     423165 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  11189     423165 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  11189     423165 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  11940     448704 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  11940     448704 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  12201     455203 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  12324     458557 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  12324     458557 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  12324     458557 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  12324     458557 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  12583     465021 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  13040     477117 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  13246     482932 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  13483     489444 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  13483     489444 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  14224     509003 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  14422     514635 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  14644     520870 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  14887     526855 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  15384     539833 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  15843     551964 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  15843     551964 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  15843     551964 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  15843     551964 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  16201     561139 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  16201     561139 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  17053     589120 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  17668     606526 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  17887     612687 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  17887     612687 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  17887     612687 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  18330     624333 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  18330     624333 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  18330     624333 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  19514     658137 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  19625     661237 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  20107     674450 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  20524     685643 libfontconfig
+-----------------------------------------------------
+
+#2048	pulse  cov: 4107 ft: 12336 corp: 516/7387b exec/s: 682 rss: 275Mb
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  22042     728197 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  22342     736750 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  24474     797402 libfontconfig
+-----------------------------------------------------
+
+#4510	INITED cov: 4181 ft: 24722 corp: 1337/124Kb exec/s: 644 rss: 620Mb
+#4521	REDUCE cov: 4181 ft: 24722 corp: 1337/124Kb lim: 717 exec/s: 645 rss: 620Mb L: 6/708 MS: 1 EraseBytes-
+#4616	REDUCE cov: 4181 ft: 24722 corp: 1337/124Kb lim: 717 exec/s: 659 rss: 621Mb L: 17/708 MS: 5 ChangeBit-CMP-CMP-ShuffleBytes-EraseBytes- DE: "dis"-"\\over"-
+#4707	REDUCE cov: 4181 ft: 24722 corp: 1337/124Kb lim: 717 exec/s: 672 rss: 622Mb L: 173/708 MS: 2 ChangeBinInt-EraseBytes-
+#5109	REDUCE cov: 4181 ft: 24722 corp: 1337/124Kb lim: 717 exec/s: 729 rss: 631Mb L: 163/708 MS: 1 EraseBytes-
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  29590     942527 libfontconfig
+-----------------------------------------------------
+
+#5926	REDUCE cov: 4181 ft: 24722 corp: 1337/124Kb lim: 717 exec/s: 740 rss: 639Mb L: 6/708 MS: 1 EraseBytes-
+#6094	REDUCE cov: 4181 ft: 24722 corp: 1337/124Kb lim: 717 exec/s: 761 rss: 641Mb L: 102/708 MS: 2 ShuffleBytes-EraseBytes-
+#6130	REDUCE cov: 4181 ft: 24722 corp: 1337/124Kb lim: 717 exec/s: 766 rss: 641Mb L: 159/708 MS: 1 EraseBytes-
+#6194	REDUCE cov: 4181 ft: 24722 corp: 1337/124Kb lim: 717 exec/s: 774 rss: 641Mb L: 14/708 MS: 2 ChangeByte-EraseBytes-
+#6314	REDUCE cov: 4181 ft: 24722 corp: 1337/124Kb lim: 717 exec/s: 789 rss: 644Mb L: 492/708 MS: 1 EraseBytes-
+#6352	REDUCE cov: 4181 ft: 24722 corp: 1337/124Kb lim: 717 exec/s: 794 rss: 644Mb L: 8/708 MS: 1 EraseBytes-
+#6360	REDUCE cov: 4181 ft: 24722 corp: 1337/124Kb lim: 717 exec/s: 795 rss: 644Mb L: 26/708 MS: 3 ChangeByte-CMP-EraseBytes- DE: "\010\000\000\000"-
+#6629	REDUCE cov: 4181 ft: 24722 corp: 1337/124Kb lim: 717 exec/s: 828 rss: 645Mb L: 9/708 MS: 3 ShuffleBytes-ChangeBit-EraseBytes-
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  30419     965443 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  30419     965443 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  31249     992181 libfontconfig
+-----------------------------------------------------
+
+#7100	REDUCE cov: 4181 ft: 24722 corp: 1337/124Kb lim: 717 exec/s: 710 rss: 652Mb L: 198/708 MS: 1 EraseBytes-
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  31606    1001367 libfontconfig
+-----------------------------------------------------
+
+#7314	REDUCE cov: 4181 ft: 24722 corp: 1337/124Kb lim: 717 exec/s: 731 rss: 654Mb L: 12/708 MS: 1 EraseBytes-
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  31606    1001367 libfontconfig
+-----------------------------------------------------
+
+#7351	REDUCE cov: 4181 ft: 24722 corp: 1337/124Kb lim: 717 exec/s: 735 rss: 654Mb L: 32/708 MS: 2 ChangeBit-EraseBytes-
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  31811    1007831 libfontconfig
+-----------------------------------------------------
+
+#7857	NEW    cov: 4181 ft: 24729 corp: 1338/124Kb lim: 717 exec/s: 714 rss: 654Mb L: 109/708 MS: 1 CopyPart-
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  31811    1007831 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  32054    1013817 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  32054    1013817 libfontconfig
+-----------------------------------------------------
+
+#9134	REDUCE cov: 4181 ft: 24729 corp: 1338/124Kb lim: 726 exec/s: 761 rss: 654Mb L: 36/708 MS: 4 CopyPart-ChangeBit-CopyPart-EraseBytes-
+#9587	REDUCE cov: 4181 ft: 24729 corp: 1338/124Kb lim: 726 exec/s: 737 rss: 654Mb L: 29/708 MS: 1 EraseBytes-
+#9610	NEW    cov: 4181 ft: 24730 corp: 1339/125Kb lim: 726 exec/s: 739 rss: 654Mb L: 392/708 MS: 2 ChangeBit-CrossOver-
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  32054    1013817 libfontconfig
+-----------------------------------------------------
+
+#10203	REDUCE cov: 4181 ft: 24730 corp: 1339/125Kb lim: 726 exec/s: 784 rss: 654Mb L: 154/708 MS: 1 EraseBytes-
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  32473    1025123 libfontconfig
+-----------------------------------------------------
+
+#10595	REDUCE cov: 4181 ft: 24730 corp: 1339/125Kb lim: 726 exec/s: 756 rss: 654Mb L: 486/708 MS: 5 ShuffleBytes-ChangeASCIIInt-ChangeBit-ChangeBit-CrossOver-
+#10664	REDUCE cov: 4181 ft: 24730 corp: 1339/125Kb lim: 726 exec/s: 761 rss: 654Mb L: 55/708 MS: 1 EraseBytes-
+#10698	REDUCE cov: 4181 ft: 24730 corp: 1339/125Kb lim: 726 exec/s: 764 rss: 654Mb L: 35/708 MS: 1 EraseBytes-
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  33072    1041518 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  33922    1069454 libfontconfig
+-----------------------------------------------------
+
+#11373	REDUCE cov: 4181 ft: 24730 corp: 1339/125Kb lim: 726 exec/s: 758 rss: 654Mb L: 17/708 MS: 1 EraseBytes-
+#11776	REDUCE cov: 4181 ft: 24730 corp: 1339/125Kb lim: 726 exec/s: 785 rss: 654Mb L: 239/708 MS: 1 EraseBytes-
+#11900	REDUCE cov: 4181 ft: 24730 corp: 1339/125Kb lim: 726 exec/s: 793 rss: 654Mb L: 263/708 MS: 1 EraseBytes-
+#12025	REDUCE cov: 4181 ft: 24730 corp: 1339/125Kb lim: 726 exec/s: 801 rss: 654Mb L: 32/708 MS: 3 CopyPart-CopyPart-EraseBytes-
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  36207    1139729 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  36207    1139729 libfontconfig
+-----------------------------------------------------
+
+#12608	REDUCE cov: 4181 ft: 24730 corp: 1339/125Kb lim: 726 exec/s: 788 rss: 654Mb L: 209/708 MS: 3 CopyPart-ShuffleBytes-EraseBytes-
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  36886    1158053 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  37208    1167777 libfontconfig
+-----------------------------------------------------
+
+#13307	REDUCE cov: 4181 ft: 24730 corp: 1339/125Kb lim: 726 exec/s: 782 rss: 654Mb L: 60/708 MS: 1 EraseBytes-
+#13581	REDUCE cov: 4181 ft: 24730 corp: 1339/125Kb lim: 726 exec/s: 798 rss: 654Mb L: 72/708 MS: 3 InsertByte-ChangeByte-EraseBytes-
+#14026	REDUCE cov: 4181 ft: 24730 corp: 1339/125Kb lim: 726 exec/s: 779 rss: 654Mb L: 75/708 MS: 2 ShuffleBytes-EraseBytes-
+#14166	REDUCE cov: 4181 ft: 24730 corp: 1339/125Kb lim: 726 exec/s: 787 rss: 654Mb L: 11/708 MS: 1 EraseBytes-
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  37550    1176594 libfontconfig
+-----------------------------------------------------
+
+#14305	REDUCE cov: 4181 ft: 24730 corp: 1339/125Kb lim: 726 exec/s: 794 rss: 654Mb L: 35/708 MS: 1 EraseBytes-
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  37712    1180838 libfontconfig
+-----------------------------------------------------
+
+#14740	NEW    cov: 4181 ft: 24731 corp: 1340/125Kb lim: 726 exec/s: 775 rss: 654Mb L: 723/723 MS: 1 CopyPart-
+#15151	REDUCE cov: 4181 ft: 24731 corp: 1340/125Kb lim: 726 exec/s: 797 rss: 654Mb L: 57/723 MS: 1 EraseBytes-
+#15265	REDUCE cov: 4181 ft: 24731 corp: 1340/125Kb lim: 726 exec/s: 803 rss: 654Mb L: 31/723 MS: 3 ChangeBit-PersAutoDict-EraseBytes- DE: "dis"-
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  38051    1189603 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  38294    1195583 libfontconfig
+-----------------------------------------------------
+
+#15488	REDUCE cov: 4181 ft: 24731 corp: 1340/125Kb lim: 726 exec/s: 774 rss: 654Mb L: 21/723 MS: 1 EraseBytes-
+#15522	REDUCE cov: 4181 ft: 24731 corp: 1340/125Kb lim: 726 exec/s: 776 rss: 654Mb L: 79/723 MS: 1 EraseBytes-
+#15529	REDUCE cov: 4181 ft: 24731 corp: 1340/125Kb lim: 726 exec/s: 776 rss: 654Mb L: 99/723 MS: 2 ShuffleBytes-EraseBytes-
+#15640	REDUCE cov: 4181 ft: 24731 corp: 1340/125Kb lim: 726 exec/s: 782 rss: 654Mb L: 11/723 MS: 2 InsertByte-EraseBytes-
+#15864	NEW    cov: 4181 ft: 24732 corp: 1341/125Kb lim: 726 exec/s: 793 rss: 654Mb L: 27/723 MS: 3 PersAutoDict-PersAutoDict-CopyPart- DE: "\\over"-"\\over"-
+#16242	REDUCE cov: 4181 ft: 24732 corp: 1341/125Kb lim: 726 exec/s: 773 rss: 654Mb L: 90/723 MS: 1 EraseBytes-
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  39301    1225765 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  39301    1225765 libfontconfig
+-----------------------------------------------------
+
+#16384	pulse  cov: 4181 ft: 24732 corp: 1341/125Kb lim: 726 exec/s: 780 rss: 654Mb
+#16734	REDUCE cov: 4181 ft: 24732 corp: 1341/125Kb lim: 726 exec/s: 796 rss: 654Mb L: 65/723 MS: 1 EraseBytes-
+#16745	NEW    cov: 4181 ft: 24733 corp: 1342/126Kb lim: 726 exec/s: 761 rss: 654Mb L: 719/723 MS: 1 CopyPart-
+#16863	REDUCE cov: 4181 ft: 24733 corp: 1342/126Kb lim: 726 exec/s: 766 rss: 654Mb L: 75/723 MS: 1 EraseBytes-
+#17039	REDUCE cov: 4181 ft: 24733 corp: 1342/126Kb lim: 726 exec/s: 774 rss: 654Mb L: 72/723 MS: 1 EraseBytes-
+#17145	REDUCE cov: 4181 ft: 24733 corp: 1342/126Kb lim: 726 exec/s: 779 rss: 654Mb L: 142/723 MS: 3 CopyPart-ChangeByte-EraseBytes-
+#17383	REDUCE cov: 4181 ft: 24733 corp: 1342/126Kb lim: 726 exec/s: 790 rss: 654Mb L: 140/723 MS: 1 EraseBytes-
+#17559	REDUCE cov: 4181 ft: 24733 corp: 1342/126Kb lim: 726 exec/s: 798 rss: 654Mb L: 5/723 MS: 1 EraseBytes-
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  39301    1225765 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  39301    1225765 libfontconfig
+-----------------------------------------------------
+
+#17622	REDUCE cov: 4181 ft: 24733 corp: 1342/126Kb lim: 726 exec/s: 766 rss: 654Mb L: 29/723 MS: 1 EraseBytes-
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  39560    1232229 libfontconfig
+-----------------------------------------------------
+
+#18275	REDUCE cov: 4181 ft: 24733 corp: 1342/126Kb lim: 726 exec/s: 761 rss: 654Mb L: 34/723 MS: 2 CMP-EraseBytes- DE: "DFKaiSho-SB"-
+#18318	NEW    cov: 4181 ft: 24743 corp: 1343/126Kb lim: 726 exec/s: 763 rss: 654Mb L: 529/723 MS: 2 CrossOver-CrossOver-
+#18862	REDUCE cov: 4181 ft: 24743 corp: 1343/126Kb lim: 726 exec/s: 785 rss: 654Mb L: 46/723 MS: 3 ShuffleBytes-ChangeByte-EraseBytes-
+#19011	REDUCE cov: 4181 ft: 24743 corp: 1343/126Kb lim: 726 exec/s: 792 rss: 654Mb L: 12/723 MS: 3 ChangeByte-EraseBytes-ChangeBit-
+#19036	REDUCE cov: 4181 ft: 24743 corp: 1343/126Kb lim: 726 exec/s: 793 rss: 654Mb L: 20/723 MS: 1 EraseBytes-
+#19162	REDUCE cov: 4181 ft: 24743 corp: 1343/126Kb lim: 726 exec/s: 798 rss: 654Mb L: 45/723 MS: 1 EraseBytes-
+#19444	REDUCE cov: 4181 ft: 24743 corp: 1343/126Kb lim: 726 exec/s: 777 rss: 654Mb L: 149/723 MS: 3 CopyPart-PersAutoDict-EraseBytes- DE: "dis"-
+#19629	REDUCE cov: 4181 ft: 24743 corp: 1343/126Kb lim: 726 exec/s: 785 rss: 654Mb L: 50/723 MS: 3 ChangeASCIIInt-ShuffleBytes-EraseBytes-
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  41579    1300841 libfontconfig
+-----------------------------------------------------
+
+#19824	REDUCE cov: 4181 ft: 24743 corp: 1343/126Kb lim: 726 exec/s: 792 rss: 654Mb L: 389/723 MS: 4 ChangeASCIIInt-ChangeBit-ChangeBinInt-EraseBytes-
+#20825	REDUCE cov: 4181 ft: 24743 corp: 1343/126Kb lim: 735 exec/s: 800 rss: 654Mb L: 25/723 MS: 2 ChangeByte-EraseBytes-
+#21106	REDUCE cov: 4181 ft: 24743 corp: 1343/126Kb lim: 735 exec/s: 811 rss: 654Mb L: 39/723 MS: 1 EraseBytes-
+#21232	REDUCE cov: 4181 ft: 24743 corp: 1343/126Kb lim: 735 exec/s: 816 rss: 654Mb L: 47/723 MS: 1 EraseBytes-
+#21335	REDUCE cov: 4181 ft: 24743 corp: 1343/126Kb lim: 735 exec/s: 790 rss: 654Mb L: 107/723 MS: 1 EraseBytes-
+#21462	REDUCE cov: 4181 ft: 24743 corp: 1343/126Kb lim: 735 exec/s: 794 rss: 654Mb L: 322/723 MS: 1 EraseBytes-
+#21559	NEW    cov: 4181 ft: 24748 corp: 1344/127Kb lim: 735 exec/s: 798 rss: 654Mb L: 635/723 MS: 2 ShuffleBytes-CopyPart-
+#22060	REDUCE cov: 4181 ft: 24748 corp: 1344/127Kb lim: 735 exec/s: 817 rss: 654Mb L: 76/723 MS: 1 EraseBytes-
+#22335	NEW    cov: 4181 ft: 24749 corp: 1345/127Kb lim: 735 exec/s: 827 rss: 654Mb L: 291/723 MS: 3 ShuffleBytes-ChangeByte-CopyPart-
+#22407	REDUCE cov: 4181 ft: 24749 corp: 1345/127Kb lim: 735 exec/s: 800 rss: 654Mb L: 3/723 MS: 1 EraseBytes-
+#22576	REDUCE cov: 4181 ft: 24749 corp: 1345/127Kb lim: 735 exec/s: 806 rss: 654Mb L: 32/723 MS: 1 EraseBytes-
+#23210	REDUCE cov: 4181 ft: 24749 corp: 1345/127Kb lim: 735 exec/s: 828 rss: 654Mb L: 65/723 MS: 1 EraseBytes-
+#23418	REDUCE cov: 4181 ft: 24749 corp: 1345/127Kb lim: 735 exec/s: 807 rss: 654Mb L: 177/723 MS: 3 ChangeByte-ChangeBit-EraseBytes-
+#23506	REDUCE cov: 4181 ft: 24749 corp: 1345/127Kb lim: 735 exec/s: 810 rss: 654Mb L: 19/723 MS: 2 EraseBytes-CopyPart-
+#23529	REDUCE cov: 4181 ft: 24749 corp: 1345/127Kb lim: 735 exec/s: 811 rss: 654Mb L: 59/723 MS: 1 EraseBytes-
+#23644	REDUCE cov: 4181 ft: 24749 corp: 1345/127Kb lim: 735 exec/s: 815 rss: 654Mb L: 3/723 MS: 2 ChangeByte-EraseBytes-
+#23824	REDUCE cov: 4181 ft: 24749 corp: 1345/127Kb lim: 735 exec/s: 821 rss: 654Mb L: 35/723 MS: 1 EraseBytes-
+#24197	NEW    cov: 4181 ft: 24787 corp: 1346/127Kb lim: 735 exec/s: 834 rss: 654Mb L: 382/723 MS: 1 CopyPart-
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  41741    1305701 libfontconfig
+-----------------------------------------------------
+
+#24491	REDUCE cov: 4181 ft: 24787 corp: 1346/127Kb lim: 735 exec/s: 816 rss: 654Mb L: 8/723 MS: 1 EraseBytes-
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  41741    1305701 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  41741    1305701 libfontconfig
+-----------------------------------------------------
+
+#24916	REDUCE cov: 4181 ft: 24787 corp: 1346/127Kb lim: 735 exec/s: 803 rss: 654Mb L: 257/723 MS: 3 ShuffleBytes-ShuffleBytes-EraseBytes-
+#25194	NEW    cov: 4181 ft: 24806 corp: 1347/128Kb lim: 735 exec/s: 812 rss: 654Mb L: 706/723 MS: 1 CopyPart-
+#25264	REDUCE cov: 4181 ft: 24806 corp: 1347/128Kb lim: 735 exec/s: 814 rss: 654Mb L: 23/723 MS: 1 EraseBytes-
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  42303    1322029 libfontconfig
+-----------------------------------------------------
+
+#25600	REDUCE cov: 4181 ft: 24806 corp: 1347/128Kb lim: 735 exec/s: 825 rss: 654Mb L: 305/723 MS: 5 InsertByte-ChangeByte-PersAutoDict-InsertRepeatedBytes-EraseBytes- DE: "\\over"-
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  42303    1322029 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  42562    1328493 libfontconfig
+-----------------------------------------------------
+
+#26292	REDUCE cov: 4181 ft: 24806 corp: 1347/128Kb lim: 735 exec/s: 796 rss: 654Mb L: 17/723 MS: 3 ChangeBit-ChangeBit-EraseBytes-
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  42673    1331600 libfontconfig
+-----------------------------------------------------
+
+#26692	REDUCE cov: 4181 ft: 24806 corp: 1347/128Kb lim: 735 exec/s: 808 rss: 654Mb L: 204/723 MS: 1 EraseBytes-
+#26699	REDUCE cov: 4181 ft: 24806 corp: 1347/128Kb lim: 735 exec/s: 809 rss: 654Mb L: 53/723 MS: 1 EraseBytes-
+#27461	REDUCE cov: 4181 ft: 24806 corp: 1347/128Kb lim: 735 exec/s: 807 rss: 654Mb L: 22/723 MS: 3 InsertByte-PersAutoDict-EraseBytes- DE: "dis"-
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  44206    1381280 libfontconfig
+-----------------------------------------------------
+
+#27667	REDUCE cov: 4181 ft: 24806 corp: 1347/128Kb lim: 735 exec/s: 813 rss: 654Mb L: 6/723 MS: 4 CopyPart-ChangeBit-ShuffleBytes-EraseBytes-
+#27670	REDUCE cov: 4181 ft: 24806 corp: 1347/128Kb lim: 735 exec/s: 813 rss: 654Mb L: 225/723 MS: 2 CrossOver-EraseBytes-
+#27822	REDUCE cov: 4181 ft: 24806 corp: 1347/128Kb lim: 735 exec/s: 818 rss: 654Mb L: 65/723 MS: 2 CopyPart-EraseBytes-
+#27997	REDUCE cov: 4181 ft: 24806 corp: 1347/128Kb lim: 735 exec/s: 823 rss: 654Mb L: 248/723 MS: 1 EraseBytes-
+#28137	REDUCE cov: 4181 ft: 24806 corp: 1347/128Kb lim: 735 exec/s: 827 rss: 654Mb L: 241/723 MS: 1 EraseBytes-
+#28463	NEW    cov: 4181 ft: 24807 corp: 1348/129Kb lim: 735 exec/s: 813 rss: 654Mb L: 719/723 MS: 1 CMP- DE: "Ming(for ISO10646)"-
+#28471	REDUCE cov: 4181 ft: 24807 corp: 1348/129Kb lim: 735 exec/s: 813 rss: 654Mb L: 42/723 MS: 2 ShuffleBytes-EraseBytes-
+#28477	REDUCE cov: 4181 ft: 24807 corp: 1348/129Kb lim: 735 exec/s: 813 rss: 654Mb L: 13/723 MS: 1 EraseBytes-
+#29433	REDUCE cov: 4181 ft: 24807 corp: 1348/129Kb lim: 744 exec/s: 840 rss: 654Mb L: 36/723 MS: 1 EraseBytes-
+#29810	REDUCE cov: 4181 ft: 24807 corp: 1348/129Kb lim: 744 exec/s: 828 rss: 654Mb L: 17/723 MS: 3 InsertByte-EraseBytes-CopyPart-
+#29983	NEW    cov: 4181 ft: 24808 corp: 1349/129Kb lim: 744 exec/s: 832 rss: 654Mb L: 584/723 MS: 4 EraseBytes-CopyPart-ChangeBit-CopyPart-
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  44432    1387566 libfontconfig
+-----------------------------------------------------
+
+#32109	REDUCE cov: 4181 ft: 24808 corp: 1349/129Kb lim: 762 exec/s: 844 rss: 654Mb L: 103/723 MS: 1 EraseBytes-
+#32329	REDUCE cov: 4181 ft: 24808 corp: 1349/129Kb lim: 762 exec/s: 850 rss: 654Mb L: 128/723 MS: 2 CopyPart-EraseBytes-
+#32654	NEW    cov: 4181 ft: 24809 corp: 1350/129Kb lim: 762 exec/s: 859 rss: 654Mb L: 243/723 MS: 4 ShuffleBytes-EraseBytes-CrossOver-CrossOver-
+#32768	pulse  cov: 4181 ft: 24809 corp: 1350/129Kb lim: 762 exec/s: 862 rss: 654Mb
+#32890	NEW    cov: 4181 ft: 24855 corp: 1351/130Kb lim: 762 exec/s: 865 rss: 654Mb L: 327/723 MS: 1 CopyPart-
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  44664    1396216 libfontconfig
+-----------------------------------------------------
+
+#33249	REDUCE cov: 4181 ft: 24855 corp: 1351/130Kb lim: 762 exec/s: 852 rss: 654Mb L: 415/723 MS: 2 CMP-EraseBytes- DE: "\004\004\004\004\004\004arr"-
+#33667	REDUCE cov: 4181 ft: 24855 corp: 1351/130Kb lim: 762 exec/s: 863 rss: 654Mb L: 16/723 MS: 3 ChangeBinInt-ShuffleBytes-EraseBytes-
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  44664    1396216 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  44814    1400818 libfontconfig
+-----------------------------------------------------
+
+#34021	REDUCE cov: 4181 ft: 24855 corp: 1351/130Kb lim: 762 exec/s: 850 rss: 654Mb L: 7/723 MS: 1 EraseBytes-
+#34303	REDUCE cov: 4181 ft: 24855 corp: 1351/130Kb lim: 762 exec/s: 857 rss: 654Mb L: 194/723 MS: 2 ChangeBit-EraseBytes-
+#34329	REDUCE cov: 4181 ft: 24855 corp: 1351/130Kb lim: 762 exec/s: 858 rss: 654Mb L: 62/723 MS: 1 EraseBytes-
+#34738	REDUCE cov: 4181 ft: 24855 corp: 1351/130Kb lim: 762 exec/s: 847 rss: 654Mb L: 64/723 MS: 1 EraseBytes-
+#34793	REDUCE cov: 4181 ft: 24855 corp: 1351/130Kb lim: 762 exec/s: 848 rss: 654Mb L: 4/723 MS: 1 EraseBytes-
+#34795	REDUCE cov: 4181 ft: 24855 corp: 1351/130Kb lim: 762 exec/s: 848 rss: 654Mb L: 103/723 MS: 1 CrossOver-
+#35062	REDUCE cov: 4181 ft: 24855 corp: 1351/130Kb lim: 762 exec/s: 855 rss: 654Mb L: 150/723 MS: 4 ChangeBinInt-CrossOver-ChangeBit-EraseBytes-
+#35445	REDUCE cov: 4181 ft: 24855 corp: 1351/130Kb lim: 762 exec/s: 864 rss: 654Mb L: 155/723 MS: 1 EraseBytes-
+#35667	REDUCE cov: 4181 ft: 24855 corp: 1351/130Kb lim: 762 exec/s: 869 rss: 654Mb L: 47/723 MS: 1 EraseBytes-
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  45057    1406797 libfontconfig
+-----------------------------------------------------
+
+#35816	REDUCE cov: 4181 ft: 24855 corp: 1351/130Kb lim: 762 exec/s: 852 rss: 654Mb L: 121/723 MS: 5 CrossOver-ShuffleBytes-CrossOver-EraseBytes-CrossOver-
+#36202	REDUCE cov: 4181 ft: 24855 corp: 1351/130Kb lim: 762 exec/s: 861 rss: 654Mb L: 39/723 MS: 1 EraseBytes-
+#36647	REDUCE cov: 4181 ft: 24855 corp: 1351/130Kb lim: 762 exec/s: 872 rss: 654Mb L: 48/723 MS: 5 EraseBytes-ShuffleBytes-ShuffleBytes-EraseBytes-CopyPart-
+#36714	REDUCE cov: 4181 ft: 24856 corp: 1352/130Kb lim: 762 exec/s: 874 rss: 654Mb L: 528/723 MS: 4 InsertRepeatedBytes-CopyPart-ChangeByte-CopyPart-
+#36966	NEW    cov: 4181 ft: 24864 corp: 1353/130Kb lim: 762 exec/s: 859 rss: 654Mb L: 169/723 MS: 5 ChangeASCIIInt-InsertByte-CopyPart-ChangeBit-CopyPart-
+#37308	REDUCE cov: 4181 ft: 24864 corp: 1353/130Kb lim: 762 exec/s: 867 rss: 654Mb L: 9/723 MS: 4 CopyPart-ChangeBit-ChangeBit-EraseBytes-
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  45509    1419381 libfontconfig
+-----------------------------------------------------
+
+#37908	REDUCE cov: 4181 ft: 24864 corp: 1353/130Kb lim: 762 exec/s: 861 rss: 654Mb L: 27/723 MS: 2 ChangeBinInt-EraseBytes-
+#38013	REDUCE cov: 4181 ft: 24864 corp: 1353/130Kb lim: 762 exec/s: 863 rss: 654Mb L: 46/723 MS: 2 InsertByte-EraseBytes-
+#38389	REDUCE cov: 4181 ft: 24864 corp: 1353/130Kb lim: 762 exec/s: 872 rss: 654Mb L: 42/723 MS: 2 PersAutoDict-EraseBytes- DE: "\010\000\000\000"-
+#38401	REDUCE cov: 4181 ft: 24864 corp: 1353/130Kb lim: 762 exec/s: 872 rss: 654Mb L: 113/723 MS: 4 ChangeBinInt-ChangeBit-ChangeBit-EraseBytes-
+#38832	REDUCE cov: 4181 ft: 24864 corp: 1353/130Kb lim: 762 exec/s: 882 rss: 654Mb L: 29/723 MS: 1 EraseBytes-
+#38864	REDUCE cov: 4181 ft: 24864 corp: 1353/130Kb lim: 762 exec/s: 863 rss: 654Mb L: 15/723 MS: 2 EraseBytes-CopyPart-
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  45671    1424241 libfontconfig
+-----------------------------------------------------
+
+#39700	REDUCE cov: 4181 ft: 24864 corp: 1353/130Kb lim: 762 exec/s: 882 rss: 654Mb L: 227/723 MS: 1 EraseBytes-
+#40152	REDUCE cov: 4181 ft: 24865 corp: 1354/130Kb lim: 762 exec/s: 872 rss: 654Mb L: 191/723 MS: 3 InsertRepeatedBytes-PersAutoDict-CopyPart- DE: "dis"-
+#40302	REDUCE cov: 4181 ft: 24865 corp: 1354/130Kb lim: 762 exec/s: 876 rss: 654Mb L: 180/723 MS: 1 EraseBytes-
+#40850	REDUCE cov: 4181 ft: 24865 corp: 1354/130Kb lim: 762 exec/s: 869 rss: 654Mb L: 5/723 MS: 1 EraseBytes-
+#41066	REDUCE cov: 4181 ft: 24865 corp: 1354/130Kb lim: 762 exec/s: 873 rss: 654Mb L: 44/723 MS: 3 ChangeBinInt-ShuffleBytes-EraseBytes-
+#41273	REDUCE cov: 4181 ft: 24865 corp: 1354/130Kb lim: 762 exec/s: 878 rss: 654Mb L: 104/723 MS: 2 ChangeByte-EraseBytes-
+#41467	REDUCE cov: 4181 ft: 24865 corp: 1354/130Kb lim: 762 exec/s: 882 rss: 654Mb L: 90/723 MS: 1 EraseBytes-
+#41501	REDUCE cov: 4181 ft: 24865 corp: 1354/130Kb lim: 762 exec/s: 883 rss: 654Mb L: 40/723 MS: 2 InsertByte-EraseBytes-
+#42080	REDUCE cov: 4181 ft: 24865 corp: 1354/130Kb lim: 762 exec/s: 876 rss: 654Mb L: 144/723 MS: 2 ChangeByte-EraseBytes-
+#42342	REDUCE cov: 4181 ft: 24865 corp: 1354/130Kb lim: 762 exec/s: 882 rss: 654Mb L: 106/723 MS: 1 EraseBytes-
+#42678	REDUCE cov: 4181 ft: 24865 corp: 1354/130Kb lim: 762 exec/s: 889 rss: 654Mb L: 125/723 MS: 1 EraseBytes-
+#42717	REDUCE cov: 4181 ft: 24865 corp: 1354/130Kb lim: 762 exec/s: 889 rss: 654Mb L: 105/723 MS: 1 EraseBytes-
+#42735	REDUCE cov: 4181 ft: 24865 corp: 1354/130Kb lim: 762 exec/s: 890 rss: 654Mb L: 17/723 MS: 1 EraseBytes-
+#43216	NEW    cov: 4181 ft: 24866 corp: 1355/131Kb lim: 762 exec/s: 881 rss: 654Mb L: 694/723 MS: 5 CopyPart-InsertRepeatedBytes-ShuffleBytes-ShuffleBytes-CopyPart-
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  46827    1456986 libfontconfig
+-----------------------------------------------------
+
+#43652	REDUCE cov: 4181 ft: 24866 corp: 1355/131Kb lim: 762 exec/s: 873 rss: 655Mb L: 18/723 MS: 1 EraseBytes-
+#44152	REDUCE cov: 4181 ft: 24866 corp: 1355/131Kb lim: 762 exec/s: 883 rss: 655Mb L: 17/723 MS: 3 CMP-CopyPart-EraseBytes- DE: "left"-
+#44244	REDUCE cov: 4181 ft: 24866 corp: 1355/131Kb lim: 762 exec/s: 884 rss: 655Mb L: 157/723 MS: 1 EraseBytes-
+#44317	REDUCE cov: 4181 ft: 24866 corp: 1355/131Kb lim: 762 exec/s: 886 rss: 655Mb L: 552/723 MS: 3 PersAutoDict-ChangeASCIIInt-EraseBytes- DE: "\004\004\004\004\004\004arr"-
+#44546	REDUCE cov: 4181 ft: 24866 corp: 1355/131Kb lim: 762 exec/s: 890 rss: 655Mb L: 66/723 MS: 1 EraseBytes-
+#44580	REDUCE cov: 4181 ft: 24866 corp: 1355/131Kb lim: 762 exec/s: 891 rss: 655Mb L: 10/723 MS: 1 EraseBytes-
+#44760	REDUCE cov: 4181 ft: 24866 corp: 1355/131Kb lim: 762 exec/s: 895 rss: 655Mb L: 38/723 MS: 1 EraseBytes-
+#45013	REDUCE cov: 4181 ft: 24866 corp: 1355/131Kb lim: 762 exec/s: 882 rss: 655Mb L: 122/723 MS: 3 ShuffleBytes-PersAutoDict-EraseBytes- DE: "\004\004\004\004\004\004arr"-
+#45080	REDUCE cov: 4181 ft: 24866 corp: 1355/131Kb lim: 762 exec/s: 883 rss: 655Mb L: 197/723 MS: 1 EraseBytes-
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  46827    1456986 libfontconfig
+-----------------------------------------------------
+
+#45747	REDUCE cov: 4181 ft: 24866 corp: 1355/131Kb lim: 762 exec/s: 879 rss: 656Mb L: 85/723 MS: 1 EraseBytes-
+#46020	NEW    cov: 4181 ft: 24867 corp: 1356/131Kb lim: 762 exec/s: 885 rss: 656Mb L: 82/723 MS: 5 EraseBytes-ChangeASCIIInt-CopyPart-ShuffleBytes-CopyPart-
+#46120	NEW    cov: 4203 ft: 24893 corp: 1357/132Kb lim: 762 exec/s: 886 rss: 656Mb L: 711/723 MS: 1 CopyPart-
+#46177	REDUCE cov: 4203 ft: 24893 corp: 1357/132Kb lim: 762 exec/s: 888 rss: 656Mb L: 320/723 MS: 2 ChangeASCIIInt-EraseBytes-
+#46193	REDUCE cov: 4203 ft: 24893 corp: 1357/132Kb lim: 762 exec/s: 888 rss: 656Mb L: 73/723 MS: 1 EraseBytes-
+#46416	REDUCE cov: 4203 ft: 24893 corp: 1357/132Kb lim: 762 exec/s: 892 rss: 656Mb L: 260/723 MS: 2 PersAutoDict-EraseBytes- DE: "\004\004\004\004\004\004arr"-
+#46587	REDUCE cov: 4203 ft: 24893 corp: 1357/132Kb lim: 762 exec/s: 895 rss: 656Mb L: 22/723 MS: 2 ChangeBinInt-EraseBytes-
+#46633	REDUCE cov: 4203 ft: 24893 corp: 1357/131Kb lim: 762 exec/s: 896 rss: 656Mb L: 303/723 MS: 1 EraseBytes-
+#46728	REDUCE cov: 4203 ft: 24893 corp: 1357/131Kb lim: 762 exec/s: 898 rss: 656Mb L: 17/723 MS: 2 ShuffleBytes-EraseBytes-
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  46827    1456986 libfontconfig
+-----------------------------------------------------
+
+#47180	REDUCE cov: 4203 ft: 24893 corp: 1357/131Kb lim: 762 exec/s: 890 rss: 657Mb L: 316/723 MS: 3 CMP-ShuffleBytes-EraseBytes- DE: "DFMing"-
+#47264	NEW    cov: 4203 ft: 24895 corp: 1358/132Kb lim: 762 exec/s: 891 rss: 657Mb L: 720/723 MS: 1 CopyPart-
+#47480	REDUCE cov: 4203 ft: 24895 corp: 1358/132Kb lim: 762 exec/s: 895 rss: 657Mb L: 54/723 MS: 4 ChangeBit-EraseBytes-InsertByte-CopyPart-
+#47498	REDUCE cov: 4203 ft: 24895 corp: 1358/132Kb lim: 762 exec/s: 896 rss: 657Mb L: 14/723 MS: 1 EraseBytes-
+#47588	REDUCE cov: 4203 ft: 24895 corp: 1358/132Kb lim: 762 exec/s: 881 rss: 657Mb L: 37/723 MS: 2 ChangeByte-EraseBytes-
+#48284	REDUCE cov: 4203 ft: 24895 corp: 1358/132Kb lim: 762 exec/s: 894 rss: 657Mb L: 44/723 MS: 1 EraseBytes-
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  46827    1456986 libfontconfig
+-----------------------------------------------------
+
+#48351	REDUCE cov: 4203 ft: 24895 corp: 1358/132Kb lim: 762 exec/s: 895 rss: 659Mb L: 3/723 MS: 1 EraseBytes-
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  46827    1456986 libfontconfig
+-----------------------------------------------------
+
+#48670	REDUCE cov: 4203 ft: 24895 corp: 1358/132Kb lim: 762 exec/s: 884 rss: 659Mb L: 84/723 MS: 1 EraseBytes-
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  47070    1462966 libfontconfig
+-----------------------------------------------------
+
+#49174	REDUCE cov: 4203 ft: 24895 corp: 1358/132Kb lim: 762 exec/s: 878 rss: 660Mb L: 309/723 MS: 2 ChangeBit-EraseBytes-
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  47473    1474506 libfontconfig
+-----------------------------------------------------
+
+#49467	NEW    cov: 4203 ft: 24896 corp: 1359/133Kb lim: 762 exec/s: 867 rss: 660Mb L: 733/733 MS: 1 CopyPart-
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  47473    1474506 libfontconfig
+-----------------------------------------------------
+
+#50324	REDUCE cov: 4203 ft: 24896 corp: 1359/133Kb lim: 762 exec/s: 867 rss: 660Mb L: 584/733 MS: 2 ChangeBinInt-EraseBytes-
+#50522	REDUCE cov: 4203 ft: 24896 corp: 1359/133Kb lim: 762 exec/s: 871 rss: 660Mb L: 179/733 MS: 2 CopyPart-EraseBytes-
+#51066	REDUCE cov: 4203 ft: 24896 corp: 1359/133Kb lim: 762 exec/s: 880 rss: 660Mb L: 56/733 MS: 1 EraseBytes-
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  47520    1476197 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  47520    1476197 libfontconfig
+-----------------------------------------------------
+
+#51536	REDUCE cov: 4203 ft: 24896 corp: 1359/133Kb lim: 762 exec/s: 873 rss: 660Mb L: 190/733 MS: 4 EraseBytes-ShuffleBytes-InsertByte-CopyPart-
+#51663	REDUCE cov: 4203 ft: 24896 corp: 1359/133Kb lim: 762 exec/s: 875 rss: 660Mb L: 617/733 MS: 4 ChangeASCIIInt-CopyPart-CrossOver-EraseBytes-
+#51911	NEW    cov: 4203 ft: 24897 corp: 1360/133Kb lim: 762 exec/s: 865 rss: 660Mb L: 423/733 MS: 1 CopyPart-
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  47520    1476197 libfontconfig
+-----------------------------------------------------
+
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  47520    1476197 libfontconfig
+-----------------------------------------------------
+
+#52026	DONE   cov: 4203 ft: 24897 corp: 1360/133Kb lim: 762 exec/s: 852 rss: 663Mb
+###### Recommended dictionary. ######
+"dis" # Uses: 890
+"\\over" # Uses: 890
+"\010\000\000\000" # Uses: 831
+"DFKaiSho-SB" # Uses: 466
+"Ming(for ISO10646)" # Uses: 269
+"\004\004\004\004\004\004arr" # Uses: 226
+"left" # Uses: 97
+"DFMing" # Uses: 46
+###### End of recommended dictionary. ######
+Done 52026 runs in 61 second(s)
+stat::number_of_executed_units: 52026
+stat::average_exec_per_sec:     852
+stat::new_units_added:          171
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              663
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+  47520    1476197 libfontconfig
+-----------------------------------------------------
+

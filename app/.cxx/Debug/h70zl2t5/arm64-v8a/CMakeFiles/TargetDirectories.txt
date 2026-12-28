@@ -1,0 +1,3 @@
+/home/lysandre/Documents/GitHub/android-voice-input/app/.cxx/Debug/h70zl2t5/arm64-v8a/CMakeFiles/voiceinput.dir
+/home/lysandre/Documents/GitHub/android-voice-input/app/.cxx/Debug/h70zl2t5/arm64-v8a/CMakeFiles/edit_cache.dir
+/home/lysandre/Documents/GitHub/android-voice-input/app/.cxx/Debug/h70zl2t5/arm64-v8a/CMakeFiles/rebuild_cache.dir

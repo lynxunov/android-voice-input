@@ -1,0 +1,131 @@
+0: gtksourceview:context-classes:no-spell-check p0
+19:
+20: gtksourceview:context-classes:comment p1
+34:
+35: p2
+37:
+51: p2
+52:
+72: p2
+73:
+89: p2
+90:
+119: p3
+120:
+139: gtksourceview:context-classes:string p4
+159: gtksourceview:context-classes:string p4 p5
+161: gtksourceview:context-classes:string p4
+167: gtksourceview:context-classes:string p4 p5
+169: gtksourceview:context-classes:string p4
+177:
+178: gtksourceview:context-classes:string p4
+193:
+194: p6
+211:
+213: gtksourceview:context-classes:string p4
+218:
+220: gtksourceview:context-classes:string p4
+227:
+229: gtksourceview:context-classes:string p4
+238:
+276: p3
+278:
+279: p3
+283:
+284: p3
+288:
+289: p3
+292:
+293: p7
+298:
+299: p3
+301:
+302: p3
+308:
+309: p3
+314:
+315: p3
+323:
+331: p3
+335:
+344: p3
+352:
+410: p3
+416:
+455: p3
+458:
+488: p8
+492:
+493: p8
+498:
+608: gtksourceview:context-classes:comment p1
+626:
+627: gtksourceview:context-classes:comment p1
+653:
+664: gtksourceview:context-classes:string p4
+671:
+678: gtksourceview:context-classes:string p4
+681:
+687: p2
+688:
+691: p2
+692:
+700: p2
+701:
+712: p3
+716:
+717: p9
+721: p2
+722:
+726: p3
+728:
+738: p3
+740:
+741: p3
+742:
+751: p3
+752:
+753: p9
+761:
+762: p2
+768:
+772: p3
+773:
+835: p3
+836:
+842: gtksourceview:context-classes:comment p1
+864:
+865: p5
+867:
+871: p3
+872:
+880: p3
+881:
+882: p5
+884:
+890: p3
+891:
+892: p3
+893:
+894: p9
+899:
+901: p5
+903:
+905: p3
+906:
+914: p3
+915:
+928: p8
+931:
+932: p8
+936:
+944: p2
+945:
+948: p2
+949:
+1006: p2
+1007:
+1034: gtksourceview:context-classes:comment p1
+1043:
+1062: p2
+1073:
