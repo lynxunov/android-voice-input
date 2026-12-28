@@ -1,9 +1,0 @@
-INFO: Seed: 1954603016
-#17	INITED cov: 8598 ft: 18220 corp: 16/1396b exec/s: 0 rss: 42Mb
-#562746	DONE   cov: 13766 ft: 71669 corp: 7699/2102Kb lim: 679 exec/s: 1869 rss: 661Mb
-stat::number_of_executed_units: 562746
-stat::average_exec_per_sec:     1869
-stat::new_units_added:          19037
-stat::slowest_unit_time_sec:    0
-stat::peak_rss_mb:              661
-END fuzz-markdown rc=0

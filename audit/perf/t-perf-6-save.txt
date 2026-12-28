@@ -1,5 +1,0 @@
-PASS lines-10M.txt unmodified_save_s=0.15 same_sha=yes edited_sha_ok=yes
-PASS mixed-5GiB.txt unmodified_save_s=8.47 same_sha=yes edited_sha_ok=yes
-PASS single-line-1GiB.txt unmodified_save_s=1.60 same_sha=yes edited_sha_ok=yes
-PASS crlf-256MiB.txt unmodified_save_s=0.16 same_sha=yes edited_sha_ok=yes
-PASS utf16le-256MiB.txt unmodified_save_s=0.16 same_sha=yes edited_sha_ok=yes

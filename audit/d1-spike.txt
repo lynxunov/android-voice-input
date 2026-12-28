@@ -1,5 +1,0 @@
-D1-SPIKE lang=c lines=40011 chunk=100 mismatched_lines=303 chunks_with_first_line_mismatch=25 result=DIVERGES
-D1-SPIKE lang=c lines=40011 chunk=1000 mismatched_lines=28 chunks_with_first_line_mismatch=3 result=DIVERGES
-D1-SPIKE lang=c lines=40011 chunk=5000 mismatched_lines=13 chunks_with_first_line_mismatch=1 result=DIVERGES
-D1-SPIKE lang=markdown lines=26081 chunk=100 mismatched_lines=9901 chunks_with_first_line_mismatch=97 result=DIVERGES
-D1-SPIKE lang=markdown lines=26081 chunk=1000 mismatched_lines=9952 chunks_with_first_line_mismatch=10 result=DIVERGES

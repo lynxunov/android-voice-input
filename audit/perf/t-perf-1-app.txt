@@ -1,4 +1,0 @@
-Benchmark 1: gedit-obsidianite-1GiB
-  Time (mean ± σ):     224.4 ms ±  10.8 ms    [User: 165.6 ms, System: 33.7 ms]
-  Range (min … max):   198.2 ms … 239.7 ms    10 runs
- 

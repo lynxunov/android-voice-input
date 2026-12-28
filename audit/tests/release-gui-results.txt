@@ -1,7 +1,0 @@
-T-MD-2 search hits=300 (expected 300)
-T-MD-2 marks_drawn=3
-T-MD-2 debounce renders_after_burst=1 gaps_over_debounce=0
-T-MD-2 latency max_ms=155.7 (limit 250)
-T-MD-2 incremental==full yes (6100 bytes of tag ranges)
-T-MD-2 PASS
-T-THM-1 PASS

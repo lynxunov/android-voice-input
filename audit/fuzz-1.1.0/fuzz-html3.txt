@@ -1,6 +1,0 @@
-#398695	DONE   cov: 1297 ft: 9471 corp: 1296/339Kb lim: 4096 exec/s: 6535 rss: 508Mb
-stat::number_of_executed_units: 398695
-stat::average_exec_per_sec:     6535
-stat::new_units_added:          755
-stat::slowest_unit_time_sec:    0
-stat::peak_rss_mb:              508

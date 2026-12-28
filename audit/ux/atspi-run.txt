@@ -1,4 +1,0 @@
-dbus-daemon[2689]: [session uid=0 pid=2689] org.freedesktop.DBus.Error.AccessDenied: Failed to set fd limit to 65536: Operation not permitted
-actionable=11 unnamed=0
-actionable=17 unnamed=0
-ATSPI_DONE markdown_rc=0 large_rc=0

@@ -1,9 +1,0 @@
-# ninja log v5
-2	43	1793133794936837842	CMakeFiles/voiceinput.dir/jni_common.cpp.o	9d7711b35002d2a
-1	128	1793133795020837939	CMakeFiles/voiceinput.dir/ggml/ggml-alloc.c.o	85a9f439ea430fa1
-2	143	1793133795035837955	CMakeFiles/voiceinput.dir/ggml/ggml-backend.c.o	6cf2dfa35bf7b61b
-2	341	1793133795229838177	CMakeFiles/voiceinput.dir/ggml/ggml-quants.c.o	45cbf4e216b9b34
-0	856	1793133795739838760	CMakeFiles/voiceinput.dir/voiceinput.cpp.o	648907ad164cc7ac
-1	1133	1793133796004839064	CMakeFiles/voiceinput.dir/ggml/ggml.c.o	2bd79880f4fb5f24
-1	8660	1793133803482847532	CMakeFiles/voiceinput.dir/ggml/whisper.cpp.o	ccb43c71ff5394fb
-8660	8717	1793133803602847667	/home/lysandre/Documents/GitHub/android-voice-input/app/build/intermediates/cxx/Debug/h70zl2t5/obj/armeabi-v7a/libvoiceinput.so	9885a5b608980449

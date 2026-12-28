@@ -1,7 +1,0 @@
-# Imported networking / URI-launch symbols (nm -D --undefined-only), installed release vs gedit 51.1 baseline
-## gedit-obsidianite
-libfilebrowser.so: gtk_show_uri_on_window
-libgedit-51.so: gtk_show_uri_on_window
-## gedit 51.1
-libfilebrowser.so: gtk_show_uri_on_window
-libgedit-51.so: gtk_show_uri_on_window

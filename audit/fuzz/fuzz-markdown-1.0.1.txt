@@ -1,5 +1,0 @@
-# 1.0.1 fuzz-markdown (obs_md_live_compute + invariants), libFuzzer + ASan/UBSan
-run1 (found crash, fixed: hidden span not checked in add_span, NUL passed the checker): Base64: 23Q6YWxlcnQoOmFsZXJ0KDAhKSBbYl1yaXB0OmFsZeEqKgotLQ0EAAAtCmh0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDBAMDAwMDAwMDAwLjBpcHR0Ci0gW3hdCzphbGXhKioKLS0NBAAALQpfLSBbIF0gdAorIFt4XQv6CQpfCv//Mi4gdOL///////8ubwAOKSA8aHR073JpcHQ+Cgo8cGFyYS5jbw==
-run2 after fix: Done 1130265 runs in 301 second(s)
-run3 final model: Done 723783 runs in 181 second(s)
-crash input kept as tests/fuzz/corpus/fuzz-markdown/regress-1.0.1-task-plus-marker

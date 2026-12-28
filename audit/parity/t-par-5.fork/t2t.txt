@@ -1,7 +1,0 @@
-0: gtksourceview:context-classes:no-spell-check p0
-19: gtksourceview:context-classes:no-spell-check
-104: gtksourceview:context-classes:comment p1
-117: gtksourceview:context-classes:no-spell-check
-1053: gtksourceview:context-classes:no-spell-check p2
-1059: gtksourceview:context-classes:no-spell-check
-1077:

@@ -1,3 +1,0 @@
-0:
-118: gtksourceview:context-classes:comment p0
-138:

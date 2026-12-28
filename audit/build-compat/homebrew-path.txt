@@ -1,6 +1,0 @@
-# Homebrew-on-PATH reproduction (owner's report 2, 2026-12-13)
-# Shim: /tmp/fakebrew/bin/ld = /usr/bin/ld -rpath-link=/tmp/fakebrew/lib -L/tmp/fakebrew/lib; /tmp/fakebrew/lib/libffi.so.8 incompatible;
-# PATH=/tmp/fakebrew/bin:$PATH, LD_LIBRARY_PATH=/tmp/fakebrew/lib, HOMEBREW_PREFIX=/tmp/fakebrew, CC=gcc-11, private GLib, CMake 4.1.0 first on PATH for the fixed run.
-## previous tarball: ci/build-deps.sh rc=1, FAILED: gobject/libgobject-2.0.so.0.8000.0 (undefined reference to ffi_type_pointer, ...), shim used 166 times
-## fixed tarball: ci/build-deps.sh rc=0, 'compiler /usr/bin/gcc-11, linker /usr/bin/ld, pkg-config /usr/bin/pkg-config', shim used 0 times; cmark-gfm configured with CMake 4.1.0
-## README step 3 in the same shell: setup 0, ninja 0, tests 10/10 + 3/3, install 0, installed program starts from an empty environment

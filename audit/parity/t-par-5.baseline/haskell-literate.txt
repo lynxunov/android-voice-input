@@ -1,7 +1,0 @@
-0: gtksourceview:context-classes:no-spell-check p0
-19:
-608: p1
-617: gtksourceview:context-classes:path p1 p2
-626:
-627: p1
-653:

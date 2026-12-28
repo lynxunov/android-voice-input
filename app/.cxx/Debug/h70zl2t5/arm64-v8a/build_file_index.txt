@@ -1,1 +1,0 @@
-/home/lysandre/Documents/GitHub/android-voice-input/app/src/main/cpp/CMakeLists.txt

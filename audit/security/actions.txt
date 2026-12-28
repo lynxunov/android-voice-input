@@ -1,3 +1,0 @@
-md-nesting-quote-10k describe(markdown-source-mode): ((true, signature '', [<false>]),)
-md-nesting-list-10k describe(markdown-source-mode): ((true, signature '', [<false>]),)
-md-nesting-inline-10k describe(markdown-source-mode): ((true, signature '', [<false>]),)

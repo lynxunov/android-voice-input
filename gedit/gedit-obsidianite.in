@@ -1,4 +1,0 @@
-#!/bin/sh
-# SPDX-License-Identifier: GPL-2.0-or-later
-# "gedit-obsidianite" is now called "ledit" (1.4.0); this name still works.
-exec "@bindir@/ledit" "$@"

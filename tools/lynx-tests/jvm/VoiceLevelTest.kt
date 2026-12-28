@@ -86,14 +86,5 @@ fun main() {
     ok("no frames -> 0", VoiceLevel().magnitude() == 0f)
     val vl7 = VoiceLevel(); val last = run(vl7, quiet) { it >= 100 }.last()
     ok("no new frames -> previous value", vl7.magnitude() == last, "$last")
-    // 1.16.0: the "background sound" notice: not in a silent room, however long nobody speaks; not for a quiet hiss
-    fun hiss(db: Double, seconds: Double, seed: Int = 7): ShortArray { val r = Random(seed); val amp = Math.pow(10.0, db / 20) * kotlin.math.sqrt(3.0); return ShortArray((16000 * seconds).toInt()) { ((r.nextDouble() * 2 - 1) * amp * 32767).toInt().toShort() } }
-    fun notices(vararg parts: Pair<ShortArray, Boolean>): List<Boolean> { val l = VoiceLevel(); return parts.flatMap { (x, sp) -> val o = ArrayList<Boolean>(); var i = 0; while (i + 480 <= x.size) { l.frame(x, i, 480, sp); o.add(l.backgroundNotice); i += 480 }; o } }
-    ok("silence: no notice", notices(ShortArray(16000 * 10) to false).none { it })
-    for (db in listOf(-70.0, -60.0, -50.0, -42.0)) ok("quiet room $db dB, nobody speaks: no notice", notices(hiss(db, 10.0) to false).none { it })
-    ok("quiet room, speech, then silence: no notice", notices(hiss(-60.0, 3.0) to false, mix(voice(0.3, 3.0), hiss(-60.0, 3.0)) to true, hiss(-60.0, 8.0) to false).none { it })
-    val loudBg = notices(hiss(-28.0, 8.0) to false)
-    ok("loud background: notice", loudBg.last() && loudBg.count { it } > 100, "${loudBg.count { it }}"); ok("not at once", loudBg.take(60).none { it })
-    val over = notices(hiss(-28.0, 6.0) to false, hiss(-65.0, 12.0) to false); ok("goes away with the noise", over[190] && !over.last(), "${over.lastIndexOf(true)}")
     println(if (fails == 0) "voice level ok ($total checks)" else "voice level FAILS=$fails of $total")
 }

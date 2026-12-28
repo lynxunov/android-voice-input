@@ -1,8 +1,0 @@
-highlight-scroll big-40m.c: mean 1.11 ms, max 1.51 ms per page down
-highlight big-40m.c: mean 5.2 ms, max 13.4 ms per screen
-{"file":"/home/claude/ecorpus/big-40m.c","size":40000075,"rows":1622226,"byte_mode":false,"first_paint_ms":19.5,"rss_first_paint_kib":89936,"index_s":0.041,"rss_indexed_kib":89992,"key_p50_ms":0.50,"key_p99_ms":1.04,"frame_p50_ms":0.51,"frame_p95_ms":1.30,"end_to_end_p50_ms":16.71,"end_to_end_p99_ms":20.83,"rss_peak_kib":116388}
-highlight-scroll big-40m.md: mean 0.54 ms, max 0.72 ms per page down
-highlight big-40m.md: mean 8.7 ms, max 142.0 ms per screen
-{"file":"/home/claude/ecorpus/big-40m.md","size":40000014,"rows":4201391,"byte_mode":false,"first_paint_ms":53.7,"rss_first_paint_kib":89276,"index_s":0.076,"rss_indexed_kib":89332,"key_p50_ms":0.53,"key_p99_ms":1.06,"frame_p50_ms":0.55,"frame_p95_ms":1.18,"end_to_end_p50_ms":16.54,"end_to_end_p99_ms":22.78,"rss_peak_kib":117888}
-highlight text-1g.txt: not measured (language none)
-{"file":"/home/claude/ecorpus/text-1g.txt","size":1079724047,"rows":15800001,"byte_mode":false,"first_paint_ms":19.7,"rss_first_paint_kib":89100,"index_s":0.493,"rss_indexed_kib":89284,"key_p50_ms":0.86,"key_p99_ms":1.98,"frame_p50_ms":0.86,"frame_p95_ms":2.26,"end_to_end_p50_ms":16.88,"end_to_end_p99_ms":17.40,"rss_peak_kib":157212}

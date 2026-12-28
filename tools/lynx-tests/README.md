@@ -50,8 +50,7 @@ python3 score.py clips.ref out.tsv; python3 diff.py clips.ref out.tsv      # wor
 ```
 Data (run in one work folder, FLEURS test files as described in `data_single.py`): `data_single.py N` single sentences, `data_mixed.py`
 German/English mixes, background voices and music (`SONGS=folder`), `data_pauses.py` thinking pauses at word boundaries, `data_long.py`
-50 s in one language, `data_short.py` (1.16.0) short sentences in English, German and French with pauses: `tri`, `aba`, `one` from piper voices in `tts/v/`
-(2–4 per language), `trireal`, `mono` from MInDS-14 (`tts/m_{en-GB,de-DE,fr-FR}.parquet`). `group=0` = phrase by phrase as before 1.15.0. Add `KT_ONLY=1` to rebuild only the Kotlin part.
+50 s in one language. `group=0` = phrase by phrase as before 1.15.0. Add `KT_ONLY=1` to rebuild only the Kotlin part.
 
 ## sim2/ – pipeline simulation on real songs, dictation and real speech over music / noise (1.9.0 – 1.12.0)
 Faithful Python port of `PauseSegmenter.kt` + the segmented branch of `MultiModelRunner.kt`, with faster-whisper standing

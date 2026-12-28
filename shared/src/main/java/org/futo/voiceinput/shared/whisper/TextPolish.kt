@@ -62,8 +62,6 @@ internal object FunctionWords {
 
 
 object ChunkJoiner {
-    private const val OTHER_LANGUAGE_GAP_MS = 700
-
     // Words a sentence cannot end on: if the speaker paused right after one, the sentence is still going on.
     private val dangling = mapOf(
         "en" to setOf("a", "an", "the", "of", "to", "in", "on", "at", "by", "for", "with", "from", "as", "into", "about",
@@ -136,14 +134,13 @@ object ChunkJoiner {
      * Whether the full stop at the end of [prev] was only caused by a pause and the sentence continues in [next].
      * Evidence: the earlier chunk ends on a word no sentence can end on, the next chunk was written in lower case
      * (the model saw the earlier text without a full stop and judged it a continuation), or it opens with a word
-     * that only starts a subordinate clause. 1.16.0: another language after a clear pause is a new sentence.
+     * that only starts a subordinate clause.
      */
-    fun continues(prev: String, next: String, nextLang: String?, gapMs: Int, prevLang: String? = nextLang): Boolean {
+    fun continues(prev: String, next: String, nextLang: String?, gapMs: Int): Boolean {
         if (prev.isBlank() || next.isBlank()) return false
         val p = prev.trimEnd()
         if (p.last() == '?' || p.last() == '!') return false
-        if (prevLang != null && nextLang != null && prevLang != nextLang && gapMs >= OTHER_LANGUAGE_GAP_MS) return false
-        if (endsOpen(p, prevLang)) return true
+        if (endsOpen(p, nextLang)) return true
         if (lowerStartEvidence(next)) return true
         val fw = firstWord(next)
         return fw != null && gapMs < 1500 && fw in set(clauseStarters, allStarters, nextLang)
@@ -160,7 +157,7 @@ object ChunkJoiner {
         for (i in 1 until parts.size) {
             val c = parts[i]
             var next = c.text.trim()
-            if (pauseSentenceFix && continues(sb.toString(), next, c.lang, c.gapBeforeMs, parts[i - 1].lang)) {
+            if (pauseSentenceFix && continues(sb.toString(), next, c.lang, c.gapBeforeMs)) {
                 val stripped = stripSentenceEnd(sb.toString())
                 if (stripped.isNotEmpty()) { sb.setLength(0); sb.append(stripped) }
                 next = lowerFirstIfContinuation(next, c.lang)

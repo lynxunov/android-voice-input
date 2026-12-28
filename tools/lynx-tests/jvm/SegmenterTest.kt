@@ -119,17 +119,6 @@ fun main() {
     ok("quiet speech: samples untouched", rq.isNotEmpty() && rq[0].samples.maxOf { abs(it) } < 0.0101f)
     ok("gain", detectorGain(0.5f) == 1f && detectorGain(0.1f) == 1f && abs(detectorGain(0.01f) - 10f) < 0.01f && detectorGain(0.0001f) == 32f && detectorGain(0f) == 1f)
 
-    // 1.16.0: a short phrase (0.5 s) stands alone after a long pause, is kept with the next one after a short pause, and is
-    // not lost if the speech check refuses it on its own
-    val shortOne = run(feed(cat(tone(0.5), quiet(1.2), tone(1.0), quiet(0.2))))
-    ok("short phrase + long pause: alone", shortOne.size == 2 && shortOne[1].gapBeforeMs in 1100..1300, "${shortOne.map { it.samples.size to it.gapBeforeMs }}")
-    ok("short phrase + short pause: together", run(feed(cat(tone(0.5), quiet(0.5), tone(1.0), quiet(0.2)))).size == 1)
-    val click = run(feed(cat(tone(0.15), quiet(1.2), tone(1.0), quiet(0.2))))
-    ok("a click is no phrase", click.size == 1, "${click.map { it.samples.size }}")
-    var asked = 0
-    val refused = run(feed(cat(tone(0.5), quiet(1.2), tone(1.0), quiet(0.2)))) { asked++; it.size > 16000 }
-    ok("refused short phrase stays with the next", refused.size == 1 && refused[0].samples.size > 16000 * 2.5, "${refused.map { it.samples.size }}"); ok("asked once per phrase", asked == 2, "$asked")
-
     println(if (fails == 0) "segmenter ok ($total checks)" else "segmenter FAILS=$fails of $total")
     if (fails > 0) kotlin.system.exitProcess(1)
 }

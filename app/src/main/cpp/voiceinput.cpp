@@ -101,9 +101,6 @@ struct WhisperModelState {
     LoopWatch loop_watch;
     std::string runaway_text;
 
-    // Fork 1.16.0: the encoder sees at least this much time (50 = 1 s), see WhisperGGML.minAudioContext
-    int min_audio_ctx = 160;
-
     // Fork 1.15.0: words of the last offline run with their times (Parakeet only)
     std::vector<lynx::Word> words;
 };
@@ -384,7 +381,7 @@ static jstring WhisperGGML_infer(JNIEnv *env, jobject instance, jlong handle, jf
         whisper_ext = true;
         transcribe_whisper_run_ext_init(&wp);
 
-        wp.audio_ctx = std::max(state->min_audio_ctx, std::min(1500, (int)ceil((double)num_samples / (double)(320.0)) + 32));
+        wp.audio_ctx = std::max(160, std::min(1500, (int)ceil((double)num_samples / (double)(320.0)) + 32));
 
         // Fork: greedy decoding only (as FUTO's whisper.cpp integration had: temperature_inc = 0). The
         // transcribe.cpp default re-decodes up to 5 more times at temperature 0.2 .. 1.0 whenever the average
@@ -763,33 +760,7 @@ static jstring WhisperGGML_lastWords(JNIEnv *env, jclass clazz, jlong handle) {
     return string2jstring(env, s.c_str());
 }
 
-// Fork 1.16.0: how sure Whisper was of its last text: mean log probability per token (0 = certain); NaN if unknown.
-static jfloat WhisperGGML_lastConfidence(JNIEnv *env, jclass clazz, jlong handle) {
-    auto *state = reinterpret_cast<WhisperModelState *>(handle);
-    if (state == nullptr || state->session == nullptr || transcribe_get_whisper_chunk_count(state->session) < 1) return NAN;
-    struct transcribe_whisper_chunk_trace trace;
-    transcribe_whisper_chunk_trace_init(&trace);
-    if (transcribe_get_whisper_chunk_trace(state->session, 0, &trace) != TRANSCRIBE_OK) return NAN;
-    return trace.avg_logprob;
-}
-
-// Fork 1.16.0
-static void WhisperGGML_setMinAudioContext(JNIEnv *env, jclass clazz, jlong handle, jint frames) {
-    auto *state = reinterpret_cast<WhisperModelState *>(handle);
-    if (state != nullptr) state->min_audio_ctx = std::max(160, std::min(1500, (int) frames));
-}
-
 static const JNINativeMethod sMethods[] = {
-        {
-                const_cast<char *>("setMinAudioContextNative"),
-                const_cast<char *>("(JI)V"),
-                reinterpret_cast<void *>(WhisperGGML_setMinAudioContext)
-        },
-        {
-                const_cast<char *>("lastConfidenceNative"),
-                const_cast<char *>("(J)F"),
-                reinterpret_cast<void *>(WhisperGGML_lastConfidence)
-        },
         {
                 const_cast<char *>("lastWordsNative"),
                 const_cast<char *>("(J)Ljava/lang/String;"),
