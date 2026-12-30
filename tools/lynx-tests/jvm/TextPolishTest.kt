@@ -31,6 +31,10 @@ fun main() {
     eq("context repaired join", ChunkJoiner.context(listOf(ct("Show a molecule when asked about."), ct("Amphetamine or pregabalin."))), "Show a molecule when asked about Amphetamine or pregabalin.")
     eq("context cut at word", ChunkJoiner.context(listOf(ct("alpha beta gamma delta epsilon.")), true, 20), "delta epsilon.")
     ok("context short", ChunkJoiner.context(listOf(ct("Hi there."))) == "Hi there.")
+    eq("other language after a pause is a new sentence", ChunkJoiner.join(listOf(ct("See you tomorrow.", "en", 0), ct("à demain, bonne soirée.", "fr", 1500))), "See you tomorrow. à demain, bonne soirée.")
+    eq("other language after half a second is a new sentence", ChunkJoiner.join(listOf(ct("See you tomorrow.", "en", 0), ct("à demain.", "fr", 500))), "See you tomorrow. à demain.")
+    eq("other language without a pause goes on", ChunkJoiner.join(listOf(ct("I said.", "en", 0), ct("bis morgen.", "de", 400))), "I said bis morgen.")
+    eq("own language decides whether a sentence is open", ChunkJoiner.join(listOf(ct("Das ist ein.", "de", 0), ct("Meeting tomorrow.", "en", 400))), "Das ist ein Meeting tomorrow.")
     eq("empty chunk skipped", ChunkJoiner.join(listOf(ct("Hello there."), ct("  "), ct("My friend."))), "Hello there. My friend.")
 
     // ---------- Disfluency

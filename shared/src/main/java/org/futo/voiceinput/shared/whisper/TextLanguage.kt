@@ -40,6 +40,15 @@ object TextLanguage {
         return if (n >= need && n >= 3 * second && n * 8 >= size) scores[0].key else null
     }
 
+    /** 1.16.0: are these texts, each written on its own, in more than one language? Undecided ones do not count. */
+    fun differ(texts: List<String>, candidates: Collection<String>): Boolean = texts.mapNotNull { lean(it, candidates) }.distinct().size > 1
+
+    /** The language most small words belong to; null without any or if two languages have the same number. */
+    fun lean(text: String, candidates: Collection<String>): String? {
+        val e = evidence(text, candidates).entries.filter { it.value > 0 }.sortedByDescending { it.value }
+        return if (e.isEmpty() || e.size > 1 && e[0].value == e[1].value) null else e[0].key
+    }
+
     /**
      * Do these parts of one recording look like different languages? Either two parts lean to different ones, or one part
      * mixes them (Parakeet drifting: "Traffic flow ist the study of … und …").

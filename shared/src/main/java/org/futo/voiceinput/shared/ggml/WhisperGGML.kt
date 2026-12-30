@@ -38,6 +38,10 @@ class WhisperGGML(
 
     private var partialResultCallback: (String) -> Unit = { }
 
+    /** Fork 1.16.0: Whisper's encoder sees at least this much time (50 = 1 s, 1500 = 30 s), however short the audio is. */
+    @Volatile
+    var minAudioContext = SHORTEST_AUDIO_CONTEXT
+
     @Keep
     private fun invokePartialResult(text: String) {
         partialResultCallback(text.trim())
@@ -111,6 +115,7 @@ class WhisperGGML(
 
         if(samples.isEmpty()) return@withContext ""
 
+        setMinAudioContextNative(handle, minAudioContext)
         val result = offlineInferNative(handle, samples, prompt, languages, bailLanguages)?.trim()
             ?: throw IllegalStateException("Inference failed")
 
@@ -142,6 +147,11 @@ class WhisperGGML(
         }
     }
 
+    /** Fork 1.16.0: mean log probability per token of the last [infer] (0 = certain), null if the engine does not say. */
+    suspend fun lastConfidence(): Float? = withContext(inferenceContext) {
+        if (handle == 0L) null else lastConfidenceNative(handle).takeIf { !it.isNaN() }
+    }
+
     fun cancel() {
         if(handle == 0L) return
         cancelNative(handle)
@@ -161,6 +171,9 @@ class WhisperGGML(
         /** 1.13.0: CPU threads for models loaded from now on (0 = engine default); see [org.futo.voiceinput.shared.CpuThreads]. */
         @Volatile
         var threads: Int = 0
+
+        /** Upstream's value (3.2 s). */
+        const val SHORTEST_AUDIO_CONTEXT = 160
     }
     private external fun offlineInferNative(handle: Long, samples: FloatArray, prompt: String, languages: Array<String>, bailLanguages: Array<String>): String?
     private external fun startStreamNative(handle: Long, prompt: String, languages: Array<String>, bailLanguages: Array<String>, tier: Int): Boolean
@@ -169,5 +182,7 @@ class WhisperGGML(
     private external fun cancelNative(handle: Long)
     private external fun detectedLanguageNative(handle: Long): String?
     private external fun lastWordsNative(handle: Long): String?
+    private external fun setMinAudioContextNative(handle: Long, frames: Int)
+    private external fun lastConfidenceNative(handle: Long): Float
     private external fun closeNative(handle: Long)
 }

@@ -16,6 +16,7 @@ import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import org.futo.voiceinput.shared.ggml.BailLanguageException
 import org.futo.voiceinput.shared.ggml.InferenceCancelledException
+import org.futo.voiceinput.shared.ggml.WhisperGGML
 import org.futo.voiceinput.shared.types.InferenceState
 import org.futo.voiceinput.shared.types.Language
 import org.futo.voiceinput.shared.types.ModelInferenceCallback
@@ -208,6 +209,7 @@ class MultiModelRunner(
 
         val languageCodes = allowedLanguages.toList()
         val singleLang = languageCodes.singleOrNull()
+        primaryModel.minAudioContext = if (singleLang == null) LanguageCheck.AUDIO_CONTEXT else WhisperGGML.SHORTEST_AUDIO_CONTEXT
         val glossary = GlossaryProcessor.compileGlossary(
             runConfiguration.primaryModel,
             decodingConfiguration.languages,
@@ -300,8 +302,8 @@ class MultiModelRunner(
             ?.also { code -> getLanguageFromWhisperString(code)?.let { callback.languageDetected(it) } }
 
         // Result of the one-language path: language known from the engine (or the only enabled one).
-        suspend fun classicFinish(raw: String): String {
-            val lang = singleLang ?: if (!caps.reportsLanguage) languageFromText(raw)
+        suspend fun classicFinish(raw: String, known: String? = null): String {
+            val lang = singleLang ?: known ?: if (!caps.reportsLanguage) languageFromText(raw)
                 else try { primaryModel.detectedLanguage() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { null }
             val text = clean(if (Hallucinations.isHallucination(raw)) "" else raw, lang)
             return if (NonSpeech.isBlank(text)) "" else finish(text, lang)
@@ -352,6 +354,16 @@ class MultiModelRunner(
                 callback.progress(part, total)
                 suspend fun decode(audio: FloatArray) = primaryModel.infer(oneShot(audio), glossary.compiledWords, chunkLanguages, arrayOf(), { }, tier = 3)
                 fun show() = callback.partialResult(clean(ChunkJoiner.join(texts, fix)))
+                // 1.16.0: Parakeet mixes up or leaves out short sentences next to another language ("Dies ist a test."). Written
+                // one by one they are right, and show whether the language changed; if not, the whole group reads better.
+                val blocks = if (languageCodes.size > 1) group.blocks() else emptyList()
+                if (blocks.size > 1) {
+                    val each = blocks.map { decode(group.audio(it.first, it.last + 1)) }
+                    if (TextLanguage.differ(each, languageCodes)) {
+                        for ((b, t) in blocks.zip(each)) accept(t, languageFromText(t), (b.first..b.last).sumOf { group.phrases[it].samples.size }, group.phrases[b.first].gapBeforeMs)
+                        return show()
+                    }
+                }
                 val text = decode(group.audio())
                 if (group.phrases.size > 1) {
                     val phrases = group.textOfPhrases(primaryModel.lastWords())
@@ -368,13 +380,28 @@ class MultiModelRunner(
                 show()
             }
 
-            // Fork 1.15.0, Whisper: the language of a phrase without its text. "Bail" languages make the engine stop as soon
-            // as it knows the language, which costs one encoder pass; it mostly happens while the user is still talking.
-            suspend fun languageOf(chunk: TimedChunk): String? = singleLang ?: try {
+            val written = java.util.IdentityHashMap<TimedChunk, LanguageCheck.Decision>()   // short phrases as the language check wrote them
+
+            // Fork 1.15.0, Whisper: the language of a phrase before it is written with the others of its language. It mostly
+            // happens while the user is still talking. Long phrases: "bail" languages make the engine stop as soon as it knows
+            // the language, which costs one encoder pass. 1.16.0: short ones are written straight away, see LanguageCheck.
+            suspend fun languageOf(chunk: TimedChunk): LanguageCheck.Decision {
+                if (singleLang != null) return LanguageCheck.Decision(singleLang, null, true)
                 callback.updateStatus(InferenceState.DecodingLanguage)
-                primaryModel.infer(oneShot(chunk.samples), "", chunkLanguages, chunkLanguages, { }, tier = 3)
-                primaryModel.detectedLanguage()
-            } catch (e: BailLanguageException) { e.language }
+                if (chunk.samples.size >= LanguageCheck.SHORT_SAMPLES) return LanguageCheck.Decision(try {
+                    primaryModel.infer(oneShot(chunk.samples), "", chunkLanguages, chunkLanguages, { }, tier = 3)
+                    primaryModel.detectedLanguage()
+                } catch (e: BailLanguageException) { e.language }, null, true)
+                suspend fun attempt(languages: Array<String>): LanguageCheck.Attempt {
+                    val text = primaryModel.infer(oneShot(chunk.samples), "", languages, arrayOf(), { }, tier = 3)
+                    return LanguageCheck.Attempt(languages.singleOrNull() ?: primaryModel.detectedLanguage(), text, primaryModel.lastConfidence())
+                }
+                val first = attempt(chunkLanguages)
+                val decision = if (!LanguageCheck.needsCheck(chunk.samples.size, first.language, chunkLanguages.toList())) LanguageCheck.Decision(first.language, first.text, true)
+                    else LanguageCheck.decide(first, attempt(chunkLanguages.filter { it != LanguageCheck.FAVOURED }.toTypedArray()))
+                written[chunk] = decision
+                return decision
+            }
 
             // Fork 1.15.0, Whisper: phrases of one language in one go.
             suspend fun runSameLanguage(group: PhraseGroup, lang: String?, part: Int, total: Int) {
@@ -383,12 +410,16 @@ class MultiModelRunner(
                 val shown = { partial: String -> callback.partialResult(clean(ChunkJoiner.join(texts + ChunkText(partial, lang, group.gapBeforeMs), fix))) }
                 val own = lang?.let { getLanguageFromWhisperString(it) }
                     ?.let { runConfiguration.languageSpecificModels[it] }?.takeIf { it != runConfiguration.primaryModel && decodingConfiguration.perLanguageModelsInMixed }
-                val context = if (decodingConfiguration.useChunkContext && contextTexts.isNotEmpty()) ChunkJoiner.context(contextTexts, fix) else ""
+                // 1.16.0: only what was said in the same language; other languages pull the text towards themselves
+                val before = contextTexts.filter { it.lang == null || it.lang == lang }
+                val context = if (decodingConfiguration.useChunkContext && before.isNotEmpty()) ChunkJoiner.context(before, fix) else ""
                 val prompt = if (context.isNotEmpty()) glossary.compiledWords + "\u0001" + context else glossary.compiledWords
                 if (own != null) callback.updateStatus(InferenceState.SwitchingModel)
                 val model = if (own != null) modelManager.obtainModel(own) else primaryModel
                 suspend fun decode(audio: FloatArray, with: String = prompt) = model.infer(oneShot(audio), with, if (lang != null) arrayOf(lang) else chunkLanguages, arrayOf(), shown, tier = 3)
-                var text = decode(group.audio())
+                // a short phrase on its own, nothing to tell the model beforehand: it is written already
+                val ready = group.phrases.singleOrNull()?.let { written[it] }?.takeIf { it.language == lang && own == null && prompt.isEmpty() }?.text
+                var text = ready ?: decode(group.audio())
                 // Something said before, word for word: really repeated, or copied from the context? Without context it shows.
                 if (context.isNotEmpty() && NonSpeech.isPassageOf(text, context)) text = decode(group.audio(), glossary.compiledWords)
                 if (group.looksCutShort(text)) {
@@ -404,6 +435,20 @@ class MultiModelRunner(
                 callback.partialResult(clean(ChunkJoiner.join(texts, fix)))
             }
 
+            // 1.16.0: a recording that is one short phrase needs the same care with its language as a phrase of a longer one.
+            // A model of its own for that language is used, as in the classic path.
+            suspend fun runOnly(chunk: TimedChunk): String {
+                if (singleLang != null || !caps.reportsLanguage || chunk.samples.size >= LanguageCheck.SHORT_SAMPLES) return classicFinish(classic(oneShot(chunk.samples)))
+                val found = languageOf(chunk)
+                val lang = found.language ?: return classicFinish(classic(oneShot(chunk.samples)))
+                val own = getLanguageFromWhisperString(lang)?.also { callback.languageDetected(it) }
+                    ?.let { runConfiguration.languageSpecificModels[it] }?.takeIf { it != runConfiguration.primaryModel }
+                if (own == null && found.text != null && glossary.compiledWords.isEmpty()) return classicFinish(found.text, lang)
+                if (own != null) callback.updateStatus(InferenceState.SwitchingModel) else callback.updateStatus(InferenceState.Encoding)
+                val model = if (own != null) modelManager.obtainModel(own) else primaryModel
+                return classicFinish(model.infer(oneShot(chunk.samples), glossary.compiledWords, arrayOf(lang), arrayOf(), { callback.partialResult(clean(it, lang)) }, tier = 3), lang)
+            }
+
             suspend fun runChunk(chunk: TimedChunk, part: Int, total: Int) {
                 val shown = { partial: String ->
                     callback.partialResult(clean(ChunkJoiner.join(texts + ChunkText(partial, null, chunk.gapBeforeMs), fix)))
@@ -412,13 +457,14 @@ class MultiModelRunner(
                 // topic and spelling. Wrongly placed stops are fixed after the fact by ChunkJoiner.join.
                 val context = if (decodingConfiguration.useChunkContext && contextTexts.isNotEmpty()) ChunkJoiner.context(contextTexts, fix) else ""
                 val chunkPrompt = if (context.isNotEmpty()) glossary.compiledWords + "\u0001" + context else glossary.compiledWords
+                val known = if (caps.reportsLanguage && mixedBail.isEmpty() && chunk.samples.size < LanguageCheck.SHORT_SAMPLES) languageOf(chunk).language else null
                 val text = try {
                     callback.updateStatus(InferenceState.Encoding)
                     callback.progress(part, total)
                     primaryModel.infer(
                         sampleFlow = oneShot(chunk.samples),
                         prompt = chunkPrompt,
-                        languages = chunkLanguages,
+                        languages = if (known != null) arrayOf(known) else chunkLanguages,
                         bailLanguages = mixedBail,
                         partialResultCallback = shown,
                         tier = 3,
@@ -437,7 +483,7 @@ class MultiModelRunner(
                         tier = 3,
                     )
                 }
-                val detected = if (!caps.reportsLanguage) languageFromText(text) else primaryModel.detectedLanguage()
+                val detected = if (!caps.reportsLanguage) languageFromText(text) else (known ?: primaryModel.detectedLanguage())
                     ?.also { code -> getLanguageFromWhisperString(code)?.let { callback.languageDetected(it) } }
                 accept(text, detected, chunk.samples.size, chunk.gapBeforeMs)
             }
@@ -448,8 +494,13 @@ class MultiModelRunner(
             var produced = 0
             val producer = launch {
                 try {
+                    // 1.17.0: several languages: cut at every short pause, a change of language may be behind it
+                    val byLanguage = singleLang == null && decodingConfiguration.groupPhrases
                     sampleFlow.segmentByPausesTimed(decodingConfiguration.pauseGapMs, speechFilter,
-                        backgroundGapMs = decodingConfiguration.pauseGapBackgroundMs).collect { produced++; chunks.send(it) }
+                        backgroundGapMs = decodingConfiguration.pauseGapBackgroundMs,
+                        levelGateAfterMs = if (byLanguage) LANGUAGE_GATE_AFTER_MS else LEVEL_GATE_AFTER_MS,
+                        shortPhraseGapMs = if (byLanguage) LANGUAGE_GAP_MS else maxOf(decodingConfiguration.pauseGapMs, SHORT_PHRASE_GAP_MS),
+                    ).collect { produced++; chunks.send(it) }
                 } finally { chunks.close() }
             }
             if (decodingConfiguration.groupPhrases && !caps.reportsLanguage) {
@@ -469,8 +520,9 @@ class MultiModelRunner(
                 for (chunk in chunks) {
                     count++
                     if (count == 1) { pending = chunk; continue }   // a recording without a pause takes the classic path below
-                    pending?.let { grouper.add(it, languageOf(it)); pending = null }
-                    for (g in grouper.add(chunk, languageOf(chunk))) { groups++; runSameLanguage(g.first, g.second, groups, groups + 1) }
+                    pending?.let { val l = languageOf(it); grouper.add(it, l.language, l.sure); pending = null }
+                    val l = languageOf(chunk)
+                    for (g in grouper.add(chunk, l.language, l.sure)) { groups++; runSameLanguage(g.first, g.second, groups, groups + 1) }
                 }
                 val rest = grouper.finish()
                 for ((i, g) in rest.withIndex()) runSameLanguage(g.first, g.second, groups + i + 1, groups + rest.size)
@@ -486,7 +538,7 @@ class MultiModelRunner(
 
             when {
                 count == 0 -> classicFinish(classic(emptyFlow()))
-                count == 1 && pending != null -> classicFinish(classic(oneShot(pending!!.samples)))
+                count == 1 && pending != null -> runOnly(pending!!)
                 else -> {
                     val langs = texts.mapNotNull { it.lang }.distinct()
                     finish(ChunkJoiner.join(texts, fix), langs.singleOrNull())

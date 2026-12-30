@@ -41,6 +41,25 @@ fun main(a: Array<String>) {
     ok("short one at the end keeps its language", group(Triple(3.0, 0, "de"), Triple(1.0, 500, "en")) == listOf("de+3", "en+1"))
     ok("long break", group(Triple(3.0, 0, "de"), Triple(3.0, 60000, "de")) == listOf("de+3", "de+3"))
     ok("limit 25 s", group(Triple(11.0, 0, "de"), Triple(11.0, 500, "de"), Triple(11.0, 500, "de")) == listOf("de+11+11", "de+11"))
+    // 1.16.0: a decision that is certain is not overruled by the neighbours
+    fun sure(sure: Boolean) = LanguageGrouper().let { l -> val o = ArrayList<String?>(); for ((s, la) in listOf(3.0 to "de", 1.0 to "en", 4.0 to "de")) l.add(c(s, 900), la, sure && la == "en").forEach { o.add(it.second) }; l.finish().forEach { o.add(it.second) }; o }
+    ok("certain short phrase stays", sure(true) == listOf("de", "en", "de")); ok("uncertain one goes along", sure(false) == listOf("de"))
+    // --- LanguageCheck: English is only believed if it is the better reading
+    fun at(l: String?, conf: Float?, s: String = if (l == "en") "This is it." else "Das ist es nicht.") = LanguageCheck.Attempt(l, s, conf)
+    val eds = listOf("en", "de", "fr")
+    ok("check English", LanguageCheck.needsCheck(16000, "en", eds)); ok("believe German", !LanguageCheck.needsCheck(16000, "de", eds))
+    ok("believe long English", !LanguageCheck.needsCheck(LanguageCheck.SHORT_SAMPLES, "en", eds)); ok("English only", !LanguageCheck.needsCheck(16000, "en", listOf("en"))); ok("unknown", !LanguageCheck.needsCheck(16000, null, eds))
+    LanguageCheck.decide(at("en", -0.12f), at("de", -0.10f, "Dies ist ein Test.")).let { ok("German reads better", it.language == "de" && it.text == "Dies ist ein Test." && !it.sure) }
+    LanguageCheck.decide(at("en", -0.12f), at("de", -0.13f)).let { ok("about equal: not English", it.language == "de" && !it.sure) }
+    LanguageCheck.decide(at("en", -0.55f), at("de", -0.30f)).let { ok("clearly German", it.language == "de" && it.sure) }
+    LanguageCheck.decide(at("en", -0.05f), at("de", -0.40f)).let { ok("clearly English", it.language == "en" && it.sure) }
+    LanguageCheck.decide(at("en", -0.10f), at("de", -0.20f)).let { ok("probably English", it.language == "en" && !it.sure) }
+    LanguageCheck.decide(at("en", -0.12f), at("de", -0.05f, "This is a test.")).let { ok("English although told German", it.language == "en" && it.sure) }
+    ok("engine without confidence", LanguageCheck.decide(at("en", null), at("de", -0.1f)).language == "en"); ok("empty reading loses", LanguageCheck.decide(at("en", -0.5f), at("de", -0.01f, "")).language == "en" && LanguageCheck.decide(at("en", -0.01f, " "), at("de", -0.5f)).language == "de")
+    // --- Parakeet: sentences written one by one show a change of language
+    val b = PhraseGroup(c(1.0, 0)); b.add(c(1.0, 200)); b.add(c(1.0, 300)); b.add(c(1.0, 2000)); b.add(c(1.0, 100))
+    ok("blocks", b.blocks() == listOf(0..1, 2..2, 3..4)); ok("one block", PhraseGroup(c(3.0, 0)).blocks() == listOf(0..0))
+    ok("differ", TextLanguage.differ(listOf("This is a test.", "Dies ist ein Test.", "Okay."), eds) && !TextLanguage.differ(listOf("Das ist gut.", "Okay.", "Kaffee."), eds))
     println("text language + phrase groups: ${n - bad} of $n checks ok")
     for (i in 0 until a.size / 2) {
         var ok = 0; var none = 0; var all = 0

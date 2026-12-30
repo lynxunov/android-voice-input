@@ -40,9 +40,19 @@ class VoiceLevel {
     private var runPos = 0
     private var voicedInRun = 0
 
-    /** True while background sound fills the pauses (the same check the pause logic uses); shown while recording. */
+    /** True while something steady fills the pauses, however quiet: also the hiss of a silent room (used for the level only). */
     var background = false
         private set
+
+    /**
+     * 1.16.0: background sound worth telling the user about. Before, [background] itself was shown - which is also true in
+     * a silent room when nobody speaks, because then nothing changes in level. Now the sound must be audible (its quiet
+     * moments above [NOTICE_MIN_DB]) and close enough to the voice to disturb ([NOTICE_BELOW_VOICE_DB]), for 1.5 s.
+     */
+    var backgroundNotice = false
+        private set
+    private var voiceDb = Float.NaN     // recent level of voiced frames
+    private var noticeRun = 0
 
     /** Last voicing values (for tests / tuning). */
     var lastPeriodicity = 0.0
@@ -101,6 +111,11 @@ class VoiceLevel {
         val p50 = sorted[(count - 1) / 2]
         val p90 = sorted[((count - 1) * 9) / 10]
         background = count >= MIN_FRAMES && p90 - p10 < BACKGROUND_RANGE_DB
+        if (weight > 0.5) voiceDb = if (voiceDb.isNaN()) db else voiceDb + (db - voiceDb) * 0.05f
+        val limit = maxOf(NOTICE_MIN_DB, (if (voiceDb.isNaN()) DEFAULT_VOICE_DB else voiceDb) - NOTICE_BELOW_VOICE_DB)
+        noticeRun = if (background && p10 > limit) minOf(noticeRun + 1, NOTICE_ON) else maxOf(noticeRun - 1, 0)
+        if (noticeRun == NOTICE_ON) backgroundNotice = true
+        if (noticeRun == 0) backgroundNotice = false
         val floorDb = if (background) p50 else p10
         val floorPow = 10.0.pow(floorDb / 10.0)
         var voice = power - floorPow
@@ -161,6 +176,10 @@ class VoiceLevel {
         private const val WINDOW = 133             // 4 s of 30 ms frames
         private const val MIN_FRAMES = 33          // 1 s before the background estimate is used
         const val BACKGROUND_RANGE_DB = 20f
+        const val NOTICE_MIN_DB = -46f
+        const val NOTICE_BELOW_VOICE_DB = 20f
+        private const val DEFAULT_VOICE_DB = -18f  // before anybody has spoken
+        private const val NOTICE_ON = 50           // frames (1.5 s) to switch the notice on, and off again
         private const val HALF = 240               // one 30 ms frame at 8 kHz
         private const val MIN_LAG = 20             // 400 Hz at 8 kHz
         private const val MAX_LAG = 114            // 70 Hz
