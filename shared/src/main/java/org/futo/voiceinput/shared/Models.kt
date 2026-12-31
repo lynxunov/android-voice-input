@@ -67,6 +67,15 @@ private val Nemotron600M = ModelDownloadable(
     )
 )
 
+private fun whisperMediumEn(id: String, name: Int, file: String, checksum: String) = ModelDownloadable(
+    id = id,
+    name = name,
+    ggmlFile = file,
+    checksum = checksum,
+    downloadUrl = "https://huggingface.co/lyz-on-fire-v2/acft-whisper-medium.en/resolve/main/$file",
+    caps = WhisperEnCapabilities.copy(paramCount = 769),
+)
+
 val ALL_MODELS: List<ModelLoader> = listOf(
     ModelDownloadable(
         id = "whisper-en-tiny",
@@ -92,6 +101,14 @@ val ALL_MODELS: List<ModelLoader> = listOf(
         checksum = "58fbe949992dafed917590d58bc12ca577b08b9957f0b3e0d7ee71b64bed3aa8",
         caps = WhisperEnCapabilities.copy(paramCount = 244),
     ),
+    // Fork 1.18.0: Whisper medium, trained by the maintainer with FUTO's ACFT recipe (FUTO stops at small). Same weights in
+    // three sizes: Q8_0 like the other Whisper models, Q5_0 and Q4_0 for less memory.
+    whisperMediumEn("whisper-en-medium", R.string.medium_en_name, "medium_acft_q8_0.bin",
+        "2e153f57e2bb0f7d62bc77e31f1b593d42bb9afceecf6bb5b6592862f433ce9d"),
+    whisperMediumEn("whisper-en-medium-q5", R.string.medium_en_q5_name, "medium_acft_q5_0.bin",
+        "6009492e5d17681a643d8c7ee2154766089ac49b8c582d5af5068ac43ac68aa0"),
+    whisperMediumEn("whisper-en-medium-q4", R.string.medium_en_q4_name, "medium_acft_q4_0.bin",
+        "deecfa95fae27f3a32a5713158220ce4b58378d7c02499d191d2e9273218944c"),
     ModelDownloadable(
         id = "asr4all-s",
         legacyId = LegacyId.EnglishAsr4allS,

@@ -1,27 +1,11 @@
-# Lynx Voice Input 1.17.0-lynx (versionCode 53). Extract over the repository root; paths are relative to it. Nothing here touches git.
-# Base: your GitHub master 9f35c0c (= 1.15.0 again after your revert). Contains 1.16.0 as well, so it fits over 1.15.0 and over 1.16.0; every file is complete.
+# Lynx Voice Input 1.18.0-lynx (versionCode 54). Extract over the repository root; paths are relative to it. Nothing here touches git.
+# Base: your GitHub master f1e0854 (= 1.17.0). Only files changed or added since then; every file is complete.
 
 REPLACE FORK.md
 REPLACE app/build.gradle
-REPLACE app/src/main/cpp/voiceinput.cpp
-REPLACE shared/src/main/java/org/futo/voiceinput/shared/AudioRecognizer.kt
-REPLACE shared/src/main/java/org/futo/voiceinput/shared/VoiceLevel.kt
-REPLACE shared/src/main/java/org/futo/voiceinput/shared/ggml/WhisperGGML.kt
-REPLACE shared/src/main/java/org/futo/voiceinput/shared/whisper/MultiModelRunner.kt
-REPLACE shared/src/main/java/org/futo/voiceinput/shared/whisper/PauseSegmenter.kt
-REPLACE shared/src/main/java/org/futo/voiceinput/shared/whisper/PhraseGroup.kt
-REPLACE shared/src/main/java/org/futo/voiceinput/shared/whisper/TextLanguage.kt
-REPLACE shared/src/main/java/org/futo/voiceinput/shared/whisper/TextPolish.kt
-REPLACE tools/lynx-tests/README.md
-REPLACE tools/lynx-tests/e2e/E2EMain.kt
-REPLACE tools/lynx-tests/jvm/SegmenterTest.kt
-REPLACE tools/lynx-tests/jvm/TextLanguageTest.kt
-REPLACE tools/lynx-tests/jvm/TextPolishTest.kt
-REPLACE tools/lynx-tests/jvm/VoiceLevelTest.kt
-REPLACE tools/lynx-tests/jvm/run_jvm_tests.sh
-ADD     shared/src/main/java/org/futo/voiceinput/shared/whisper/LanguageCheck.kt
-ADD     tools/lynx-tests/e2e/data_short.py
+REPLACE shared/src/main/java/org/futo/voiceinput/shared/Models.kt
+REPLACE shared/src/main/res/values/strings-voiceinput.xml
 REMOVE  app/src/main/java/org/futo/voiceinput/models/StorageAccess.kt   (unused since 1.13.0, still in your repo)
 REMOVE  tools/lynx-tests/android/StorageAccessTest.kt   (unused since 1.13.0, still in your repo)
 
-# Native code (voiceinput.cpp) is the same as in 1.16.0; over 1.15.0 a normal build recompiles it. The transcribe.cpp submodule stays as it is.
+# Native code unchanged. The transcribe.cpp submodule stays as it is.

@@ -106,7 +106,7 @@ All call sites (unpaid notices, update checks, billing, dev settings, "what's ne
 - `app/src/main/cpp/lynx_fd_files.c` + `lynx_fd_files.cmake` (1.13.0, included from `CMakeLists.txt` after `add_subdirectory(transcribe.cpp)`): `--wrap=fopen/stat` for libtranscribe, libggml-base, libggml so "/proc/self/fd/N" is read through the descriptor. Keep when merging upstream; if transcribe.cpp renames those targets the include stops the build with a message.
 - `shared/.../CpuThreads.kt` (1.13.0): engine threads = performance cores; `WhisperGGML.openNative(path, threads)` (JNI signature `(Ljava/lang/String;I)J` in `voiceinput.cpp`), `ModelManager` reloads a model when the count changed.
 - `shared/.../whisper/TextPolish.kt` `SpokenPunctuation` + `SpokenOptions` (1.13.0): keyword symbols and escape words.
-- `shared/.../types/ModelData.kt` (1.15.0): `ModelCapabilities.reportsLanguage`, `ModelDownloadable.downloadUrl`; `Models.kt`: `parakeet-ultra`, `canary-180m-flash`.
+- `shared/.../types/ModelData.kt` (1.15.0): `ModelCapabilities.reportsLanguage`, `ModelDownloadable.downloadUrl`; `Models.kt`: `parakeet-ultra`, `canary-180m-flash`; (1.18.0) `whisper-en-medium`, `-q5`, `-q4`.
 - `voiceinput.cpp` (1.15.0): word times and gap filling for `parakeet`, `lastWordsNative`; `MultiModelRunner.kt`: grouped branches (`groupPhrases`).
 - `AudioRecognizer.kt`/`RecognizerView.kt` (1.15.0): `noResult`/`retry`, view `NoResult`; `ModelManager.releaseAll`.
 - `voiceinput.cpp` (1.16.0): `setMinAudioContextNative` (Whisper `audio_ctx` at least 500 with several languages, upstream 160), `lastConfidenceNative`; `whisper/LanguageCheck.kt`: language of short phrases (pure logic, tested); `MultiModelRunner.kt`: `languageOf`, `runOnly`, context of the same language only.
@@ -212,6 +212,25 @@ git submodule update --init --recursive
 - New: Dictionary page (Models → Dictionary): words per language / all languages with per-language exclusions, linked spellings across languages, and blocklist (words/phrases, case-insensitive, whole-word). Old plain-text dictionary is imported once. Stored as JSON in `lynx_dictionary_v2`.
 - Workaround: compose view invalidated when recording starts (first keyboard open looked frozen until touched; cause unconfirmed).
 - Not yet: language-ID model, same-language merging, spoken punctuation.
+
+## 1.18.0-lynx – Whisper medium (English)
+
+**New model: Whisper medium, English** (Model Manager → English; nothing is bundled, "Download link" opens the browser). Trained by the maintainer with
+[FUTO's ACFT recipe](https://github.com/futo-org/whisper-acft), published at
+[lyz-on-fire-v2/acft-whisper-medium.en](https://huggingface.co/lyz-on-fire-v2/acft-whisper-medium.en) (Apache-2.0). Treated like the other English
+Whisper models (personal dictionary yes, no live text). One entry per file, so they can be compared in the speed test:
+- *Whisper EN-769*: `medium_acft_q8_0.bin`, 823 MB (Q8_0 like the other Whisper models)
+- *Whisper EN-769 (Q5)*: `medium_acft_q5_0.bin`, 539 MB
+- *Whisper EN-769 (Q4)*: `medium_acft_q4_0.bin`, 444 MB
+
+Note: the published files are a fine-tuned *multilingual* `openai/whisper-medium`, not `whisper-medium.en`: vocabulary 51865 (`.en`: 51864), same
+token list as the multilingual models, first layer 0.99999 correlated with `whisper-medium` and 0.007 with `whisper-medium.en`. The app always asks
+them for English, which works with either kind. To offer them for all languages: `WhisperMultiCapabilities` in `whisperMediumEn` (`Models.kt`).
+The unquantised `ggml-model.bin` (1.5 GB) has no entry. Checksums: `SHA256SUMS.txt` of that repository, the same as the hashes Hugging Face stores.
+No engine change: transcribe.cpp knows the 24-layer model and the three number formats (read in its loader).
+
+Version 1.18.0-lynx (versionCode 54). Checks: JVM, Android type-check, native checks, fd-load host test, full Gradle `assembleFDroidDebug` + lint, screenshot
+tests. **Not tested, as asked: the medium files themselves** (loading, accuracy, speed, memory).
 
 ## 1.17.0-lynx – changing the language after half a second
 
