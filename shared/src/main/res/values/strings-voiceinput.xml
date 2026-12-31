@@ -47,9 +47,8 @@
     <string name="base_en_name">Whisper EN-74</string>
     <!-- Model name for the small english model -->
     <string name="small_en_name">Whisper EN-244</string>
-    <!-- Fork 1.18.0: model names for the medium english model, full size and two smaller files of it -->
+    <!-- Fork 1.18.0: model names for the medium english model, full size and a smaller file of it -->
     <string name="medium_en_name">Whisper EN-769</string>
-    <string name="medium_en_q5_name">Whisper EN-769 (Q5)</string>
     <string name="medium_en_q4_name">Whisper EN-769 (Q4)</string>
 
     <string name="asr4all_s_name">asr4all S-28</string>
@@ -72,6 +71,9 @@
     <string name="base_name">Whisper 74</string>
     <!-- Model name for the small model -->
     <string name="small_name">Whisper 244</string>
+    <!-- Fork 1.19.0: the medium model for all languages, full size and a smaller file of it -->
+    <string name="medium_name">Whisper 769</string>
+    <string name="medium_q4_name">Whisper 769 (Q4)</string>
 
     <!-- Indicates that a bluetooth mic is being used -->
     <string name="using_bluetooth_mic">Using Bluetooth mic (%1$s)</string>

@@ -106,7 +106,7 @@ All call sites (unpaid notices, update checks, billing, dev settings, "what's ne
 - `app/src/main/cpp/lynx_fd_files.c` + `lynx_fd_files.cmake` (1.13.0, included from `CMakeLists.txt` after `add_subdirectory(transcribe.cpp)`): `--wrap=fopen/stat` for libtranscribe, libggml-base, libggml so "/proc/self/fd/N" is read through the descriptor. Keep when merging upstream; if transcribe.cpp renames those targets the include stops the build with a message.
 - `shared/.../CpuThreads.kt` (1.13.0): engine threads = performance cores; `WhisperGGML.openNative(path, threads)` (JNI signature `(Ljava/lang/String;I)J` in `voiceinput.cpp`), `ModelManager` reloads a model when the count changed.
 - `shared/.../whisper/TextPolish.kt` `SpokenPunctuation` + `SpokenOptions` (1.13.0): keyword symbols and escape words.
-- `shared/.../types/ModelData.kt` (1.15.0): `ModelCapabilities.reportsLanguage`, `ModelDownloadable.downloadUrl`; `Models.kt`: `parakeet-ultra`, `canary-180m-flash`; (1.18.0) `whisper-en-medium`, `-q5`, `-q4`.
+- `shared/.../types/ModelData.kt` (1.15.0): `ModelCapabilities.reportsLanguage`, `ModelDownloadable.downloadUrl`; `Models.kt`: `parakeet-ultra`, `canary-180m-flash`; (1.18.0/1.19.0) `whisper-en-medium`, `whisper-multi-medium`, each also `-q4`; `RETIRED_MODELS` + `Context.retireModels()` (`ModelUriStore.kt`, called by `LynxVoiceInputApplication`).
 - `voiceinput.cpp` (1.15.0): word times and gap filling for `parakeet`, `lastWordsNative`; `MultiModelRunner.kt`: grouped branches (`groupPhrases`).
 - `AudioRecognizer.kt`/`RecognizerView.kt` (1.15.0): `noResult`/`retry`, view `NoResult`; `ModelManager.releaseAll`.
 - `voiceinput.cpp` (1.16.0): `setMinAudioContextNative` (Whisper `audio_ctx` at least 500 with several languages, upstream 160), `lastConfidenceNative`; `whisper/LanguageCheck.kt`: language of short phrases (pure logic, tested); `MultiModelRunner.kt`: `languageOf`, `runOnly`, context of the same language only.
@@ -213,6 +213,37 @@ git submodule update --init --recursive
 - Workaround: compose view invalidated when recording starts (first keyboard open looked frozen until touched; cause unconfirmed).
 - Not yet: language-ID model, same-language merging, spoken punctuation.
 
+## 1.19.0-lynx – Whisper medium for all languages
+
+- **Whisper 769** and **Whisper 769 (Q4)** are now also in the multilingual list. They use the same files as Whisper EN-769 (Q4): a file chosen for one is
+  there for the other, too, and is loaded only once if both are in use.
+- **Q5 removed**: on the maintainer's phone much slower than Q8 and Q4. Whoever had chosen it for English gets Whisper EN-769 (Q8); the app gives back
+  its permission for the Q5 file and deletes a private copy, if there is one (the file itself stays).
+
+**Is the model good enough in other languages?** It was trained further on English recordings only (FLEURS `en_us`, FUTO's notebook), so this was measured
+first. Word errors in % (Japanese: character errors), one language given, FLEURS sentences of 4–14 s, in the app's own recognition path with the
+short audio window of the app:
+| Language (recordings) | Whisper 244 | **Whisper 769** (this model, Q8) | original whisper-medium (Q8) | Whisper 769 (Q4) |
+|---|---|---|---|---|
+| English (12) | 11.9 | **10.4** | 11.6 | 10.7 |
+| German (20) | 8.1 | **6.6** | 14.0 | 6.1 |
+| French (12) | 14.3 | **6.6** | 8.1 | 5.9 |
+| Spanish (12) | 6.6 | **3.6** | 4.4 | 4.0 |
+| Italian (12) | 3.6 | **2.6** | 4.1 | 3.1 |
+| Dutch (12) | 19.9 | **9.5** | 8.2 | 9.5 |
+| Polish (12) | 20.2 | **9.9** | 12.3 | 10.8 |
+| Turkish (12) | 23.5 | **15.0** | 13.1 | 15.7 |
+| Japanese (12), characters | 9.4 | **3.2** | 156.6 | 3.8 |
+| all but Japanese (104) | 12.6 | **7.7** | 9.7 | 7.8 |
+Answer: yes, better than Whisper 244 in every language tested, and the training on English did not harm the others: with the short window it is
+better on average than the original (not in Dutch and Turkish), which then sometimes repeats itself (156.6 %). Few recordings per language: a point or two is chance.
+Not tested: the other languages of Whisper.
+Three languages in one recording, Whisper 244 → 769: short sentences 17.4 → 13.7, real callers 19.7 → 12.8 (Parakeet Ultra: 16.9, 9.7; 20 recordings each).
+Speed on the test PC (2 threads): 1.7 s of speech per second with Q8, 1.9 with Q4, 5.2 with Whisper 244. So 769 needs three times as long.
+
+Version 1.19.0-lynx (versionCode 55). Checks: JVM, Android type-check, native checks, fd-load host test, full Gradle `assembleFDroidDebug` + lint, screenshot
+tests. Not tested here: taking over a chosen Q5 on a real phone.
+
 ## 1.18.0-lynx – Whisper medium (English)
 
 **New model: Whisper medium, English** (Model Manager → English; nothing is bundled, "Download link" opens the browser). Trained by the maintainer with
@@ -220,12 +251,12 @@ git submodule update --init --recursive
 [lyz-on-fire-v2/acft-whisper-medium.en](https://huggingface.co/lyz-on-fire-v2/acft-whisper-medium.en) (Apache-2.0). Treated like the other English
 Whisper models (personal dictionary yes, no live text). One entry per file, so they can be compared in the speed test:
 - *Whisper EN-769*: `medium_acft_q8_0.bin`, 823 MB (Q8_0 like the other Whisper models)
-- *Whisper EN-769 (Q5)*: `medium_acft_q5_0.bin`, 539 MB
+- *Whisper EN-769 (Q5)*: `medium_acft_q5_0.bin`, 539 MB (removed in 1.19.0)
 - *Whisper EN-769 (Q4)*: `medium_acft_q4_0.bin`, 444 MB
 
 Note: the published files are a fine-tuned *multilingual* `openai/whisper-medium`, not `whisper-medium.en`: vocabulary 51865 (`.en`: 51864), same
 token list as the multilingual models, first layer 0.99999 correlated with `whisper-medium` and 0.007 with `whisper-medium.en`. The app always asks
-them for English, which works with either kind. To offer them for all languages: `WhisperMultiCapabilities` in `whisperMediumEn` (`Models.kt`).
+them for English, which works with either kind. All languages: see 1.19.0.
 The unquantised `ggml-model.bin` (1.5 GB) has no entry. Checksums: `SHA256SUMS.txt` of that repository, the same as the hashes Hugging Face stores.
 No engine change: transcribe.cpp knows the 24-layer model and the three number formats (read in its loader).
 

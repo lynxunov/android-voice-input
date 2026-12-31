@@ -7,6 +7,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import org.futo.voiceinput.models.retireModels
 import org.futo.voiceinput.settings.DataStoreHelper
 import org.futo.voiceinput.shared.whisper.ModelManager
 
@@ -41,6 +42,9 @@ class LynxVoiceInputApplication : Application(), ComponentCallbacks2 {
     override fun onCreate() {
         super.onCreate()
         DataStoreHelper.init(this)
+        applicationScope.launch {
+            try { retireModels() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { android.util.Log.w("LynxVoiceInput", "retireModels: $e") }
+        }
     }
 
     override fun onTrimMemory(level: Int) {
